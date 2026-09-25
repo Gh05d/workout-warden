@@ -9,6 +9,7 @@ import {
   polygon,
   rect,
   star4,
+  sfxCenter,
   star5,
 } from '../src/celebration/shapes';
 
@@ -84,5 +85,21 @@ describe('shape factories', () => {
       cap: 'round',
       join: 'round',
     });
+  });
+});
+
+describe('sfxCenter', () => {
+  it('keeps a word that fits where it was placed', () => {
+    expect(sfxCenter(120, 100)).toBe(120);
+  });
+  it('pushes a long word left of centre back inside the canvas', () => {
+    // サイコー!! is ~166 units wide at size 36; Nami places SFX at x=66.
+    expect(sfxCenter(66, 166)).toBe(12 + 83);
+  });
+  it('pushes a word off the right edge back inside', () => {
+    expect(sfxCenter(230, 100)).toBe(240 - 12 - 50);
+  });
+  it('centres a word wider than the usable span', () => {
+    expect(sfxCenter(66, 230)).toBe(120);
   });
 });

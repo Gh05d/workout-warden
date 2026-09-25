@@ -9,7 +9,7 @@ import {Group, Text, type SkFont} from '@shopify/react-native-skia';
 import {useDerivedValue, type SharedValue} from 'react-native-reanimated';
 
 import type {SfxSpec} from '../characters/types';
-import {INK} from '../shapes';
+import {INK, sfxCenter} from '../shapes';
 import {slam} from '../timeline';
 
 const SLAM_MS = 256;
@@ -24,7 +24,13 @@ interface Props {
 }
 
 export const SfxText: React.FC<Props> = ({word, spec, t, font}) => {
-  const {x, y, t0, size} = spec;
+  const {y, t0, size} = spec;
+  const width = React.useMemo(
+    () => (font ? font.measureText(word).width : 0),
+    [font, word],
+  );
+  // Long words would run off the canvas at the character's anchor.
+  const x = sfxCenter(spec.x, width);
   const cy = y - size * 0.35;
   const transform = useDerivedValue(() => {
     const s = slam(t.value, t0, SLAM_MS, 2.8);
@@ -40,10 +46,6 @@ export const SfxText: React.FC<Props> = ({word, spec, t, font}) => {
   });
   const opacity = useDerivedValue(
     () => slam(t.value, t0, SLAM_MS, 2.8).opacity,
-  );
-  const width = React.useMemo(
-    () => (font ? font.measureText(word).width : 0),
-    [font, word],
   );
   if (!font) return null;
   const left = x - width / 2;

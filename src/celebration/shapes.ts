@@ -168,3 +168,17 @@ export function line(
 ): Shape {
   return {d, stroke: color, sw, cap, join: 'round'};
 }
+
+/** Horizontal centre for an SFX word of `width`, kept `margin` inside the
+ * 240-wide character canvas — the margin absorbs the ink stroke, the −8° tilt
+ * and the italic skew. Words wider than the usable span are simply centred.
+ * (Nami places her SFX at x=66; サイコー!! is ~166 wide and was clipped.) */
+export function sfxCenter(
+  x: number,
+  width: number,
+  span = 240,
+  margin = 12,
+): number {
+  if (width > span - 2 * margin) return span / 2;
+  return Math.min(span - margin - width / 2, Math.max(margin + width / 2, x));
+}
