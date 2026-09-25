@@ -11,6 +11,8 @@ import LoadingModal from '../components/LoadingModal';
 import TacticalButton from '../components/TacticalButton';
 import Toast from '../components/Toast';
 import AppText from '../components/AppText';
+import {useCelebrate} from '../celebration/CelebrationProvider';
+import {finishOutcome} from '../celebration/scenes';
 
 import {colors} from '../common/theme';
 import {
@@ -93,7 +95,8 @@ const SessionScreen: React.FC<Partial<BaseProps> & OwnProps> = ({
   const [updating, setUpdating] = React.useState(false);
   const [error, setError] = React.useState<Error | null>(null);
   const [finishError, setFinishError] = React.useState<string | null>(null);
-  const [success, setSuccess] = React.useState(false);
+  const [updated, setUpdated] = React.useState(false);
+  const celebrate = useCelebrate();
 
   useFocusEffect(
     React.useCallback(() => {
@@ -180,7 +183,8 @@ const SessionScreen: React.FC<Partial<BaseProps> & OwnProps> = ({
       if (!freshSession) throw new Error('Session not found');
       const allDone = freshSession.exercises.every(e => e.finished);
       if (!allDone) throw new Error('There are still exercises open');
-      await finishSession(db, currentSession.id);
+      const wasFinished = freshSession.finished === 1;
+      const {weekFinished} = await finishSession(db, currentSession.id);
       setCurrentWeek(prev => {
         if (!prev) return prev;
         return {
@@ -192,7 +196,11 @@ const SessionScreen: React.FC<Partial<BaseProps> & OwnProps> = ({
           ),
         };
       });
-      setSuccess(true);
+      const outcome = finishOutcome(wasFinished, weekFinished);
+      if (outcome === 'updated') setUpdated(true);
+      else if (outcome === 'week')
+        celebrate({kind: 'week', weekId: freshWeek!.id});
+      else celebrate({kind: 'day', sessionName: freshSession.session_name});
     } catch (err) {
       setFinishError((err as Error).message);
     } finally {
@@ -291,11 +299,8 @@ const SessionScreen: React.FC<Partial<BaseProps> & OwnProps> = ({
           onClose={() => setFinishError(null)}
         />
       )}
-      {success && (
-        <Toast
-          message="Put your cheeso in my taco, bro"
-          onClose={() => setSuccess(false)}
-        />
+      {updated && (
+        <Toast message="DAY UPDATED" onClose={() => setUpdated(false)} />
       )}
     </View>
   );

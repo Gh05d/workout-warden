@@ -15,6 +15,7 @@ import Loading from '../components/Loading';
 import TacticalButton from '../components/TacticalButton';
 import ActivitySessionModal from '../components/ActivitySessionModal';
 import ActivityWeeklyBars from '../components/ActivityWeeklyBars';
+import {useCelebrate} from '../celebration/CelebrationProvider';
 
 import {colors} from '../common/theme';
 import {activityColor} from '../common/planColor';
@@ -58,6 +59,7 @@ const Activities: React.FC = () => {
   const [editing, setEditing] = React.useState<ActivitySession | null>(null);
   const [modalVisible, setModalVisible] = React.useState(false);
   const [error, setError] = React.useState<Error | null>(null);
+  const celebrate = useCelebrate();
 
   const refresh = React.useCallback(async () => {
     const db = await getDBConnection();
@@ -85,10 +87,24 @@ const Activities: React.FC = () => {
     setError(null);
     try {
       const db = await getDBConnection();
+      // Only a *new* entry celebrates — correcting duration/spot of an
+      // existing one must not replay the show.
+      const created = editing == null;
       if (editing) await updateActivitySession(db, editing.id, draft);
       else await createActivitySession(db, draft);
       setModalVisible(false);
       setEditing(null);
+      if (created) {
+        const activity = activities.find(a => a.id === draft.activityId);
+        if (activity)
+          celebrate({
+            kind: 'activity',
+            slug: activity.slug,
+            activityId: activity.id,
+            name: activity.name,
+            durationMinutes: draft.durationMinutes,
+          });
+      }
       await refresh();
     } catch (err) {
       setError(err as Error);

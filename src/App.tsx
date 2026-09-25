@@ -5,6 +5,7 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import SQLite from 'react-native-sqlite-storage';
 
 import Routes from './Routes';
+import {CelebrationProvider} from './celebration/CelebrationProvider';
 import SplashScreen from './components/Splash';
 import Toast from './components/Toast';
 import {initDB} from './common/databaseService';
@@ -47,7 +48,9 @@ const App: React.FC = () => {
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{flex: 1}}>
-        <Routes />
+        <CelebrationProvider>
+          <Routes />
+        </CelebrationProvider>
         {error && (
           <Toast
             message={error.message}
