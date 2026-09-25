@@ -932,10 +932,14 @@ export async function setSessionExerciseFinished(
   );
 }
 
+/** Marks a session finished and cascades the week. `weekFinished` is true only
+ * when *this* call moved the week from unfinished to finished — re-finishing
+ * a session ("Update Day") never reports it again, so the week finale fires
+ * exactly once. */
 export async function finishSession(
   db: SQLiteDatabase,
   sessionId: number,
-): Promise<void> {
+): Promise<{weekFinished: boolean}> {
   const profile = await fetchProfile(db);
   const kcal = estimateKcal(
     STRENGTH_MET,
@@ -952,16 +956,17 @@ export async function finishSession(
   const [counts] = await db.executeSql(
     `SELECT
        (SELECT COUNT(*) FROM sessions WHERE week_id = (SELECT week_id FROM sessions WHERE id = ?)) AS total,
-       (SELECT COUNT(*) FROM sessions WHERE week_id = (SELECT week_id FROM sessions WHERE id = ?) AND finished = 1) AS done`,
-    [sessionId, sessionId],
+       (SELECT COUNT(*) FROM sessions WHERE week_id = (SELECT week_id FROM sessions WHERE id = ?) AND finished = 1) AS done,
+       (SELECT finished FROM weeks WHERE id = (SELECT week_id FROM sessions WHERE id = ?)) AS week_finished`,
+    [sessionId, sessionId, sessionId],
   );
-  const {total, done} = counts.rows.item(0);
-  if (total === done) {
-    await db.executeSql(
-      `UPDATE weeks SET finished = 1 WHERE id = (SELECT week_id FROM sessions WHERE id = ?)`,
-      [sessionId],
-    );
-  }
+  const {total, done, week_finished} = counts.rows.item(0);
+  if (total !== done || week_finished == 1) return {weekFinished: false};
+  await db.executeSql(
+    `UPDATE weeks SET finished = 1 WHERE id = (SELECT week_id FROM sessions WHERE id = ?)`,
+    [sessionId],
+  );
+  return {weekFinished: true};
 }
 
 // ---------- Statistics ----------
