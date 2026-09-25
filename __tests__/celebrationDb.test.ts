@@ -12,7 +12,10 @@ jest.mock('react-native', () => ({Alert: {alert: jest.fn()}}));
 import Database from 'better-sqlite3';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {finishSession} from '../src/common/databaseService';
+import {
+  fetchWeekRecap,
+  finishSession,
+} from '../src/common/databaseService';
 
 const schemaSql = readFileSync(
   resolve(__dirname, '../scripts/schema-v2.sql'),
@@ -104,5 +107,48 @@ describe('finishSession', () => {
     await finishSession(db, 12);
     await expect(finishSession(db, 11)).resolves.toEqual({weekFinished: false});
     expect(weekFinishedFlag(db)).toBe(1);
+  });
+});
+
+describe('fetchWeekRecap', () => {
+  const MON = '2026-09-21';
+  const SUN = '2026-09-27';
+
+  it('counts sessions, numbers the week within its plan and sums known kcal', async () => {
+    const db = makeDb();
+    rawOf(db).exec(`
+      UPDATE sessions SET finished = 1, kcal = 300 WHERE id = 10;
+      UPDATE sessions SET finished = 1, kcal = NULL WHERE id = 11;
+      UPDATE sessions SET kcal = 777 WHERE id = 12;
+      INSERT INTO activity_sessions (activity_id, performed_at, kcal) VALUES
+        (1, '2026-09-21', 200),
+        (2, '2026-09-27', NULL),
+        (1, '2026-09-20', 999),
+        (1, '2026-09-28', 999);
+    `);
+    await expect(fetchWeekRecap(db, 2, MON, SUN)).resolves.toEqual({
+      planName: 'Surf 2.0',
+      weekNumber: 2,
+      sessionsDone: 2,
+      sessionsTotal: 3,
+      activityCount: 2,
+      kcal: 500,
+    });
+  });
+
+  it('returns kcal null when every snapshot in range is unknown', async () => {
+    const db = makeDb();
+    rawOf(db).exec(`UPDATE sessions SET finished = 1 WHERE id = 10;`);
+    const recap = await fetchWeekRecap(db, 2, MON, SUN);
+    expect(recap.kcal).toBeNull();
+    expect(recap.activityCount).toBe(0);
+    expect(recap.sessionsDone).toBe(1);
+  });
+
+  it('throws for an unknown week', async () => {
+    const db = makeDb();
+    await expect(fetchWeekRecap(db, 99, MON, SUN)).rejects.toThrow(
+      'Week 99 not found',
+    );
   });
 });

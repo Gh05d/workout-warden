@@ -969,6 +969,56 @@ export async function finishSession(
   return {weekFinished: true};
 }
 
+export interface WeekRecap {
+  planName: string;
+  /** 1-based ordinal of the week within its plan (ordered by id). */
+  weekNumber: number;
+  sessionsDone: number;
+  sessionsTotal: number;
+  /** Activities logged in [isoWeekStart, isoWeekEnd] — week rows are not
+   * calendar-anchored, so the caller passes the ISO week the finale fires in. */
+  activityCount: number;
+  /** Known kcal (finished sessions + in-range activities); null when every
+   * snapshot is NULL — NULL means unknown, never 0. */
+  kcal: number | null;
+}
+
+export async function fetchWeekRecap(
+  db: SQLiteDatabase,
+  weekId: number,
+  isoWeekStart: string,
+  isoWeekEnd: string,
+): Promise<WeekRecap> {
+  const [res] = await db.executeSql(
+    `SELECT
+       p.name AS plan_name,
+       (SELECT COUNT(*) FROM weeks w2 WHERE w2.plan_id = w.plan_id AND w2.id <= w.id) AS week_number,
+       (SELECT COUNT(*) FROM sessions s WHERE s.week_id = w.id AND s.finished = 1) AS sessions_done,
+       (SELECT COUNT(*) FROM sessions s WHERE s.week_id = w.id) AS sessions_total,
+       (SELECT COUNT(*) FROM activity_sessions a WHERE a.performed_at BETWEEN ? AND ?) AS activity_count,
+       (SELECT SUM(s.kcal) FROM sessions s WHERE s.week_id = w.id AND s.finished = 1) AS session_kcal,
+       (SELECT SUM(a.kcal) FROM activity_sessions a WHERE a.performed_at BETWEEN ? AND ?) AS activity_kcal
+     FROM weeks w JOIN plans p ON p.id = w.plan_id
+     WHERE w.id = ?`,
+    [isoWeekStart, isoWeekEnd, isoWeekStart, isoWeekEnd, weekId],
+  );
+  if (res.rows.length === 0) throw new Error(`Week ${weekId} not found`);
+  const r = res.rows.item(0);
+  const sessionKcal = r.session_kcal as number | null;
+  const activityKcal = r.activity_kcal as number | null;
+  return {
+    planName: r.plan_name as string,
+    weekNumber: r.week_number as number,
+    sessionsDone: r.sessions_done as number,
+    sessionsTotal: r.sessions_total as number,
+    activityCount: r.activity_count as number,
+    kcal:
+      sessionKcal == null && activityKcal == null
+        ? null
+        : (sessionKcal ?? 0) + (activityKcal ?? 0),
+  };
+}
+
 // ---------- Statistics ----------
 
 export interface HomeSummary {
