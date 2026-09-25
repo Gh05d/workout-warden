@@ -1,0 +1,458 @@
+<h2>Wochen-Finale: die Manga-Seite</h2>
+<p class="subtitle">Vollbild auf dem Handy, ~3 s Show, dann bleibt die Stats-Leiste stehen, bis du tippst. Läuft alle 7 s neu (oder „Replay“).</p>
+
+<style>
+
+  .stage { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; }
+  .stage svg { width: 100%; height: 100%; display: block; }
+  .char { transform-box: view-box; transform-origin: 120px 230px; animation: pop 3.2s infinite; }
+  .shake { animation: jitter 3.2s infinite; }
+  .ph1 { animation: ph1 3.2s infinite; }
+  .ph2 { animation: ph2 3.2s infinite; }
+  .wob { transform-box: fill-box; transform-origin: center; animation: wob .35s infinite alternate; }
+  .flow { animation: flow .35s linear infinite; }
+  .spk { transform-box: fill-box; transform-origin: center; animation: spk .7s infinite alternate; }
+  .sfx { transform-box: fill-box; transform-origin: center; animation: sfx 3.2s infinite; }
+  .drip { animation: drip .5s linear infinite; }
+  .flick { transform-box: fill-box; transform-origin: center bottom; animation: flick .14s infinite alternate; }
+  .air { transform-box: view-box; transform-origin: 150px 205px; animation: air 3.2s infinite; }
+  .yuzu { transform-box: fill-box; transform-origin: center; animation: yuzu 3.2s infinite; }
+  .bounce { animation: bounce .42s infinite alternate ease-in; }
+  .float { animation: float 2s ease-in-out infinite alternate; }
+  .spin { transform-box: view-box; transform-origin: 120px 120px; animation: spin 6s linear infinite; }
+  .zip { animation: zip .3s linear infinite; }
+  @keyframes pop { 0% { transform: scale(0); } 7% { transform: scale(1.18, .85); } 11% { transform: scale(.92, 1.08); } 14%, 100% { transform: scale(1); } }
+  @keyframes ph1 { 0%, 37% { opacity: 1; } 38%, 100% { opacity: 0; } }
+  @keyframes ph2 { 0%, 37% { opacity: 0; } 38%, 100% { opacity: 1; } }
+  @keyframes wob { from { transform: scale(1); } to { transform: scale(1.06, .96); } }
+  @keyframes flow { to { stroke-dashoffset: -48; } }
+  @keyframes spk { from { transform: scale(.4) rotate(0deg); } to { transform: scale(1.1) rotate(25deg); } }
+  @keyframes sfx { 0%, 37% { opacity: 0; transform: scale(2.8) rotate(-8deg); } 42% { opacity: 1; transform: scale(.88) rotate(-8deg); } 46%, 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+  @keyframes drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+  @keyframes flick { from { transform: scale(1, 1); } to { transform: scale(1.04, 1.09); } }
+  @keyframes air { 0%, 37% { transform: translate(0, 0) rotate(0); } 42% { transform: translate(0, -28px) rotate(-9deg); } 60%, 84% { transform: translate(0, -18px) rotate(-5deg); } 94%, 100% { transform: translate(0, 0) rotate(0); } }
+  @keyframes yuzu { 0%, 37% { transform: translate(0, 0) rotate(0); } 55% { transform: translate(60px, -60px) rotate(220deg); } 100% { transform: translate(120px, -170px) rotate(520deg); } }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(70px); } }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes zip { from { transform: translateX(20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(-30px); opacity: 0; } }
+  .trail { animation: trail 3.2s infinite; }
+  .launch { animation: launch 3.2s infinite; }
+  .landing { transform-box: fill-box; transform-origin: center bottom; animation: landing 3.2s infinite; }
+  .inset { transform-box: fill-box; transform-origin: center; animation: inset 3.2s infinite; }
+  .sfx2 { transform-box: fill-box; transform-origin: center; animation: sfx2 3.2s infinite; }
+  @keyframes trail { 0%, 38% { stroke-dashoffset: 320; opacity: 0; } 39% { opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 75%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes launch { 0%, 38% { opacity: 0; } 39%, 55% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  @keyframes landing { 0%, 62% { opacity: 0; transform: scale(0); } 66% { opacity: 1; transform: scale(1.25); } 80%, 100% { opacity: 1; transform: scale(1); } }
+  .fx { animation: fx 3.2s infinite; }
+  .fy { animation: fy 3.2s infinite; }
+  .fr { transform-box: view-box; transform-origin: 128px 146px; animation: fr 3.2s infinite; }
+  .squash { transform-box: view-box; transform-origin: 128px 182px; animation: squash 3.2s infinite; }
+  .carve { transform-box: view-box; transform-origin: 128px 180px; animation: carve 1.1s ease-in-out infinite alternate; }
+  @keyframes fx { 0%, 38% { transform: translateX(0); animation-timing-function: linear; } 63%, 100% { transform: translateX(66px); } }
+  @keyframes fy { 0%, 38% { transform: translateY(0); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
+    50% { transform: translateY(-90px); animation-timing-function: cubic-bezier(.55, 0, .75, .4); }
+    63% { transform: translateY(30px); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 100% { transform: translateY(30px); } }
+  @keyframes fr { 0%, 38% { transform: rotate(0); animation-timing-function: cubic-bezier(.4, 0, .45, 1); } 62%, 100% { transform: rotate(-360deg); } }
+  @keyframes squash { 0%, 62% { transform: scale(1); animation-timing-function: cubic-bezier(.2, .8, .4, 1); } 65% { transform: scale(1.18, .8); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); } 72%, 100% { transform: scale(1); } }
+  @keyframes carve { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-4px) rotate(4deg); } }
+  @keyframes inset { 0%, 64% { opacity: 0; transform: scale(2.4) rotate(-12deg); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); } 73%, 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  @keyframes sfx2 { 0%, 46% { opacity: 0; transform: scale(2.8) rotate(-8deg); animation-timing-function: cubic-bezier(.34, 1.5, .64, 1); } 54%, 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+
+  .phone-wrap { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .phone { width: 300px; height: 640px; border: 6px solid #111; border-radius: 28px; overflow: hidden; background: #111; flex: none; }
+  .phone svg.finale { width: 100%; height: 100%; display: block; }
+  .beats { max-width: 420px; }
+  .beats ol { padding-left: 18px; line-height: 1.6; }
+  .replay { margin-top: 12px; padding: 8px 16px; border: 2px solid #111; background: #FF9800; font-weight: 800; letter-spacing: 1.4px; cursor: pointer; }
+
+  /* In the finale every character is locked in its phase-2 reaction. */
+  .finale .ph1 { opacity: 0 !important; animation: none !important; }
+  .finale .ph2 { opacity: 1 !important; animation: none !important; }
+  .finale .char, .finale .shake { animation: none !important; }
+  .finale .shake { animation: jitterLoop .5s steps(1) infinite !important; }
+  .finale .sfx { animation: none !important; opacity: 1; transform: rotate(-8deg); }
+  .finale .yuzu { animation: none !important; opacity: 0; }
+
+  .flash { animation: flash .5s ease-out both; }
+  .hdr { animation: hdr .45s cubic-bezier(.3, 1.3, .6, 1) both; }
+  .panel { transform-box: fill-box; transform-origin: center; animation: slam .42s cubic-bezier(.34, 1.45, .64, 1) both; }
+  .dim { animation: dim .4s ease-out 2.15s both; }
+  .banner { transform-box: fill-box; transform-origin: center; animation: banner .5s cubic-bezier(.34, 1.5, .64, 1) 2.2s both; }
+  .flash2 { animation: flash .35s ease-out 2.2s forwards; }
+  .page { transform-box: view-box; animation: thud .35s linear 2.3s both; }
+  .conf { animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; animation-fill-mode: backwards; }
+  .stats { animation: stats .5s cubic-bezier(.3, 1.2, .6, 1) 3s both; }
+  .blink { animation: blink 1s steps(2) 3.4s infinite both; }
+  @keyframes jitterLoop { 0% { transform: translate(-2px, 1px); } 25% { transform: translate(2px, -1px); } 50% { transform: translate(-1px, -2px); } 75% { transform: translate(1px, 2px); } }
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes hdr { from { transform: translateY(-60px); } to { transform: translateY(0); } }
+  @keyframes slam { from { opacity: 0; transform: scale(1.7) rotate(var(--r, -6deg)); } 40% { opacity: 1; } to { opacity: 1; transform: scale(1) rotate(0); } }
+  @keyframes dim { from { opacity: 0; } to { opacity: .45; } }
+  @keyframes banner { from { opacity: 0; transform: scale(3) rotate(-12deg); } 30% { opacity: 1; } to { opacity: 1; transform: scale(1) rotate(-12deg); } }
+  @keyframes thud { 0% { transform: translate(0, 0); } 20% { transform: translate(-6px, 4px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(2px, -1px); } 100% { transform: translate(0, 0); } }
+  @keyframes fall { from { transform: translate(0, -40px) rotate(0); } to { transform: translate(var(--dx), 700px) rotate(var(--rot)); } }
+  @keyframes stats { from { transform: translateY(80px); } to { transform: translateY(0); } }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: .25; } }
+</style>
+
+<div class="phone-wrap">
+  <div class="phone" id="phone"></div>
+  <div class="beats">
+    <h3>Ablauf</h3>
+    <ol>
+      <li><b>0,0 s</b>: weißer Blitz, Kopfleiste „WEEK 38 · SURF 2.0“ fährt rein</li>
+      <li><b>0,35 s – 1,4 s</b>: 4 schräge Panels knallen nacheinander rein (Taro → Mochi → Nami → Capi), jede Figur in voller Reaktion</li>
+      <li><b>2,2 s</b>: Panels dunkeln ab, zweiter Blitz, das Banner „週クリア!! WEEK CLEAR“ knallt diagonal drüber, die Seite wackelt, Konfetti</li>
+      <li><b>3,0 s</b>: Stats-Leiste fährt hoch: Sessions, Aktivitäten, kcal der Woche. „TAP TO CLOSE“ blinkt. Kein Auto-Close.</li>
+    </ol>
+    <p>Nami ist hier bewusst die Close-up-Version mit Gischt-Krone. Für den Backflip ist das Panel zu klein, das Gesicht wirkt hier stärker.</p>
+    <button class="replay" onclick="window.__replay()">▶ REPLAY</button>
+  </div>
+</div>
+
+<script>
+(function () {
+
+  let jit = '@keyframes jitter { 0%, 37% { transform: translate(0,0); }';
+  for (let p = 38; p <= 84; p += 2) {
+    const x = (Math.random() * 8 - 4).toFixed(1), y = (Math.random() * 6 - 3).toFixed(1);
+    jit += ` ${p}% { transform: translate(${x}px, ${y}px); }`;
+  }
+  jit += ' 86%, 100% { transform: translate(0,0); } }';
+  const s = document.createElement('style'); s.textContent = jit; document.head.appendChild(s);
+
+  const ST = 'stroke="#111" stroke-width="4" stroke-linejoin="round"';
+  const EYE = '#111';
+  const star = (x, y, sc, fill) =>
+    `<g transform="translate(${x} ${y}) scale(${sc})"><path class="spk" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="${fill}" stroke="#111" stroke-width="2"/></g>`;
+  const defs = (id, bg, dot) => `<defs><pattern id="h${id}" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.2" fill="${dot}"/></pattern>
+    <filter id="f${id}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <rect width="240" height="240" fill="${bg}"/><rect width="240" height="240" fill="url(#h${id})"/>`;
+  const sfx = (txt, x, y, fill) => `<text class="sfx" x="${x}" y="${y}" text-anchor="middle" font-size="36" font-weight="900" font-style="italic"
+      fill="${fill}" stroke="#111" stroke-width="6" paint-order="stroke" font-family="sans-serif">${txt}</text>`;
+  const hatch = (lx, rx, y) => `<path d="M${lx} ${y} l6 -8 M${lx + 8} ${y} l6 -8 M${lx + 16} ${y} l6 -8 M${rx} ${y} l6 -8 M${rx + 8} ${y} l6 -8 M${rx + 16} ${y} l6 -8" stroke="#E5533D" stroke-width="2.5" stroke-linecap="round"/>`;
+  const sparkleEyes = (xs, y, rx, ry) => xs.map(cx =>
+    `<g class="wob"><ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="${EYE}"/>
+     <ellipse cx="${cx}" cy="${y + ry * .6}" rx="${rx * .7}" ry="${ry * .28}" fill="#7FD3FF" opacity=".9"/>
+     <circle cx="${cx + rx * .35}" cy="${y - ry * .42}" r="${rx * .38}" fill="#fff"/><circle cx="${cx - rx * .35}" cy="${y + ry * .33}" r="${rx * .18}" fill="#fff"/></g>`).join('');
+  const wrap = (id, inner) => `<g class="char"><g class="shake" filter="url(#f${id})">${inner}</g></g>`;
+
+  // ---------- Taro (Shiba) ----------
+  function taro(id) {
+    const fur = '#F29A38', cream = '#FFF1DC';
+    const tears = ['M80 114 C 58 86, 28 98, 16 176', 'M160 114 C 182 86, 212 98, 224 176'].map(d =>
+      `<path d="${d}" fill="none" stroke="#111" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5EC8FF" stroke-width="12" stroke-linecap="round"/>
+       <path class="flow" d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 14"/>`).join('');
+    const body = `
+      <circle cx="170" cy="200" r="14" fill="${fur}" ${ST}/><circle cx="170" cy="200" r="6" fill="${cream}"/>
+      <ellipse cx="120" cy="198" rx="44" ry="34" fill="${fur}" ${ST}/><ellipse cx="120" cy="206" rx="24" ry="20" fill="${cream}"/>
+      <g class="ph1"><ellipse cx="82" cy="200" rx="11" ry="9" fill="${cream}" ${ST}/><ellipse cx="158" cy="200" rx="11" ry="9" fill="${cream}" ${ST}/></g>
+      <path d="M60 88 L66 30 L104 62 Z" fill="${fur}" ${ST}/><path d="M68 74 L71 44 L92 62 Z" fill="#FFB4A2"/>
+      <path d="M180 88 L174 30 L136 62 Z" fill="${fur}" ${ST}/><path d="M172 74 L169 44 L148 62 Z" fill="#FFB4A2"/>
+      <ellipse cx="120" cy="112" rx="78" ry="62" fill="${fur}" ${ST}/>
+      <path d="M62 124 Q120 70 178 124 Q170 172 120 172 Q70 172 62 124 Z" fill="${cream}"/>
+      <ellipse cx="94" cy="80" rx="7" ry="4.5" fill="${cream}"/><ellipse cx="146" cy="80" rx="7" ry="4.5" fill="${cream}"/>
+      ${hatch(60, 158, 146)}
+      <ellipse cx="120" cy="128" rx="7" ry="5" fill="${EYE}"/>
+      <g class="ph1">${sparkleEyes([92, 148], 110, 17, 21)}
+        <path d="M106 137 Q113 146 120 137 Q127 146 134 137" fill="none" stroke="${EYE}" stroke-width="3.5" stroke-linecap="round"/></g>
+      <g class="ph2">
+        <path d="M78 100 L104 112 L78 124" fill="none" stroke="${EYE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M162 100 L136 112 L162 124" fill="none" stroke="${EYE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M100 138 Q120 132 140 138 Q136 170 120 170 Q104 170 100 138 Z" fill="#6B1B1B" stroke="#111" stroke-width="3.5"/>
+        <path d="M108 162 Q120 153 132 162 Q126 169 120 169 Q114 169 108 162 Z" fill="#FF7A7A"/>
+        <ellipse cx="62" cy="168" rx="11" ry="9" fill="${cream}" ${ST}/><ellipse cx="178" cy="168" rx="11" ry="9" fill="${cream}" ${ST}/>
+        ${tears}<circle class="drip" cx="16" cy="186" r="5" fill="#5EC8FF"/><circle class="drip" cx="224" cy="186" r="5" fill="#5EC8FF" style="animation-delay:.25s"/>
+      </g>`;
+    return `<svg viewBox="0 0 240 240">${defs(id, '#FF9800', '#E68A00')}
+      <g class="ph1">${star(38, 60, 1.3, '#FFD54F') + star(205, 110, 1, '#FFD54F') + star(212, 40, 1.2, '#fff')}</g>
+      ${wrap(id, body)}${sfx('ヤッタ!!', 120, 40, '#fff')}</svg>`;
+  }
+
+  // ---------- Mochi (Hamster, gym bro) ----------
+  function mochi(id) {
+    const fur = '#E9A95B', cream = '#FFF6E8';
+    let aura = '';
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2 - Math.PI / 2;
+      const up = Math.max(0, -Math.sin(a));
+      const r = i % 2 ? 100 : 118 + up * 40;
+      aura += `${(120 + Math.cos(a) * r).toFixed(1)},${(150 + Math.sin(a) * r * (i % 2 ? 1 : 1.05)).toFixed(1)} `;
+    }
+    const flameEye = dx => `<g transform="translate(${dx} 0)"><path d="M95 104 C 106 116 110 124 106 134 C 102 142 88 142 84 134 C 80 126 86 118 91 112 C 92 120 97 120 95 104 Z" fill="#FF5722" stroke="#111" stroke-width="3"/>
+      <path d="M95 118 C 101 124 102 130 99 135 C 96 139 92 139 90 135 C 88 131 91 127 95 118 Z" fill="#FFEB3B"/></g>`;
+    const arm = (sx) => `<g transform="translate(${sx === 1 ? 0 : 240} 0) scale(${sx} 1)">
+      <ellipse cx="44" cy="150" rx="24" ry="17" transform="rotate(-25 44 150)" fill="${fur}" ${ST}/>
+      <ellipse cx="30" cy="116" rx="12" ry="22" transform="rotate(10 30 116)" fill="${fur}" ${ST}/>
+      <circle cx="32" cy="92" r="13" fill="${cream}" ${ST}/>
+      <path d="M40 144 q6 -8 14 -6" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    const body = `
+      <g class="ph2"><polygon class="flick" points="${aura}" fill="#FFEB3B" stroke="#111" stroke-width="4" stroke-linejoin="round"/></g>
+      <circle cx="62" cy="76" r="18" fill="${fur}" ${ST}/><circle cx="62" cy="76" r="9" fill="#FFB4A2"/>
+      <circle cx="178" cy="76" r="18" fill="${fur}" ${ST}/><circle cx="178" cy="76" r="9" fill="#FFB4A2"/>
+      <ellipse cx="120" cy="142" rx="80" ry="78" fill="${fur}" ${ST}/>
+      <ellipse cx="120" cy="168" rx="54" ry="50" fill="${cream}"/>
+      <g class="ph2">${arm(1)}${arm(-1)}</g>
+      <path d="M46 104 Q120 70 194 104 L192 120 Q120 88 48 120 Z" fill="#E53935" ${ST}/>
+      <path d="M190 108 L218 94 L212 116 Z" fill="#E53935" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M190 114 L214 126 L200 134 Z" fill="#E53935" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+      ${hatch(60, 158, 158)}
+      <path d="M114 146 L126 146 L120 153 Z" fill="#FF8A9A" stroke="#111" stroke-width="2.5" stroke-linejoin="round"/>
+      <g class="ph1">
+        ${sparkleEyes([95, 145], 132, 14, 17)}
+        <path d="M110 157 Q115 162 120 157 Q125 162 130 157" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <rect x="114" y="159" width="6" height="8" fill="#fff" stroke="#111" stroke-width="2"/><rect x="120" y="159" width="6" height="8" fill="#fff" stroke="#111" stroke-width="2"/>
+        <rect x="72" y="202" width="96" height="7" fill="#555" stroke="#111" stroke-width="2.5"/>
+        <rect x="64" y="190" width="14" height="30" fill="#333" ${ST}/><rect x="162" y="190" width="14" height="30" fill="#333" ${ST}/>
+        <ellipse cx="96" cy="205" rx="11" ry="9" fill="${cream}" ${ST}/><ellipse cx="144" cy="205" rx="11" ry="9" fill="${cream}" ${ST}/>
+      </g>
+      <g class="ph2">
+        ${flameEye(0)}${flameEye(50)}
+        <path d="M100 156 Q120 150 140 156 Q138 196 120 198 Q102 196 100 156 Z" fill="#6B1B1B" stroke="#111" stroke-width="3.5"/>
+        <rect x="113" y="154" width="7" height="10" fill="#fff" stroke="#111" stroke-width="2"/><rect x="120" y="154" width="7" height="10" fill="#fff" stroke="#111" stroke-width="2"/>
+        <path d="M154 80 q6 6 0 12 M170 80 q-6 6 0 12 M156 78 q6 -6 12 0 M156 94 q6 6 12 0" fill="none" stroke="#E53935" stroke-width="3.5" stroke-linecap="round"/>
+      </g>`;
+    return `<svg viewBox="0 0 240 240">${defs(id, '#FF9800', '#E68A00')}
+      <g class="ph1">${star(30, 40, 1.2, '#FFD54F') + star(212, 176, 1, '#fff')}</g>
+      ${wrap(id, body)}${sfx('ムキムキ!!', 120, 40, '#FFEB3B')}</svg>`;
+  }
+
+  // ---------- Nami v3 (Otter, surf) — small rider, backflip off the lip, close-up inset panel ----------
+  function nami(id) {
+    const fur = '#8D5B3E', light = '#E8CBA0';
+    const wave = `
+      <path d="M0 240 L0 70 C 20 30, 80 20, 115 50 C 118 54, 116 60, 110 60 C 92 56, 76 66, 78 86 C 80 104, 98 110, 108 104 C 96 140, 96 180, 120 214 L240 214 L240 240 Z" fill="#0277BD" ${ST}/>
+      <path d="M14 80 C 30 50, 70 42, 100 54" fill="none" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round"/>
+      <path d="M20 130 C 30 110, 50 104, 66 110" fill="none" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="112" cy="56" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="102" cy="46" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="90" cy="41" r="4" fill="#fff" stroke="#111" stroke-width="2.5"/>
+      <path d="M118 214 Q150 206 180 214 T240 212" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+    const starEye = (cx, cy, sc) => `<g transform="translate(${cx} ${cy}) scale(${sc})"><path class="spk" d="M0 -10 L3 -3 L10 -3 L4.5 2 L6.5 9.5 L0 5.2 L-6.5 9.5 L-4.5 2 L-10 -3 L-3 -3 Z" fill="#FFEB3B" stroke="#111" stroke-width="${3 / sc}" stroke-linejoin="round"/></g>`;
+    // Full-body rider (local coords, board centre ≈ 146,204), shrunk onto the wave face.
+    const rider = `
+      <ellipse cx="146" cy="204" rx="74" ry="12" transform="rotate(-10 146 204)" fill="#FFEB3B" ${ST}/>
+      <path d="M86 212 L206 191" stroke="#E53935" stroke-width="4"/>
+      <path d="M126 186 Q100 194 90 206 Q112 206 132 196 Z" fill="${fur}" ${ST}/>
+      <ellipse cx="138" cy="200" rx="10" ry="6" fill="${fur}" ${ST}/><ellipse cx="164" cy="196" rx="10" ry="6" fill="${fur}" ${ST}/>
+      <ellipse cx="150" cy="168" rx="30" ry="32" fill="${fur}" ${ST}/><ellipse cx="150" cy="174" rx="18" ry="21" fill="${light}"/>
+      <g class="ph1"><ellipse cx="112" cy="160" rx="18" ry="8" transform="rotate(-20 112 160)" fill="${fur}" ${ST}/><ellipse cx="188" cy="158" rx="18" ry="8" transform="rotate(20 188 158)" fill="${fur}" ${ST}/></g>
+      <g class="ph2"><ellipse cx="114" cy="136" rx="8" ry="20" transform="rotate(-35 114 136)" fill="${fur}" ${ST}/><ellipse cx="186" cy="136" rx="8" ry="20" transform="rotate(35 186 136)" fill="${fur}" ${ST}/>
+        <circle cx="104" cy="118" r="8" fill="${light}" ${ST}/><circle cx="196" cy="118" r="8" fill="${light}" ${ST}/></g>
+      <circle cx="116" cy="92" r="10" fill="${fur}" ${ST}/><circle cx="184" cy="92" r="10" fill="${fur}" ${ST}/>
+      <ellipse cx="150" cy="118" rx="42" ry="36" fill="${fur}" ${ST}/>
+      <ellipse cx="150" cy="130" rx="30" ry="21" fill="${light}"/>
+      <rect x="126" y="90" width="20" height="9" rx="3" fill="#111"/><rect x="154" y="90" width="20" height="9" rx="3" fill="#111"/><path d="M146 94 L154 94" stroke="#111" stroke-width="3"/>
+      <ellipse cx="150" cy="126" rx="7" ry="5" fill="#3E2723"/>
+      <g class="ph1">${sparkleEyes([136, 164], 114, 8, 10)}
+        <path d="M142 134 Q146 139 150 134 Q154 139 158 134" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="ph2">${starEye(136, 116, 1.2)}${starEye(164, 116, 1.2)}
+        <path d="M138 134 Q150 130 162 134 Q160 154 150 154 Q140 154 138 134 Z" fill="#6B1B1B" stroke="#111" stroke-width="3"/></g>`;
+    // Close-up face for the inset panel (local coords centred on 120,112).
+    const face = `
+      <circle cx="58" cy="70" r="16" fill="${fur}" ${ST}/><circle cx="182" cy="70" r="16" fill="${fur}" ${ST}/>
+      <ellipse cx="120" cy="112" rx="74" ry="60" fill="${fur}" ${ST}/>
+      <ellipse cx="120" cy="134" rx="54" ry="34" fill="${light}"/>
+      <rect x="76" y="62" width="36" height="15" rx="6" fill="#111"/><rect x="128" y="62" width="36" height="15" rx="6" fill="#111"/><path d="M112 68 L128 68" stroke="#111" stroke-width="4"/>
+      ${hatch(58, 160, 148)}
+      <ellipse cx="120" cy="130" rx="11" ry="7.5" fill="#3E2723"/>
+      <path d="M74 140 L46 134 M74 146 L46 150 M166 140 L194 134 M166 146 L194 150" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      ${starEye(90, 110, 2.2)}${starEye(150, 110, 2.2)}
+      <path d="M98 142 Q120 136 142 142 Q138 174 120 174 Q102 174 98 142 Z" fill="#6B1B1B" stroke="#111" stroke-width="3.5"/>
+      <path d="M108 164 Q120 155 132 164 Q128 172 120 172 Q112 172 108 164 Z" fill="#FF7A7A"/>`;
+    let panelLines = '';
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2, w = 0.03;
+      const p = (ang, r) => `${(50 + Math.cos(ang) * r).toFixed(1)},${(46 + Math.sin(ang) * r).toFixed(1)}`;
+      panelLines += `<polygon points="${p(a - w, 90)} ${p(a + w, 90)} ${p(a, 30 + (i % 3) * 6)}" fill="#111"/>`;
+    }
+    const inset = `<g class="inset"><g transform="translate(132 10) rotate(5 50 46)">
+      <defs><clipPath id="cp${id}"><rect width="100" height="92"/></clipPath></defs>
+      <rect width="100" height="92" fill="#fff"/>
+      <g clip-path="url(#cp${id})">${panelLines}<g transform="translate(-3 -14) scale(.44)">${face}</g></g>
+      <rect width="100" height="92" fill="none" stroke="#111" stroke-width="5"/></g></g>`;
+    const burst = (x, y) => [[-14, -10, 5], [-4, -18, 6], [8, -14, 4], [14, -4, 5], [-10, 4, 4]].map(([dx, dy, r], i) =>
+      `<circle class="drip" cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#fff" stroke="#111" stroke-width="2" style="animation-delay:${i * .07}s"/>`).join('');
+    return `<svg viewBox="0 0 240 240">${defs(id, '#B3E5FC', '#81D4FA')}${wave}
+      <path class="trail" d="M128 150 C 110 40, 210 30, 196 196" fill="none" stroke="#111" stroke-width="12" stroke-linecap="round" stroke-dasharray="320" /><path class="trail" d="M128 150 C 110 40, 210 30, 196 196" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="320" />
+      <g class="launch">${burst(116, 104)}</g>
+      <g class="landing"><path d="M170 214 L176 190 L184 206 L192 184 L200 206 L208 188 L214 214 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>
+      <g class="fx"><g class="fy"><g class="fr"><g class="squash"><g class="carve"><g transform="translate(37.5 49.5) scale(.62)"><g filter="url(#f${id})">${rider}</g></g></g></g></g></g></g>
+      ${inset}
+      <text class="sfx2" x="66" y="40" text-anchor="middle" font-size="34" font-weight="900" font-style="italic"
+        fill="#fff" stroke="#111" stroke-width="6" paint-order="stroke" font-family="sans-serif">スゴイ!!</text></svg>`;
+  }
+
+  // ---------- Capi v2 (Capybara, altinha on the beach) ----------
+  function capi(id) {
+    const fur = '#A1734B', snout = '#B88A5F';
+    const ball = (x, y) => `<g transform="translate(${x} ${y})"><circle r="17" fill="#fff" stroke="#111" stroke-width="3.5"/>
+      <path d="M0 -6 L6 -2 L3.6 5.4 L-3.6 5.4 L-6 -2 Z" fill="#111"/><path d="M0 -6 L0 -16 M6 -2 L15 -6 M3.6 5.4 L9 13 M-3.6 5.4 L-9 13 M-6 -2 L-15 -6" stroke="#111" stroke-width="2.2"/></g>`;
+    let rays = '';
+    for (let i = 0; i < 16; i++) {
+      const a0 = (i / 16) * Math.PI * 2, a1 = a0 + Math.PI / 16;
+      const p = a => `${(120 + Math.cos(a) * 260).toFixed(1)},${(120 + Math.sin(a) * 260).toFixed(1)}`;
+      rays += `<polygon points="120,120 ${p(a0)} ${p(a1)}" fill="#FFCA28"/>`;
+    }
+    let sand = '';
+    for (let i = 0; i < 18; i++) {
+      const a = Math.PI + (i / 17) * Math.PI;
+      const r = i % 2 ? 50 : 84;
+      sand += `${(120 + Math.cos(a) * r * 1.5).toFixed(1)},${(236 + Math.sin(a) * r).toFixed(1)} `;
+    }
+    const beach = `
+      <circle cx="200" cy="40" r="24" fill="#FFB300" ${ST}/>
+      <path d="M0 150 H240 V178 H0 Z" fill="#4FC3F7" ${ST}/>
+      <path d="M150 160 q8 -5 16 0 M190 166 q8 -5 16 0 M16 162 q8 -5 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M0 176 Q120 164 240 176 V240 H0 Z" fill="#FFE082" ${ST}/>
+      <path d="M-4 150 C 6 110 10 70 22 40" fill="none" stroke="#6D4C41" stroke-width="10" stroke-linecap="round"/>
+      <path d="M22 40 C 40 22 64 26 74 40 C 56 34 40 36 22 40 Z M22 40 C 30 18 18 4 0 2 C 12 14 16 26 22 40 Z M22 40 C 50 44 60 62 58 78 C 48 62 36 50 22 40 Z" fill="#66BB6A" stroke="#111" stroke-width="3" stroke-linejoin="round"/>`;
+    const notes = `<text x="146" y="30" font-size="24" font-weight="900" fill="#111" class="float">♪</text><text x="164" y="16" font-size="18" font-weight="900" fill="#111" class="float" style="animation-delay:-.8s">♪</text>`;
+    const body = `
+      <g class="ph2"><polygon class="flick" points="${sand}" fill="#FFE082" stroke="#111" stroke-width="4" stroke-linejoin="round"/></g>
+      <rect x="64" y="170" width="112" height="80" rx="34" fill="${fur}" ${ST}/>
+      <g class="ph1"><ellipse cx="60" cy="204" rx="11" ry="20" transform="rotate(20 60 204)" fill="${fur}" ${ST}/>
+        <ellipse cx="184" cy="214" rx="20" ry="11" transform="rotate(-20 184 214)" fill="${fur}" ${ST}/></g>
+      <g class="ph2"><ellipse cx="42" cy="150" rx="10" ry="26" transform="rotate(-35 42 150)" fill="${fur}" ${ST}/><ellipse cx="198" cy="150" rx="10" ry="26" transform="rotate(35 198 150)" fill="${fur}" ${ST}/>
+        <circle cx="30" cy="130" r="11" fill="${snout}" ${ST}/><circle cx="210" cy="130" r="11" fill="${snout}" ${ST}/></g>
+      <circle cx="64" cy="70" r="13" fill="${fur}" ${ST}/><circle cx="64" cy="70" r="6" fill="#6D4C41"/>
+      <circle cx="176" cy="70" r="13" fill="${fur}" ${ST}/><circle cx="176" cy="70" r="6" fill="#6D4C41"/>
+      <rect x="46" y="64" width="148" height="112" rx="52" fill="${fur}" ${ST}/>
+      <ellipse cx="120" cy="150" rx="50" ry="26" fill="${snout}" ${ST}/>
+      <ellipse cx="106" cy="142" rx="5" ry="3.5" fill="#3E2723"/><ellipse cx="134" cy="142" rx="5" ry="3.5" fill="#3E2723"/>
+      ${hatch(52, 166, 136)}
+      <g class="yuzu"><circle cx="120" cy="52" r="18" fill="#FFA726" ${ST}/><path d="M120 35 q9 -11 18 -4 q-9 7 -18 4 Z" fill="#66BB6A" stroke="#111" stroke-width="2"/></g>
+      <g class="ph1">
+        <path d="M76 110 Q90 122 104 110" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+        <path d="M136 110 Q150 122 164 110" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+        <path d="M110 160 Q120 167 130 160" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g class="ph2">
+        ${sparkleEyes([90, 150], 106, 21, 25)}
+        <path d="M100 158 Q120 152 140 158 Q144 206 120 210 Q96 206 100 158 Z" fill="#6B1B1B" stroke="#111" stroke-width="3.5"/>
+        <path d="M106 192 Q120 180 134 192 Q130 207 120 207 Q110 207 106 192 Z" fill="#FF7A7A"/>
+      </g>`;
+    return `<svg viewBox="0 0 240 240">${defs(id, '#FFF59D', '#F9A825')}
+      <g class="ph2"><g class="spin">${rays}</g></g>
+      <g class="ph1">${beach}${notes}<g class="bounce" style="animation-duration:.5s">${ball(216, 118)}</g></g>
+      ${wrap(id, body)}
+      <g class="ph2"><g class="yuzu" style="animation-delay:-.15s">${ball(186, 150)}</g></g>
+      ${sfx('ヤバイ!!', 120, 40, '#FF9800')}</svg>`;
+  }
+  // ---------- Nami v2 (Otter, surf) — close-up in the barrel ----------
+  function namiClose(id) {
+    const fur = '#8D5B3E', light = '#E8CBA0';
+    const barrel = `
+      <path d="M0 240 L0 36 C 40 -4 160 -8 212 28 C 226 38 220 56 204 52 C 168 28 92 30 58 70 C 34 100 34 180 48 240 Z" fill="#0277BD" ${ST}/>
+      <path d="M14 200 C 6 140 14 80 40 50" fill="none" stroke="#4FC3F7" stroke-width="6" stroke-linecap="round"/>
+      <path d="M70 26 C 110 14 160 16 190 30" fill="none" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="214" cy="40" r="7" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="204" cy="30" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="222" cy="54" r="4" fill="#fff" stroke="#111" stroke-width="2.5"/>`;
+    let crown = '';
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2;
+      const r = i % 2 ? 92 : 124 + (i % 4 === 0 ? 14 : 0);
+      crown += `${(120 + Math.cos(a) * r).toFixed(1)},${(140 + Math.sin(a) * r).toFixed(1)} `;
+    }
+    const drops = [[30, 60, 7], [206, 70, 6], [22, 150, 5], [218, 150, 7], [60, 20, 5], [184, 18, 5]].map(([x, y, r], i) =>
+      `<circle class="drip" cx="${x}" cy="${y}" r="${r}" fill="#4FC3F7" stroke="#111" stroke-width="2.5" style="animation-delay:${i * .08}s"/>`).join('');
+    const starEye = cx => `<g transform="translate(${cx} 112) scale(2.1)"><path class="spk" d="M0 -10 L3 -3 L10 -3 L4.5 2 L6.5 9.5 L0 5.2 L-6.5 9.5 L-4.5 2 L-10 -3 L-3 -3 Z" fill="#FFEB3B" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+    const water = `<path d="M0 222 Q30 212 60 222 T120 222 T180 222 T240 222 V240 H0 Z" fill="#0277BD" ${ST}/>`;
+    const otter = `
+      <ellipse cx="120" cy="230" rx="100" ry="13" transform="rotate(-5 120 230)" fill="#FFEB3B" ${ST}/>
+      <path d="M26 236 L214 220" stroke="#E53935" stroke-width="4"/>
+      <ellipse cx="120" cy="200" rx="42" ry="30" fill="${fur}" ${ST}/><ellipse cx="120" cy="206" rx="24" ry="20" fill="${light}"/>
+      <g class="ph1"><ellipse cx="66" cy="196" rx="22" ry="9" transform="rotate(15 66 196)" fill="${fur}" ${ST}/><ellipse cx="174" cy="196" rx="22" ry="9" transform="rotate(-15 174 196)" fill="${fur}" ${ST}/></g>
+      <g class="ph2"><ellipse cx="60" cy="166" rx="9" ry="24" transform="rotate(-40 60 166)" fill="${fur}" ${ST}/><ellipse cx="180" cy="166" rx="9" ry="24" transform="rotate(40 180 166)" fill="${fur}" ${ST}/>
+        <circle cx="44" cy="148" r="11" fill="${light}" ${ST}/><circle cx="196" cy="148" r="11" fill="${light}" ${ST}/></g>
+      <circle cx="58" cy="70" r="16" fill="${fur}" ${ST}/><circle cx="58" cy="70" r="7" fill="#C48B6A"/>
+      <circle cx="182" cy="70" r="16" fill="${fur}" ${ST}/><circle cx="182" cy="70" r="7" fill="#C48B6A"/>
+      <ellipse cx="120" cy="112" rx="74" ry="60" fill="${fur}" ${ST}/>
+      <ellipse cx="120" cy="134" rx="54" ry="34" fill="${light}"/>
+      <rect x="76" y="62" width="36" height="15" rx="6" fill="#111"/><rect x="128" y="62" width="36" height="15" rx="6" fill="#111"/>
+      <path d="M112 68 L128 68" stroke="#111" stroke-width="4"/><path d="M82 66 l8 0" stroke="#4FC3F7" stroke-width="3" stroke-linecap="round"/><path d="M134 66 l8 0" stroke="#4FC3F7" stroke-width="3" stroke-linecap="round"/>
+      ${hatch(58, 160, 148)}
+      <ellipse cx="120" cy="130" rx="11" ry="7.5" fill="#3E2723"/><ellipse cx="116" cy="127" rx="3.5" ry="2" fill="#fff" opacity=".8"/>
+      <path d="M74 140 L46 134 M74 146 L46 150 M166 140 L194 134 M166 146 L194 150" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+      <g class="ph1">${sparkleEyes([90, 150], 108, 15, 19)}
+        <path d="M106 142 Q113 151 120 142 Q127 151 134 142" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/></g>
+      <g class="ph2">${starEye(90)}${starEye(150)}
+        <path d="M98 142 Q120 136 142 142 Q138 174 120 174 Q102 174 98 142 Z" fill="#6B1B1B" stroke="#111" stroke-width="3.5"/>
+        <path d="M108 164 Q120 155 132 164 Q128 172 120 172 Q112 172 108 164 Z" fill="#FF7A7A"/></g>`;
+    return `<svg viewBox="0 0 240 240">${defs(id, '#B3E5FC', '#81D4FA')}
+      <g class="ph1">${barrel}</g>
+      <g class="ph2"><polygon class="flick" points="${crown}" fill="#E1F5FE" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="120" cy="140" r="84" fill="#4FC3F7" opacity=".55"/>${drops}</g>
+      ${water}
+      <g class="char"><g class="air" style="transform-origin:120px 230px"><g class="shake" filter="url(#f${id})">${otter}</g></g></g>
+      ${sfx('スゴイ!!', 120, 40, '#fff')}</svg>`;
+  }
+
+
+
+  const W = 300, H = 640;
+  const panels = [
+    {fn: taro, bg: '#FF9800', dot: '#E68A00', fit: 'meet', pts: [[10, 66], [290, 66], [290, 214], [10, 240]], r: '-6deg'},
+    {fn: mochi, bg: '#FF9800', dot: '#E68A00', fit: 'slice', pts: [[10, 252], [144, 236], [136, 404], [10, 404]], r: '7deg'},
+    {fn: namiClose, bg: '#B3E5FC', dot: '#81D4FA', fit: 'slice', pts: [[156, 234], [290, 218], [290, 404], [148, 404]], r: '-5deg'},
+    {fn: capi, bg: '#FFF59D', dot: '#F9A825', fit: 'meet', pts: [[10, 416], [290, 416], [290, 560], [10, 560]], r: '6deg'},
+  ];
+  function panelSvg(p, i) {
+    const xs = p.pts.map(q => q[0]), ys = p.pts.map(q => q[1]);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    const pts = p.pts.map(q => q.join(',')).join(' ');
+    // Wide panels "meet" (whole character visible); the background is continued
+    // outside the 240² viewport with a dot pattern aligned to the inner one.
+    const sc = p.fit === 'meet' ? Math.min(w, h) / 240 : Math.max(w, h) / 240;
+    const x0 = x + (w - 240 * sc) / 2, y0 = y + (h - 240 * sc) / 2;
+    const inner = p.fn(20 + i).replace('<svg viewBox="0 0 240 240">',
+      `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid ${p.fit}">`);
+    return `<g class="panel" style="--r:${p.r}; animation-delay:${.35 + i * .35}s">
+      <defs><clipPath id="pc${i}"><polygon points="${pts}"/></clipPath>
+        <pattern id="pp${i}" x="${x0}" y="${y0}" width="${10 * sc}" height="${10 * sc}" patternUnits="userSpaceOnUse"><circle cx="${5 * sc}" cy="${5 * sc}" r="${2.2 * sc}" fill="${p.dot}"/></pattern></defs>
+      <g clip-path="url(#pc${i})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.bg}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#pp${i})"/>${inner}</g>
+      <polygon points="${pts}" fill="none" stroke="#FFFDF7" stroke-width="4" stroke-linejoin="miter"/></g>`;
+  }
+  function confetti() {
+    const cols = ['#FF9800', '#FFFFFF', '#111111', '#E53935', '#4FC3F7', '#FFEB3B', '#66BB6A'];
+    let out = '';
+    for (let i = 0; i < 46; i++) {
+      const x = Math.random() * W, c = cols[i % cols.length];
+      const dur = (1.8 + Math.random() * 1.6).toFixed(2), delay = (2.25 + Math.random() * 1.2).toFixed(2);
+      const dx = (Math.random() * 80 - 40).toFixed(0) + 'px', rot = (Math.random() * 900 - 450).toFixed(0) + 'deg';
+      const shape = i % 3 === 0
+        ? `<polygon points="0,-6 6,5 -6,5" fill="${c}" stroke="#111" stroke-width="1.5"/>`
+        : `<rect x="-5" y="-3" width="10" height="6" fill="${c}" stroke="#111" stroke-width="1.5"/>`;
+      out += `<g transform="translate(${x.toFixed(0)} 0)"><g class="conf" style="--dx:${dx}; --rot:${rot}; animation-duration:${dur}s; animation-delay:${delay}s">${shape}</g></g>`;
+    }
+    return out;
+  }
+  function finale() {
+    return `<svg class="finale" viewBox="0 0 ${W} ${H}">
+      <g class="page">
+        <rect width="${W}" height="${H}" fill="#111"/>
+        ${panels.map(panelSvg).join('')}
+        <rect class="dim" width="${W}" height="${H}" fill="#111"/>
+      </g>
+      <g class="hdr"><rect width="${W}" height="56" fill="#111"/>
+        <text x="16" y="25" font-size="11" font-weight="700" letter-spacing="2" fill="#FF9800" font-family="sans-serif">MISSION ACCOMPLISHED</text>
+        <text x="16" y="45" font-size="18" font-weight="900" letter-spacing="2" fill="#fff" font-family="sans-serif">WEEK 38 · SURF 2.0</text></g>
+      <g class="banner">
+        <rect x="-60" y="262" width="420" height="104" fill="#FF9800" stroke="#111" stroke-width="6"/>
+        <text x="150" y="324" text-anchor="middle" font-size="52" font-weight="900" font-style="italic" fill="#fff" stroke="#111" stroke-width="7" paint-order="stroke" font-family="sans-serif">週クリア!!</text>
+        <text x="150" y="352" text-anchor="middle" font-size="15" font-weight="900" letter-spacing="6" fill="#111" font-family="sans-serif">WEEK CLEAR</text></g>
+      ${confetti()}
+      <g class="stats"><rect y="566" width="${W}" height="74" fill="#111"/>
+        <rect y="566" width="${W}" height="3" fill="#FF9800"/>
+        ${[['5/5', 'SESSIONS', 16], ['3', 'ACTIVITIES', 112], ['~2340', 'KCAL', 208]].map(([n, l, x]) =>
+          `<text x="${x}" y="598" font-size="22" font-weight="900" fill="#fff" font-family="sans-serif">${n}</text>
+           <text x="${x}" y="613" font-size="9" font-weight="700" letter-spacing="1.8" fill="#9E9E9E" font-family="sans-serif">${l}</text>`).join('')}
+        <text class="blink" x="150" y="632" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="2.4" fill="#FF9800" font-family="sans-serif">TAP TO CLOSE</text></g>
+      <rect class="flash" width="${W}" height="${H}" fill="#fff"/>
+      <rect class="flash2" width="${W}" height="${H}" fill="#fff" opacity="0"/>
+    </svg>`;
+  }
+  const phone = document.getElementById('phone');
+  window.__replay = () => { phone.innerHTML = finale(); };
+  window.__replay();
+  setInterval(window.__replay, 7000);
+})();
+</script>

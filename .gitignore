@@ -78,3 +78,5 @@ yarn-error.log
 .codegraph/
 # Local device DB backups (personal training data — never commit)
 .backups/
+# Superpowers brainstorm companion (mockup scratch)
+.superpowers/
