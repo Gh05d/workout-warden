@@ -7,13 +7,7 @@
 // end closes. No auto-close. Reduced motion renders the finished page, still.
 
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  Vibration,
-  View,
-} from 'react-native';
+import {Pressable, StyleSheet, useWindowDimensions, View} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -35,6 +29,8 @@ import {
 } from '../common/databaseService';
 import {isoDate, startOfWeek} from '../components/heatmapMath';
 import {BannerView, PANELS, PanelView} from './FinalePanels';
+import {CUES, REDUCED_CUES, scheduleCues} from './cues';
+import {CUE_RUNNER, stopAllSounds} from './sound';
 import {
   CONFETTI,
   DIM,
@@ -73,7 +69,7 @@ const WeekFinale: React.FC<Props> = ({weekId, onClose}) => {
   const reduced = useReducedMotion();
   const t = useSharedValue<number>(effectiveT('week', reduced, 0));
   const charT = useSharedValue<number>(DAY.HOLD);
-  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const cancelCues = React.useRef<() => void>(() => {});
   const [recap, setRecap] = React.useState<WeekRecap | null>(null);
 
   const font = useFont(SFX_FONT, SFX_SIZE);
@@ -117,27 +113,22 @@ const WeekFinale: React.FC<Props> = ({weekId, onClose}) => {
   );
 
   React.useEffect(() => {
-    if (reduced) return;
-    run(0);
-    const hits = [0, 1, 2, 3].map(i =>
-      setTimeout(
-        () => Vibration.vibrate([0, 30]),
-        WEEK.PANEL_T0 + i * WEEK.PANEL_STEP,
-      ),
+    if (!reduced) run(0);
+    cancelCues.current = scheduleCues(
+      reduced ? REDUCED_CUES : CUES.week,
+      0,
+      CUE_RUNNER,
     );
-    hits.push(
-      setTimeout(() => Vibration.vibrate([0, 60, 60, 90]), WEEK.BANNER_T0),
-    );
-    timers.current = hits;
     return () => {
-      hits.forEach(clearTimeout);
+      cancelCues.current();
+      stopAllSounds();
       cancelAnimation(t);
     };
   }, [reduced, run, t]);
 
   function onTap() {
     if (t.value < WEEK.END) {
-      timers.current.forEach(clearTimeout);
+      cancelCues.current();
       cancelAnimation(t);
       run(WEEK.END);
     } else {

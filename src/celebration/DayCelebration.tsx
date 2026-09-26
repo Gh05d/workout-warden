@@ -5,13 +5,7 @@
 // CelebrationProvider's Modal. Reduced motion shows the DAY.HOLD pose, still.
 
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  Vibration,
-  View,
-} from 'react-native';
+import {Pressable, StyleSheet, useWindowDimensions, View} from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -25,6 +19,8 @@ import {Canvas, Group, Path, Rect, useFont} from '@shopify/react-native-skia';
 
 import AppText from '../components/AppText';
 import {colors} from '../common/theme';
+import {CUES, REDUCED_CUES, scheduleCues} from './cues';
+import {CUE_RUNNER, stopAllSounds} from './sound';
 import {CHARACTERS} from './characters';
 import {SFX_FONT, SFX_SIZE} from './fonts';
 import {CharacterView} from './render/CharacterView';
@@ -54,23 +50,31 @@ const DayCelebration: React.FC<Props> = ({scene, onClose}) => {
   );
 
   React.useEffect(() => {
-    if (reduced) {
-      const timer = setTimeout(onClose, DAY.DURATION);
-      return () => clearTimeout(timer);
-    }
-    t.value = withTiming(
-      DAY.DURATION,
-      {duration: DAY.DURATION, easing: Easing.linear},
-      finished => {
-        if (finished) runOnJS(onClose)();
-      },
+    const cancelCues = scheduleCues(
+      reduced ? REDUCED_CUES : CUES[scene.characterId],
+      0,
+      CUE_RUNNER,
     );
-    const buzz = setTimeout(() => Vibration.vibrate([0, 40]), DAY.P2);
+    let closeTimer: ReturnType<typeof setTimeout> | null = null;
+    if (reduced) {
+      closeTimer = setTimeout(onClose, DAY.DURATION);
+    } else {
+      t.value = withTiming(
+        DAY.DURATION,
+        {duration: DAY.DURATION, easing: Easing.linear},
+        finished => {
+          if (finished) runOnJS(onClose)();
+        },
+      );
+    }
     return () => {
-      clearTimeout(buzz);
+      // Auto-close and tap-skip both unmount us: nothing may keep sounding.
+      cancelCues();
+      stopAllSounds();
+      if (closeTimer) clearTimeout(closeTimer);
       cancelAnimation(t);
     };
-  }, [onClose, reduced, t]);
+  }, [onClose, reduced, scene.characterId, t]);
 
   const fade = useAnimatedStyle(() => ({opacity: dayFade(t.value)}));
   const pop = useAnimatedStyle(() => ({

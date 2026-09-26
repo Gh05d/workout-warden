@@ -8,6 +8,8 @@
 import React from 'react';
 import {Modal} from 'react-native';
 
+import {ALL_SOUNDS} from './cues';
+import {preloadCelebrationSounds} from './sound';
 import DayCelebration from './DayCelebration';
 import WeekFinale from './WeekFinale';
 import {
@@ -38,6 +40,8 @@ export const CelebrationProvider: React.FC<{children: React.ReactNode}> = ({
   const [active, setActive] = React.useState<Active | null>(null);
   const gate = React.useRef(createGate()).current;
   const picker = React.useRef(createScenePicker()).current;
+  // Decode the clips at app start, long before the first celebration.
+  React.useEffect(() => preloadCelebrationSounds(ALL_SOUNDS), []);
 
   const celebrate = React.useCallback(
     (e: CelebrationEvent) => {
