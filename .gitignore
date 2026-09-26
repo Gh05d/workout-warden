@@ -80,3 +80,6 @@ yarn-error.log
 .backups/
 # Superpowers brainstorm companion (mockup scratch)
 .superpowers/
+# Celebration clips (効果音ラボ) — licence forbids redistribution; fetched by
+# scripts/fetch-celebration-sounds.sh, never committed.
+android/app/src/main/res/raw/cel_*
