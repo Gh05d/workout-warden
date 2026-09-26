@@ -9,7 +9,13 @@ import React from 'react';
 import {Modal} from 'react-native';
 
 import {ALL_SOUNDS} from './cues';
-import {preloadCelebrationSounds} from './sound';
+import {getDBConnection, getSetting} from '../common/databaseService';
+import {
+  SOUND_SETTING_KEY,
+  preloadCelebrationSounds,
+  setSoundEnabled,
+  soundEnabledFromSetting,
+} from './sound';
 import DayCelebration from './DayCelebration';
 import WeekFinale from './WeekFinale';
 import {
@@ -40,8 +46,21 @@ export const CelebrationProvider: React.FC<{children: React.ReactNode}> = ({
   const [active, setActive] = React.useState<Active | null>(null);
   const gate = React.useRef(createGate()).current;
   const picker = React.useRef(createScenePicker()).current;
-  // Decode the clips at app start, long before the first celebration.
-  React.useEffect(() => preloadCelebrationSounds(ALL_SOUNDS), []);
+  // Decode the clips at app start, long before the first celebration, and
+  // restore the Home sound switch.
+  React.useEffect(() => {
+    preloadCelebrationSounds(ALL_SOUNDS);
+    (async () => {
+      try {
+        const db = await getDBConnection();
+        const stored = await getSetting(db, SOUND_SETTING_KEY);
+        setSoundEnabled(soundEnabledFromSetting(stored));
+      } catch (err) {
+        // Stays on (the default) — a celebration too loud beats a crash.
+        console.log('sound setting', err);
+      }
+    })();
+  }, []);
 
   const celebrate = React.useCallback(
     (e: CelebrationEvent) => {

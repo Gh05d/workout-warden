@@ -18,6 +18,7 @@ import PlanCard from '../components/PlanCard';
 import PlanSwitcherModal from '../components/PlanSwitcherModal';
 import ProfileModal from '../components/ProfileModal';
 import ProgressCard from '../components/ProgressCard';
+import SoundToggleButton from '../components/SoundToggleButton';
 import TacticalButton from '../components/TacticalButton';
 import Toast from '../components/Toast';
 import VibeCard from '../components/VibeCard';
@@ -383,6 +384,9 @@ const Home: React.FC<BaseProps> = ({navigation}) => {
             />
           </View>
         </View>
+        <View style={styles.soundToggle}>
+          <SoundToggleButton onError={setToastError} />
+        </View>
       </View>
 
       <PlanSwitcherModal
@@ -444,6 +448,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   dataButtons: {flexDirection: 'row', gap: 8},
+  soundToggle: {marginTop: 8},
   kcalToday: {
     flexDirection: 'row',
     justifyContent: 'space-between',

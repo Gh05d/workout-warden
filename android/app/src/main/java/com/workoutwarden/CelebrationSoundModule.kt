@@ -1,9 +1,7 @@
 package com.workoutwarden
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
@@ -14,7 +12,8 @@ import com.facebook.react.bridge.ReadableArray
 
 /**
  * Short celebration clips (voices + SFX) via SoundPool on the media stream.
- * Silent unless the ringer mode is Normal. Clips are res/raw/cel_* files
+ * Ignores the ringer mode on purpose — the in-app switch on Home (JS side,
+ * sound.ts) is the only mute. Clips are res/raw/cel_* files
  * fetched by scripts/fetch-celebration-sounds.sh and never committed, so
  * they're resolved by name at runtime — a missing clip is just silence and
  * the app still builds without them.
@@ -72,9 +71,6 @@ class CelebrationSoundModule(reactContext: ReactApplicationContext) :
   @ReactMethod
   @Synchronized
   fun play(name: String) {
-    val audio =
-        reactApplicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-    if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
     val p = pool ?: return
     val id = soundIds[name] ?: return
     if (id !in loaded) return

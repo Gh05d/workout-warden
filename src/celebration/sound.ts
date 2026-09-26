@@ -2,8 +2,7 @@
 //
 // Thin JS bridge for the native `CelebrationSound` module
 // (android/app/src/main/java/com/workoutwarden/CelebrationSoundModule.kt):
-// SoundPool on the media stream, silent unless the ringer mode is Normal,
-// clips resolved by name (fetched by scripts/fetch-celebration-sounds.sh,
+// SoundPool on the media stream, clips resolved by name (fetched by scripts/fetch-celebration-sounds.sh,
 // never committed — a missing clip is silence). iOS / Jest: no-op.
 
 import {NativeModules, Platform, Vibration} from 'react-native';
@@ -37,12 +36,29 @@ if (native == null && Platform.OS === 'android') {
 
 const bridge = native ?? noop;
 
+/** settings key of the in-app sound switch on Home ('1' / '0'). */
+export const SOUND_SETTING_KEY = 'sound_enabled';
+
+/** The switch defaults to on: nothing stored yet means sound. */
+export function soundEnabledFromSetting(value: string | null): boolean {
+  return value !== '0';
+}
+
+// The only mute: the user keeps the phone on vibrate permanently, so the
+// ringer mode deliberately does NOT silence celebrations.
+let enabled = true;
+
+export function setSoundEnabled(on: boolean): void {
+  enabled = on;
+  if (!on) bridge.stopAll();
+}
+
 export function preloadCelebrationSounds(names: readonly string[]): void {
   bridge.preload([...names]);
 }
 
 export function playSound(name: string): void {
-  bridge.play(name);
+  if (enabled) bridge.play(name);
 }
 
 export function stopAllSounds(): void {

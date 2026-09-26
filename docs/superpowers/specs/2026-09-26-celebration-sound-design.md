@@ -17,8 +17,11 @@ vibration, both timed to the animations. Keep it simple ("nicht übertreiben").
 1. **Voices + SFX**, taken from an existing free library — no TTS, no own
    recordings. Voices therefore don't always match the on-screen katakana
    word (Taro's does: ヤッタ + "yattaa").
-2. **Mute follows the phone**: sound only when the ringer mode is *Normal*;
-   in Vibrate/Silent only vibration. Volume = media volume. No in-app toggle.
+2. **Mute = in-app switch on Home** (revised 2026-09-26 after the first
+   device test: the user keeps the phone on vibrate permanently, and the
+   ringer-mode rule made the celebrations always silent). A "SOUND: ON/OFF"
+   button in Home's data section, persisted as `settings.sound_enabled`
+   ('1'/'0', default on). The ringer mode is ignored. Volume = media volume.
 3. **Vibration always plays** (it is the haptic half of the celebration),
    stronger and patterned per character.
 4. **Reduced motion** ("Remove animations"): no sound, a single short buzz.
@@ -95,8 +98,8 @@ back to (Taro/Mochi).
   `CONTENT_TYPE_SONIFICATION` → media volume). Methods:
   `preload(names: ReadableArray)` loads each name via
   `resources.getIdentifier(name, "raw", packageName)` (0 → skipped);
-  `play(name)` plays a loaded clip at full volume, **no-op unless
-  `AudioManager.ringerMode == RINGER_MODE_NORMAL`**, records the stream id;
+  `play(name)` plays a loaded clip at full volume and records the stream
+  id (the ringer mode is ignored; the in-app switch gates `playSound` in JS);
   `stopAll()` stops every recorded stream. The timer's `TimerSound`
   (alarm stream) is untouched.
 - **`src/celebration/sound.ts`**: thin JS bridge like `timerSound.ts`;
@@ -139,7 +142,7 @@ Jest:
   `cancel()` prevents pending cues from firing.
 
 Device (Pixel 7, after `scripts/fetch-celebration-sounds.sh` + release build):
-ringer Normal → sound + vibration; Vibrate mode → vibration only; tap-skip →
+switch ON → sound + vibration (also in Vibrate mode); switch OFF → vibration only; tap-skip →
 no sound lingers; timer alarm still works; reduced motion → one buzz, no
 sound.
 
