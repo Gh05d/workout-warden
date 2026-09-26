@@ -15,11 +15,17 @@ export interface Cue {
   sound?: string;
   vibrate?: readonly number[];
   stopAll?: true;
+  /** Fade every playing clip out over this many ms, then stop it. */
+  fadeOut?: number;
 }
 
 export type CueKey = CharacterId | 'week';
 
 const {P2} = DAY;
+
+/** Clips longer than the show fade out with the visual fade instead of being
+ * chopped mid-word when the overlay closes (Taro's cry runs ~1.4 s past it). */
+const FADE: Cue = {at: DAY.FADE_START, fadeOut: DAY.DURATION - DAY.FADE_START};
 
 export const CUES: Readonly<Record<CueKey, readonly Cue[]>> = {
   taro: [
@@ -32,6 +38,7 @@ export const CUES: Readonly<Record<CueKey, readonly Cue[]>> = {
     },
     {at: 1700, sound: 'cel_line_girl1_ueeen1'},
     {at: 1900, sound: 'cel_teardrop1'},
+    FADE,
   ],
   mochi: [
     {at: 0, sound: 'cel_jean1'},
@@ -42,6 +49,7 @@ export const CUES: Readonly<Record<CueKey, readonly Cue[]>> = {
       vibrate: [0, 70, 90, 140, 300, 70, 90, 140],
     },
     {at: 1900, sound: 'cel_mens_yeah1'},
+    FADE,
   ],
   nami: [
     {at: 0, sound: 'cel_koto_glissando1'},
@@ -49,6 +57,7 @@ export const CUES: Readonly<Record<CueKey, readonly Cue[]>> = {
     {at: 1984, sound: 'cel_doon1', vibrate: [0, 120]},
     {at: 2048, sound: 'cel_eye_shine1'},
     {at: 2100, sound: 'cel_line_girl1_wow1'},
+    FADE,
   ],
   capi: [
     {at: 0, sound: 'cel_shakuhachi1'},
@@ -57,6 +66,7 @@ export const CUES: Readonly<Record<CueKey, readonly Cue[]>> = {
     {at: P2, sound: 'cel_kotsudumi1'},
     {at: P2, sound: 'cel_air_horn1', vibrate: [0, 90, 60, 90, 120, 400]},
     {at: 1500, sound: 'cel_line_girl1_gyaaa1'},
+    FADE,
   ],
   week: [
     {at: 0, sound: 'cel_hyoushigi1'},
@@ -89,6 +99,7 @@ export interface CueRunner {
   sound(name: string): void;
   vibrate(pattern: readonly number[]): void;
   stopAll(): void;
+  fadeOut(ms: number): void;
 }
 
 type TimerId = ReturnType<typeof setTimeout>;
@@ -110,6 +121,7 @@ export function scheduleCues(
         if (c.stopAll) run.stopAll();
         if (c.sound) run.sound(c.sound);
         if (c.vibrate) run.vibrate(c.vibrate);
+        if (c.fadeOut != null) run.fadeOut(c.fadeOut);
       }, c.at - fromT),
     );
   return () => ids.forEach(id => clearTimer(id));

@@ -5,6 +5,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
@@ -21,11 +23,14 @@ class CelebrationSoundModule(reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
 
   // Guarded by `this`: @ReactMethod calls run on the NativeModulesQueue
-  // thread, SoundPool's load-complete listener on another one.
+  // thread; the fade steps run on the main looper. (The load-complete
+  // listener runs on the looper of the thread that registered it — the
+  // modules queue — so the lock there is only defence in depth.)
   private var pool: SoundPool? = null
   private val soundIds = HashMap<String, Int>()
   private val loaded = HashSet<Int>()
   private val streams = ArrayList<Int>()
+  private val handler = Handler(Looper.getMainLooper())
 
   override fun getName(): String = NAME
 
@@ -87,9 +92,35 @@ class CelebrationSoundModule(reactContext: ReactApplicationContext) :
     streams.clear()
   }
 
+  /** Steps every playing stream's volume down to 0 over [durationMs], then
+   * stops it — the celebration's audio fades with its visual fade instead of
+   * clips being chopped mid-word when the overlay closes. */
+  @ReactMethod
+  @Synchronized
+  fun fadeOutAll(durationMs: Double) {
+    val p = pool ?: return
+    val fading = ArrayList(streams)
+    if (fading.isEmpty()) return
+    val stepMs = (durationMs / FADE_STEPS).toLong().coerceAtLeast(1)
+    for (i in 1..FADE_STEPS) {
+      val volume = 1f - i.toFloat() / FADE_STEPS
+      handler.postDelayed(
+          {
+            synchronized(this) {
+              for (s in fading) {
+                if (i == FADE_STEPS) p.stop(s) else p.setVolume(s, volume, volume)
+              }
+              if (i == FADE_STEPS) streams.removeAll(fading.toSet())
+            }
+          },
+          stepMs * i)
+    }
+  }
+
   companion object {
     const val NAME = "CelebrationSound"
     private const val MAX_STREAMS = 6
     private const val MAX_TRACKED = 32
+    private const val FADE_STEPS = 10
   }
 }

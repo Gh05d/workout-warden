@@ -58,6 +58,16 @@ describe('cue table', () => {
     expect(stop!.at).toBeLessThan(firstPhase2Sound!.at);
   });
 
+  it('fades the sound out together with the visual fade of every day show', () => {
+    for (const k of DAY_KEYS) {
+      const fade = CUES[k].find(c => c.fadeOut != null);
+      expect(fade).toEqual({
+        at: DAY.FADE_START,
+        fadeOut: DAY.DURATION - DAY.FADE_START,
+      });
+    }
+  });
+
   it('plays no sound with reduced motion, just one buzz', () => {
     expect(REDUCED_CUES.some(c => c.sound)).toBe(false);
     expect(REDUCED_CUES.filter(c => c.vibrate)).toHaveLength(1);
@@ -89,6 +99,14 @@ describe('scheduleCues', () => {
     sound: jest.fn(),
     vibrate: jest.fn(),
     stopAll: jest.fn(),
+    fadeOut: jest.fn(),
+  });
+
+  it('passes a fade-out duration to the runner', () => {
+    const run = runner();
+    scheduleCues([{at: 5, fadeOut: 250}], 0, run);
+    jest.advanceTimersByTime(5);
+    expect(run.fadeOut).toHaveBeenCalledWith(250);
   });
 
   it('fires cues relative to fromT and skips earlier ones', () => {
@@ -135,6 +153,7 @@ describe('scheduleCues', () => {
       sound: () => order.push('sound'),
       vibrate: () => order.push('vibrate'),
       stopAll: () => order.push('stopAll'),
+      fadeOut: () => order.push('fadeOut'),
     });
     jest.advanceTimersByTime(0);
     expect(order).toEqual(['stopAll', 'sound']);

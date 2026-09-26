@@ -14,12 +14,14 @@ interface CelebrationSoundBridge {
   preload(names: string[]): void;
   play(name: string): void;
   stopAll(): void;
+  fadeOutAll(ms: number): void;
 }
 
 const noop: CelebrationSoundBridge = {
   preload() {},
   play() {},
   stopAll() {},
+  fadeOutAll() {},
 };
 
 const native = NativeModules.CelebrationSound as
@@ -51,4 +53,5 @@ export const CUE_RUNNER: CueRunner = {
   sound: playSound,
   vibrate: pattern => Vibration.vibrate([...pattern]),
   stopAll: stopAllSounds,
+  fadeOut: ms => bridge.fadeOutAll(ms),
 };
