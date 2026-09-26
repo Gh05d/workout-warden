@@ -81,8 +81,8 @@ android {
         applicationId "com.workoutwarden"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 39
-        versionName "2.2.18"
+        versionCode 40
+        versionName "2.2.19"
     }
     signingConfigs {
         debug {
