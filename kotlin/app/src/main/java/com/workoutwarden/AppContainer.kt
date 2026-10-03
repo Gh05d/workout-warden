@@ -6,7 +6,10 @@ import androidx.annotation.VisibleForTesting
 import com.workoutwarden.data.exportDb
 import com.workoutwarden.data.importDb
 import com.workoutwarden.data.initDB
+import com.workoutwarden.timer.TimerController
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +29,8 @@ class AppContainer(
     private val runInit: (SQLiteDatabase) -> Unit = { initDB(it) },
     /** Where every blocking DB call runs ([withDb] and the file operations). */
     val io: CoroutineDispatcher = Dispatchers.IO,
+    /** The one global workout timer (state only; TimerEngine applies its platform side). */
+    val timer: TimerController = TimerController(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)),
 ) {
     /** Raw connection for tests and single-threaded setup. App code goes through [withDb]:
      * an import closes, swaps and reopens the file, and only the lock keeps that from
