@@ -4,15 +4,13 @@ import com.workoutwarden.celebration.FinishOutcome
 import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PlanDay
 import com.workoutwarden.data.Week
+import com.workoutwarden.domain.formatClock
 import com.workoutwarden.domain.trainedAtLocalDay
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
 // Everything the Session screens decide, ported from Session.tsx / Exercise.tsx /
 // Youtube.tsx / Routes.tsx. The composables only render these.
-
-/** "1:30" (RN formatTime). */
-fun formatClock(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
 /** "3 × 5 / SIDE", "MAX 10 / SIDE", "1:30", "45S / SIDE" (Exercise.tsx formatPrescription). */
 fun formatPrescription(ex: ExerciseInstance): String {
