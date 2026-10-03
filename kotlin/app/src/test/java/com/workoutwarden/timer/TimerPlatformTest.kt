@@ -65,6 +65,18 @@ class TimerPlatformTest {
     }
 
     @Test
+    fun `the alarm ducks other audio and gives the focus back when stopped`() {
+        val audio = ctx.getSystemService(android.media.AudioManager::class.java)
+        val alarm = TimerAlarm(ctx)
+        alarm.start()
+        val request = shadowOf(audio).lastAudioFocusRequest
+        assertEquals(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, request.durationHint)
+        assertEquals(android.media.AudioAttributes.USAGE_ALARM, request.audioFocusRequest.audioAttributes.usage)
+        alarm.stop()
+        assertTrue(shadowOf(audio).lastAbandonedAudioFocusRequest != null)
+    }
+
+    @Test
     fun `notification actions reach the controller`() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val c = TimerController(scope)

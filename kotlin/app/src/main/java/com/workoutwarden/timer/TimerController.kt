@@ -23,6 +23,9 @@ data class TimerSnapshot(
     val label: String? = null,
     /** Absolute end (epoch ms) while RUNNING, else null — what the exact alarm targets. */
     val endAtMillis: Long? = null,
+    /** Exact time left (ms) while PAUSED — [remaining] rounds up for display, resuming from
+     * it would add up to a second per pause. */
+    val pausedMillis: Long? = null,
 )
 
 const val TICK_MS = 250L
@@ -62,13 +65,14 @@ class TimerController(
         val s = _state.value
         if (s.status != TimerStatus.RUNNING) return
         stopTick()
-        _state.value = s.copy(status = TimerStatus.PAUSED, remaining = remainingAt(s.endAtMillis!!), endAtMillis = null)
+        val endAt = s.endAtMillis!!
+        _state.value = s.copy(status = TimerStatus.PAUSED, remaining = remainingAt(endAt), endAtMillis = null, pausedMillis = max(0L, endAt - now()))
     }
 
     fun resume() {
         val s = _state.value
         if (s.status != TimerStatus.PAUSED) return
-        _state.value = s.copy(status = TimerStatus.RUNNING, endAtMillis = now() + s.remaining * 1000L)
+        _state.value = s.copy(status = TimerStatus.RUNNING, endAtMillis = now() + (s.pausedMillis ?: s.remaining * 1000L), pausedMillis = null)
         startTick()
     }
 
@@ -76,10 +80,10 @@ class TimerController(
     fun reset() {
         stopTick()
         val s = _state.value
-        _state.value = s.copy(status = TimerStatus.IDLE, remaining = s.target, endAtMillis = null)
+        _state.value = s.copy(status = TimerStatus.IDLE, remaining = s.target, endAtMillis = null, pausedMillis = null)
     }
 
-    /** Notification "Reset": run the same timer again from its full duration. */
+    /** Notification "Restart": run the same timer again from its full duration. */
     fun restart() {
         val s = _state.value
         val owner = s.ownerKey ?: return

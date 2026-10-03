@@ -90,7 +90,7 @@ class TimerModelsTest {
         )
         assertEquals("PAUSED", timerNotificationContent(paused.copy(label = null))!!.body)
         assertEquals(TimerNotificationContent("TIME'S UP", "Plank", null, null, listOf(TimerAction.STOP), true), timerNotificationContent(expired))
-        assertEquals("Reset", TimerAction.RESTART.title)
+        assertEquals("Restart", TimerAction.RESTART.title)
     }
 
     // ----- UI decisions (InlineTimer.tsx / CountdownTimer.tsx) -----
@@ -101,10 +101,12 @@ class TimerModelsTest {
         assertEquals("00" to "00", timerDigits(-3))
         assertEquals(0.25f, timerProgress(remaining = 45, target = 60), 1e-6f)
         assertEquals(0f, timerProgress(remaining = 0, target = 0), 0f)
-        assertEquals(125, editedDuration("2", "5"))
-        assertEquals(179, editedDuration("2", "99"))
-        assertEquals(30, editedDuration("", "30"))
-        assertEquals(0, editedDuration("x", "y"))
+        assertEquals(125, editedDuration("2", "5", previous = 45))
+        assertEquals(179, editedDuration("2", "99", previous = 45))
+        assertEquals(30, editedDuration("", "30", previous = 45))
+        // 0:00 (or garbage) would leave a START that does nothing — keep the old duration.
+        assertEquals(45, editedDuration("x", "y", previous = 45))
+        assertEquals(45, editedDuration("0", "0", previous = 45))
     }
 
     @Test

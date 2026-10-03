@@ -169,7 +169,7 @@ fun CountdownTimerDialog(target: Int, onTargetChange: (Int) -> Unit, ownerKey: S
                 if (editing) {
                     GhostButton("CANCEL", R.drawable.ic_close, Modifier.weight(1f).fillMaxHeight()) { editing = false }
                     PrimaryButton("SAVE", R.drawable.ic_check, Modifier.weight(1f).fillMaxHeight()) {
-                        onTargetChange(editedDuration(editMin, editSec))
+                        onTargetChange(editedDuration(editMin, editSec, target))
                         editing = false
                     }
                 } else {

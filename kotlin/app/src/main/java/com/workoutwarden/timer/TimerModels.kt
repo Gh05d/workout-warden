@@ -57,7 +57,7 @@ fun ownedTimer(s: TimerSnapshot, ownerKey: String): OwnedTimer {
 enum class TimerAction(val title: String, val intentAction: String) {
     PAUSE("Pause", "com.workoutwarden.timer.PAUSE"),
     RESUME("Resume", "com.workoutwarden.timer.RESUME"),
-    RESTART("Reset", "com.workoutwarden.timer.RESTART"),
+    RESTART("Restart", "com.workoutwarden.timer.RESTART"),
     STOP("Stop", "com.workoutwarden.timer.STOP"),
 }
 
@@ -94,11 +94,12 @@ fun timerDigits(seconds: Int): Pair<String, String> {
 
 fun timerProgress(remaining: Int, target: Int): Float = if (target <= 0) 0f else 1f - remaining.toFloat() / target
 
-/** Edit mode: whole minutes + seconds clamped to 0..59; garbage counts as 0. */
-fun editedDuration(min: String, sec: String): Int {
+/** Edit mode: whole minutes + seconds clamped to 0..59; garbage counts as 0. A total of
+ * 0 keeps [previous] — a 0:00 timer would leave a START that does nothing. */
+fun editedDuration(min: String, sec: String, previous: Int): Int {
     val m = max(0, min.trim().toIntOrNull() ?: 0)
     val s = (sec.trim().toIntOrNull() ?: 0).coerceIn(0, 59)
-    return m * 60 + s
+    return (m * 60 + s).takeIf { it > 0 } ?: previous
 }
 
 enum class TimerButton { START, PAUSE, RESUME, RESET }

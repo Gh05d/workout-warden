@@ -5,6 +5,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.VibrationAttributes
@@ -97,6 +99,21 @@ val ALARM_PATTERN = longArrayOf(0, 600, 250, 600, 250, 1200)
 class TimerAlarm(private val context: Context) {
     private var player: MediaPlayer? = null
 
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private val audio = context.getSystemService(AudioManager::class.java)
+
+    /** Music etc. ducks while the clip plays (transient: it comes back by itself). */
+    private val focus: AudioFocusRequest? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
+        } else {
+            null
+        }
+
     private val vibrator: Vibrator =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(VibratorManager::class.java).defaultVibrator
@@ -108,23 +125,25 @@ class TimerAlarm(private val context: Context) {
     fun start() {
         vibrate()
         if (player != null) return // idempotent
+        requestFocus()
         player = runCatching {
             MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
+                setAudioAttributes(attributes)
                 context.resources.openRawResourceFd(R.raw.timer_done).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
                 setOnCompletionListener { mp ->
-                    synchronized(this@TimerAlarm) { if (player === mp) player = null }
+                    synchronized(this@TimerAlarm) {
+                        if (player === mp) {
+                            player = null
+                            abandonFocus()
+                        }
+                    }
                     mp.release()
                 }
                 prepare()
                 start()
             }
         }.getOrNull()
+        if (player == null) abandonFocus()
     }
 
     @Synchronized
@@ -134,6 +153,29 @@ class TimerAlarm(private val context: Context) {
         player = null
         runCatching { if (mp.isPlaying) mp.stop() }
         mp.release()
+        abandonFocus()
+    }
+
+    private fun requestFocus() {
+        runCatching {
+            if (focus != null) {
+                audio.requestAudioFocus(focus)
+            } else {
+                @Suppress("DEPRECATION")
+                audio.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            }
+        }
+    }
+
+    private fun abandonFocus() {
+        runCatching {
+            if (focus != null) {
+                audio.abandonAudioFocusRequest(focus)
+            } else {
+                @Suppress("DEPRECATION")
+                audio.abandonAudioFocus(null)
+            }
+        }
     }
 
     private fun vibrate() {

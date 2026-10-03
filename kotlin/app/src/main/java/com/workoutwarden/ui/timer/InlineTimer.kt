@@ -92,7 +92,7 @@ fun InlineTimer(target: Int, onTargetChange: (Int) -> Unit, ownerKey: String, la
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GhostButton("CANCEL", R.drawable.ic_close, Modifier.weight(1f)) { editing = false }
                 PrimaryButton("SAVE", R.drawable.ic_check, Modifier.weight(1f)) {
-                    onTargetChange(editedDuration(editMin, editSec))
+                    onTargetChange(editedDuration(editMin, editSec, target))
                     editing = false
                 }
             }
