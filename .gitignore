@@ -31,3 +31,10 @@ __pycache__/
 
 # Real device DB export for the Kotlin compatibility test — personal data, never commit
 app/src/test/resources/compat/
+
+# Pre-3.0.0 layout (RN app + kotlin/ subproject): nothing tracked lives here any more, but an
+# older checkout still holds clips and the personal compat fixture under these paths.
+/android/
+/ios/
+/kotlin/
+/node_modules/

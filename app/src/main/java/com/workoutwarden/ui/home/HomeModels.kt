@@ -90,7 +90,7 @@ data class StripCell(
 
 data class StripModel(val cells: List<StripCell>, val counter: String?, val progress: Float?, val accent: Color)
 
-/** CurrentWeekStrip.tsx semantics (see CLAUDE.md "Home This Week strip"): scheduled
+/** CurrentWeekStrip.tsx semantics (see CLAUDE.md "Behavior that comes from bug lessons" → week strip): scheduled
  * days are a checklist (✓ = that weekday's session finished, plan colour; • = open);
  * unscheduled days paint whatever was logged (plan and/or activities, bands for
  * several sources). Progress counts scheduled days only. */

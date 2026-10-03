@@ -10,8 +10,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The Kotlin art against golden.json — golden.json is the frozen 1:1 oracle of the RN art (exporter deleted with the RN code at the 3.0.0 cutover).
- * Robolectric only for org.json. */
+/** The Kotlin art against golden.json, the frozen 1:1 oracle of the RN art (exporter deleted
+ * with the RN code at the 3.0.0 cutover). Robolectric only for org.json. */
 @RunWith(AndroidJUnit4::class)
 class CelebrationGoldenTest {
     @Test

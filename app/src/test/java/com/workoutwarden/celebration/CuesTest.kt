@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 
@@ -65,7 +64,7 @@ class CuesTest {
 
     @Test
     fun `the clip manifest matches the cues exactly`() {
-        assumeTrue("sound manifest not found", manifestFile.exists())
+        assertTrue("sound manifest not found at ${manifestFile.absolutePath}", manifestFile.exists())
         val entries = manifest()
         for ((name, url) in entries) {
             assertTrue(name, Regex("^cel_[a-z0-9_]+$").matches(name))

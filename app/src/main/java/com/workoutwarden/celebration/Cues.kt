@@ -69,7 +69,8 @@ val CUES: Map<CueKey, List<Cue>> = mapOf(
         Cue(1500, sound = "cel_line_girl1_gyaaa1"),
         FADE,
     ),
-    // Crew 2 reuses existing clips until the cutover (the clip manifest stays equal to RN's).
+    // Crew 2 reuses existing clips for now; own Hayate/Yama clips are an open carry-over
+    // (add them to scripts/celebration-sounds.txt and here).
     CueKey.HAYATE to listOf(
         Cue(0, sound = "cel_kotsudumi1"),
         Cue(P2, sound = "cel_doon1", vibrate = listOf(0, 40, 30, 40, 30, 40, 30, 140)),

@@ -8,9 +8,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import java.util.Locale
 
-// The same pre-order walk over a scene the RN-side exporter did, compared against its output —
-// golden.json is the frozen 1:1 oracle of the RN art (exporter deleted with the RN code at the 3.0.0 cutover). Paths token by token (commands exact,
-// numbers 1e-6 — JS and Kotlin print doubles differently), animated states within 1e-3.
+// The same pre-order walk over a scene the RN-side exporter did, compared against its output.
+// golden.json is the frozen 1:1 oracle of the RN art (exporter deleted with the RN code at the
+// 3.0.0 cutover). Paths token by token (commands exact, numbers 1e-6 — JS and Kotlin print
+// doubles differently), animated states within 1e-3.
 
 val golden: JSONObject by lazy { JSONObject(object {}.javaClass.getResource("/celebration/golden.json")!!.readText()) }
 
