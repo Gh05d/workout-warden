@@ -1,6 +1,8 @@
 package com.workoutwarden.celebration
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.workoutwarden.celebration.characters.CAPI
+import com.workoutwarden.celebration.characters.MOCHI
 import com.workoutwarden.celebration.characters.TARO
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -11,4 +13,10 @@ import org.junit.runner.RunWith
 class CelebrationGoldenTest {
     @Test
     fun `taro matches RN`() = assertCharacter("taro", TARO)
+
+    @Test
+    fun `mochi matches RN`() = assertCharacter("mochi", MOCHI)
+
+    @Test
+    fun `capi matches RN`() = assertCharacter("capi", CAPI)
 }
