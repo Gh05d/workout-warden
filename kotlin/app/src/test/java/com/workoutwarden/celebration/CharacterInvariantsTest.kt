@@ -3,6 +3,7 @@ package com.workoutwarden.celebration
 import com.workoutwarden.celebration.characters.CHARACTERS
 import com.workoutwarden.celebration.characters.NAMI_CLOSE
 import com.workoutwarden.celebration.characters.flyOff
+import com.workoutwarden.domain.activityColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -22,6 +23,11 @@ class CharacterInvariantsTest {
 
     @Test
     fun `every crew member is registered`() = assertEquals(CharacterId.entries.toSet(), CHARACTERS.keys)
+
+    @Test
+    fun `an activity character stands on its activity colour`() {
+        for ((slug, id) in ACTIVITY_CHARACTER) assertEquals(slug, activityColor(slug).bg, CHARACTERS.getValue(id).bg.color)
+    }
 
     @Test
     fun `only well-formed SVG paths`() {

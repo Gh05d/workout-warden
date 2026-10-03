@@ -21,12 +21,11 @@ import com.workoutwarden.celebration.polygon
 private val FUR = Color(0xFFF29A38)
 private val CREAM = Color(0xFFFFF1DC)
 private val EAR = Color(0xFFFFB4A2)
-private val GOLD = Color(0xFFFFD54F)
 
 val TARO = CharacterDef(
     bg = SceneBg(Color(0xFFFF9800), Color(0xFFE68A00)),
     back = listOf(
-        phase1(listOf(sparkle(38, 60, 1.3, GOLD), sparkle(205, 110, 1, GOLD), sparkle(212, 40, 1.2, WHITE))),
+        phase1(listOf(sparkle(38, 60, 1.3, STAR_GOLD), sparkle(205, 110, 1, STAR_GOLD), sparkle(212, 40, 1.2, WHITE))),
     ),
     body = listOf(
         popAndShake(

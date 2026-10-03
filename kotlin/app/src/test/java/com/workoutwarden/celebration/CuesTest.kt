@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 class CuesTest {
-    private val dayKeys = listOf(CueKey.TARO, CueKey.MOCHI, CueKey.NAMI, CueKey.CAPI)
+    private val dayKeys = CueKey.entries - CueKey.WEEK
 
     @Test
     fun `cues exist for every crew member and the week`() {

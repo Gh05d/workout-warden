@@ -10,7 +10,7 @@ import kotlin.random.Random
 // the SFX word pools (drawn without immediate repetition — in memory, resets on
 // restart), captions, week-recap formatting and the "one show at a time" gate.
 
-enum class CharacterId { TARO, MOCHI, NAMI, CAPI }
+enum class CharacterId { TARO, MOCHI, NAMI, CAPI, HAYATE, YAMA }
 
 sealed interface CelebrationEvent
 
@@ -35,27 +35,30 @@ data class DayScene(
 
 val DAY_CAST: List<CharacterId> = listOf(CharacterId.TARO, CharacterId.MOCHI)
 
+/** Activities with their own character. Any other slug (an activity added later) gets
+ * Taro/Mochi on its activity colour — see [ScenePicker.pick]. */
 val ACTIVITY_CHARACTER: Map<String, CharacterId> = mapOf(
     "surf" to CharacterId.NAMI,
     "altinha" to CharacterId.CAPI,
+    "run" to CharacterId.HAYATE,
+    "climb" to CharacterId.YAMA,
 )
-
-/** Seeded activities that deliberately use the Taro/Mochi fallback — run and climb
- * until Phase 5 gives them the Roadrunner and the Mountain Goat. */
-val FALLBACK_ACTIVITIES: List<String> = listOf("run", "climb")
 
 val WORDS: Map<CharacterId, List<String>> = mapOf(
     CharacterId.TARO to listOf("ヤッタ!!", "サイコー!!", "カンペキ!!"),
     CharacterId.MOCHI to listOf("ムキムキ!!", "パワー!!", "ドーン!!"),
     CharacterId.NAMI to listOf("スゴイ!!", "サイコー!!", "ヤッタ!!"),
     CharacterId.CAPI to listOf("ヤバイ!!", "スゴイ!!", "ナイス!!"),
+    CharacterId.HAYATE to listOf("ビューン!!", "ハヤイ!!", "ダッシュ!!"),
+    CharacterId.YAMA to listOf("テッペン!!", "ヨッシャ!!", "ガンバ!!"),
 )
 
 const val BANNER_WORD = "週クリア!!"
 
 /** Every non-ASCII glyph the SFX font subset must contain (the font is cut to exactly
- * this + ASCII). A new word needs its glyphs here *and* a re-subset of the font. */
-const val SFX_GLYPHS = "ヤッタサイコーカンペキムパワドスゴバナ週クリア!"
+ * this + ASCII). A new word needs its glyphs here *and* a re-subset of the font
+ * (kotlin/scripts/subset-sfx-font.py; SfxFontTest fails until then). */
+const val SFX_GLYPHS = "ヤッタサイコーカンペキムパワドスゴバナ週クリア!ビュハダシテヨャガ"
 
 fun <T> pickNoRepeat(pool: List<T>, last: T?, random: () -> Double): T {
     val candidates = if (pool.size > 1 && last != null) pool.filter { it != last } else pool

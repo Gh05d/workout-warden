@@ -15,8 +15,8 @@ android {
         applicationId = "com.workoutwarden"
         minSdk = 24
         targetSdk = 36
-        versionCode = 48
-        versionName = "3.0.0-dev.9"
+        versionCode = 49
+        versionName = "3.0.0-dev.10"
         buildConfigField("boolean", "CUTOVER", cutover.toString())
     }
 

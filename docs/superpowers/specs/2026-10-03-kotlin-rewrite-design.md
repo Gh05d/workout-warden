@@ -282,8 +282,8 @@ never celebrate; one show at a time.
   port. Character IDs, colors (consistent with the activity palette) and SFX
   words (katakana) get fixed in the prototype; new glyphs → `SFX_GLYPHS` +
   re-subset the font.
-- Until then `run`/`climb` celebrate with the Taro/Mochi fallback
-  (`FALLBACK_ACTIVITIES`).
+- Done in Phase 5b: Hayate (`run`) and Yama (`climb`); `FALLBACK_ACTIVITIES` is
+  gone, an activity without its own character still gets Taro/Mochi on its colour.
 
 ## Tests and verification
 
@@ -353,7 +353,8 @@ Deferred, not forgotten — the plan of the named phase must pick these up:
 - **Phase 3b:** done (2026-10-03) — Sessions/Activities/Statistics; Sessions tab always opens fresh; serialised session writes; videos via intent; timed-exercise placeholder until Phase 4.
 - **Phase 6:** delete `kotlin/scripts/gen-seeds.ts`, `SeedParityTest`, `RnSeedsInSyncTest` and `src/test/resources/seeds/rn-seeds.json` together with `src/` — from then on the Kotlin seed files are the source of truth.
 - **Phase 5a:** done (2026-10-03) — 1:1 port (Taro, Mochi, Nami, Capi, week finale) golden-checked against the RN art; shows scheduled via `scheduleShow`; the sound manifest is *copied* to `kotlin/scripts/` (RN keeps its own until Phase 6, `CuesTest` keeps both equal).
-- **Phase 5b:** Roadrunner (`run`) + Mountain Goat (`climb`): prototype `crew-2-prototype.html` → approval → port; replace `FALLBACK_ACTIVITIES` by `ACTIVITY_CHARACTER` entries; new SFX glyphs → `SFX_GLYPHS` + re-subset.
+- **Phase 5b:** done (2026-10-03) — Hayate (`run`) and Yama (`climb`) from the approved `crew-2-prototype.html`; `FALLBACK_ACTIVITIES` replaced by `ACTIVITY_CHARACTER` entries (the fallback for future activities stays); cue tables reuse existing clips (manifest unchanged); SFX font re-subset via `kotlin/scripts/subset-sfx-font.py`.
+- **After the cutover (from 5b):** own clips for Hayate and Yama (user wish 2026-10-03) — once the RN-manifest equality test is gone, add them to `kotlin/scripts/celebration-sounds.txt` and the HAYATE/YAMA cue tables.
 - **Phase 6 (from 5a):** delete `kotlin/scripts/export-celebration-golden.ts` with `src/` (the fixture stays as the regression oracle) and drop the RN-manifest equality test.
 - **Phase 4:** done (2026-10-03) — state-derived timer platform (engine diff + service rendering), singleTask, keep-screen-on, alarm stops on card removal.
 - **Optional:** splash subtitle `#F5F5F5` @ 0.85 instead of white; `make-icons.py` rounding (`math.floor`, centre 185/315 exactly) and anti-aliased round mask for API 24/25; a test that the committed PNGs equal the script output; cold start of the debug build holds the system splash ~2 s — measure release/baseline profile before calling it a problem.
