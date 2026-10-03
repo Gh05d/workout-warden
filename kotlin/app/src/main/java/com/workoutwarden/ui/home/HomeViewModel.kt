@@ -155,6 +155,8 @@ class HomeViewModel(
                         completedWeekdays = completed,
                     )
                 }
+                // An imported DB can carry another switch value than the one applied at start.
+                container.celebrationAudio.setEnabled(snap.soundOn)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

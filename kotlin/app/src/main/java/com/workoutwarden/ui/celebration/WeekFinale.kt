@@ -60,6 +60,7 @@ import com.workoutwarden.celebration.weekHeader
 import com.workoutwarden.data.WeekRecap
 import com.workoutwarden.ui.nav.LocalAppContainer
 import com.workoutwarden.ui.theme.WardenColors
+import java.time.Clock
 import java.time.LocalDate
 import kotlin.math.min
 
@@ -69,7 +70,7 @@ private val STATS_IN = listOf(seg(WeekShow.STATS_T0, WeekShow.STATS_T0 + 500, 18
 /** Week finale "manga page" (WeekFinale.tsx). The first tap during the show jumps to the end;
  * a tap after the end closes. No auto-close. Reduced motion renders the finished page, still. */
 @Composable
-fun WeekFinale(weekId: Long, reduced: Boolean, onClose: () -> Unit) {
+fun WeekFinale(weekId: Long, reduced: Boolean, onClose: () -> Unit, clock: Clock = Clock.systemDefaultZone()) {
     val container = LocalAppContainer.current
     var t by remember { mutableDoubleStateOf(effectiveT(ShowKind.WEEK, reduced, 0.0)) }
     // Where the running week clock starts; null = not running (reduced motion).
@@ -82,7 +83,7 @@ fun WeekFinale(weekId: Long, reduced: Boolean, onClose: () -> Unit) {
     val banner = remember { measureSfx(measurer, BANNER_WORD, BANNER_SIZE) }
     val sub = remember { measureSfx(measurer, BANNER_SUB, BANNER_SUB_SIZE) }
 
-    LaunchedEffect(weekId) { recap = loadWeekRecap(container, weekId, LocalDate.now()) }
+    LaunchedEffect(weekId) { recap = loadWeekRecap(container, weekId, LocalDate.now(clock)) }
     DisposableEffect(Unit) {
         val c = startShowCues(scope, CueKey.WEEK, reduced, container.celebrationAudio)
         cues.value = c

@@ -44,6 +44,7 @@ class CelebrationGoldenTest {
             for ((k, v) in listOf("x" to p.x, "y" to p.y, "w" to p.w, "h" to p.h, "sc" to p.sc, "x0" to p.x0, "y0" to p.y0, "cx" to p.cx, "cy" to p.cy)) {
                 assertEquals("panel $i $k", j.getDouble(k), v, 1e-9)
             }
+            assertEquals("panel $i rot", j.getDouble("rot"), p.spec.rot, 1e-9)
             assertPathEquals("panel $i outline", j.getString("outline"), p.outline)
             assertPathEquals("panel $i dots", j.getString("dotsPath"), p.dotsPath)
         }

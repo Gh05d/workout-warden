@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
@@ -16,6 +17,8 @@ import com.workoutwarden.celebration.DayShow
 import com.workoutwarden.celebration.FLASH
 import com.workoutwarden.celebration.FLASH2
 import com.workoutwarden.celebration.PAGE_BG
+import com.workoutwarden.celebration.PAGE_H
+import com.workoutwarden.celebration.PAGE_W
 import com.workoutwarden.celebration.PANELS
 import com.workoutwarden.celebration.Panel
 import com.workoutwarden.celebration.WeekShow
@@ -28,6 +31,11 @@ import com.workoutwarden.ui.theme.WardenColors
  * character frozen at DayShow.HOLD, its loops on the week clock) → dim + 週クリア!! banner +
  * page thud + confetti. [words] = one measured SFX per panel. */
 fun DrawScope.drawFinalePage(t: Double, words: List<TextLayoutResult>, banner: TextLayoutResult, sub: TextLayoutResult) {
+    // RN's Skia canvas clipped to the page: the banner bar is wider than it, confetti falls past it.
+    clipRect(0f, 0f, PAGE_W.toFloat(), PAGE_H.toFloat()) { drawPage(t, words, banner, sub) }
+}
+
+private fun DrawScope.drawPage(t: Double, words: List<TextLayoutResult>, banner: TextLayoutResult, sub: TextLayoutResult) {
     val o = thud(t)
     withTransform({ translate(o.x.toFloat(), o.y.toFloat()) }) {
         drawLayer(PAGE_BG, t, t, DrawMode.NORMAL)

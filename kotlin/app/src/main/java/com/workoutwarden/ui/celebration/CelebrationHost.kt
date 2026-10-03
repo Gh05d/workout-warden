@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.workoutwarden.celebration.ActiveShow
 import com.workoutwarden.celebration.reducedMotion
@@ -23,6 +25,11 @@ fun CelebrationHost() {
     val container = LocalAppContainer.current
     val context = LocalContext.current
     LaunchedEffect(Unit) { restoreCelebrationAudio(container) }
+    // Frames stop in the background but the cue timers wouldn't: clips would play to an
+    // invisible show that then closes on its first frame back. End it instead.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (container.celebrations.active.value != null) container.celebrations.close()
+    }
     val active by container.celebrations.active.collectAsStateWithLifecycle()
     val show = active ?: return
     val reduced = remember(show) { reducedMotion(context) }

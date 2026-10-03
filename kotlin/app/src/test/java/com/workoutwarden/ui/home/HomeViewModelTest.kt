@@ -12,6 +12,7 @@ import com.workoutwarden.data.fetchActivePlanId
 import com.workoutwarden.data.fetchAllWeeks
 import com.workoutwarden.data.fetchPlans
 import com.workoutwarden.data.getSetting
+import com.workoutwarden.data.setSetting
 import com.workoutwarden.domain.Sex
 import com.workoutwarden.domain.UserProfile
 import kotlinx.coroutines.Dispatchers
@@ -124,6 +125,16 @@ class HomeViewModelTest {
         assertEquals(HomeEvent.ProfileSaved, vm.events.first())
         assertEquals(80.0, vm.state.value.profile!!.weightKg, 0.0)
         assertNull(vm.state.value.profileError)
+    }
+
+    @Test
+    fun `loading Home applies the stored switch to the audio, as after an import`() {
+        val audio = RecordingAudio()
+        ctx.getDatabasePath("home-sound-load.db").delete()
+        val c = AppContainer(WardenDb(ctx, "home-sound-load.db"), io = dispatcher, celebrationAudio = audio).also { runBlocking { it.initialize() } }
+        setSetting(c.db, SOUND_SETTING_KEY, "0")
+        HomeViewModel(c) { clock }.load()
+        assertFalse(audio.enabled)
     }
 
     @Test

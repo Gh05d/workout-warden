@@ -47,8 +47,10 @@ fun dashPhase(dash: Dash, clock: Double): Double {
 
 private val EVERYWHERE = Rect(-8192f, -8192f, 8192f, 8192f)
 
-/** Group opacity like Skia's `<Group opacity>`: the subtree composites once, so overlapping
- * shapes don't show through each other. Full opacity draws directly (no offscreen layer). */
+/** Group opacity composited once through an offscreen layer, so overlapping shapes (and the
+ * white outline strokes under the body) don't show through each other while a layer fades —
+ * the approved SVG prototype's look. RN Skia multiplied the alpha into each paint instead;
+ * the two differ only on partial-opacity frames. Full opacity draws directly. */
 fun DrawScope.withAlpha(alpha: Double, block: DrawScope.() -> Unit) {
     if (alpha >= 1.0) {
         block()

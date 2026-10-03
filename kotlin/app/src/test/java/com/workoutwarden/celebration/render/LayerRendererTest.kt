@@ -1,18 +1,31 @@
 package com.workoutwarden.celebration.render
 
 import androidx.compose.ui.geometry.Size
+import android.content.Context
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.workoutwarden.celebration.BANNER_SUB
+import com.workoutwarden.celebration.BANNER_WORD
 import com.workoutwarden.celebration.Dash
+import com.workoutwarden.celebration.DayShow
+import com.workoutwarden.celebration.PANELS
+import com.workoutwarden.celebration.WeekShow
+import com.workoutwarden.celebration.characters.CAPI
 import com.workoutwarden.celebration.INK
 import com.workoutwarden.celebration.WHITE
 import com.workoutwarden.celebration.characters.TARO
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -32,6 +45,41 @@ class LayerRendererTest {
         assertEquals(TARO.bg.color, px[2, 2]) // background corner
         assertEquals(INK, px[120, 128]) // nose: fill(ellipse(120, 128, 7, 5), INK)
         assertEquals(WHITE, px[37, 112]) // sticker border left of the head (ellipse rx 78 at x=42)
+    }
+
+    private fun outside(px: androidx.compose.ui.graphics.PixelMap, x0: Int, y0: Int, w: Int, h: Int): List<Pair<Int, Int>> =
+        (0 until px.width).flatMap { x -> (0 until px.height).map { y -> x to y } }
+            .filter { (x, y) -> x < x0 || x >= x0 + w || y < y0 || y >= y0 + h }
+            .filter { (x, y) -> px[x, y] != Color.Red }
+
+    @Test
+    fun `the day panel keeps Capi's sunburst and the SFX inside its square`() {
+        // Review: Compose's Canvas doesn't clip like RN's Skia canvas — Capi's rays (radius 260)
+        // painted over the whole screen.
+        val bmp = ImageBitmap(480, 480)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bmp), Size(480f, 480f)) {
+            drawRect(Color.Red)
+            translate(120f, 120f) { drawDayPanel(CAPI, CAPI.bg, DayShow.P2 + 300, null, 240f) }
+        }
+        val px = bmp.toPixelMap()
+        assertEquals(emptyList<Pair<Int, Int>>(), outside(px, 120, 120, 240, 240).take(3))
+        assertNotEquals(Color.Red, px[240, 240])
+    }
+
+    @Test
+    fun `the finale page keeps banner and confetti on the page`() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val measurer = TextMeasurer(createFontFamilyResolver(ctx), Density(1f), LayoutDirection.Ltr)
+        val words = PANELS.map { measureSfx(measurer, it.spec.word, 36f) }
+        val bmp = ImageBitmap(500, 840)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bmp), Size(500f, 840f)) {
+            drawRect(Color.Red)
+            translate(100f, 100f) {
+                drawFinalePage(WeekShow.END, words, measureSfx(measurer, BANNER_WORD, BANNER_SIZE), measureSfx(measurer, BANNER_SUB, BANNER_SUB_SIZE))
+            }
+        }
+        // The banner bar is rect(-60, 262, 420, 104): it would reach 60 units past both page edges.
+        assertEquals(emptyList<Pair<Int, Int>>(), outside(bmp.toPixelMap(), 100, 100, 300, 640).take(3))
     }
 
     @Test

@@ -25,8 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -40,11 +38,8 @@ import com.workoutwarden.celebration.OVERSHOOT
 import com.workoutwarden.celebration.ShowKind
 import com.workoutwarden.celebration.characters.CHARACTERS
 import com.workoutwarden.celebration.dayFade
-import com.workoutwarden.celebration.dots
 import com.workoutwarden.celebration.effectiveT
-import com.workoutwarden.celebration.render.PathCache
-import com.workoutwarden.celebration.render.drawCharacter
-import com.workoutwarden.celebration.render.drawSfx
+import com.workoutwarden.celebration.render.drawDayPanel
 import com.workoutwarden.celebration.render.measureSfx
 import com.workoutwarden.celebration.seg
 import com.workoutwarden.celebration.startShowCues
@@ -54,7 +49,6 @@ import com.workoutwarden.ui.theme.WardenColors
 import kotlinx.coroutines.delay
 import kotlin.math.min
 
-private val DOTS_240 = dots(0, 0, 240, 240, 10, 2.2)
 private val PANEL_POP = listOf(seg(0, 300, 0.6, 1, OVERSHOOT))
 
 /** Day / activity celebration (DayCelebration.tsx): one crew member on a square sticker
@@ -105,13 +99,7 @@ fun DayCelebration(scene: DayScene, reduced: Boolean, onClose: () -> Unit) {
                     .padding(4.dp)
                     .size(side),
             ) {
-                drawRect(bg.color)
-                val k = size.width / 240f
-                withTransform({ scale(k, k, Offset.Zero) }) {
-                    drawPath(PathCache.get(DOTS_240), bg.dot)
-                    drawCharacter(def, t, t)
-                    drawSfx(word, def.sfx, t)
-                }
+                drawDayPanel(def, bg, t, word, size.width)
             }
             Column(Modifier.padding(top = 12.dp).width(side + 8.dp).background(WardenColors.ink)) {
                 Box(Modifier.fillMaxWidth().height(3.dp).background(WardenColors.primary))

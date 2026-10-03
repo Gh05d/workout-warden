@@ -111,7 +111,7 @@ function layoutPanel(p: (typeof PANEL_SPECS)[number]) {
   const step = 10 * sc;
   const dx = x0 - Math.ceil((x0 - x) / step) * step;
   const dy = y0 - Math.ceil((y0 - y) / step) * step;
-  return {x, y, w, h, sc, x0, y0, cx: x + w / 2, cy: y + h / 2, outline: polygon(p.pts), dotsPath: dots(dx, dy, w + 2 * step, h + 2 * step, step, 2.2 * sc)};
+  return {rot: p.rot, x, y, w, h, sc, x0, y0, cx: x + w / 2, cy: y + h / 2, outline: polygon(p.pts), dotsPath: dots(dx, dy, w + 2 * step, h + 2 * step, step, 2.2 * sc)};
 }
 // ---- end copy ----
 
