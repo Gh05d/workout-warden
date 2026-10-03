@@ -158,7 +158,7 @@ class TimerAlarm(private val context: Context) {
 
     private fun requestFocus() {
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focus != null) {
+            if (focus != null) {
                 audio.requestAudioFocus(focus)
             } else {
                 @Suppress("DEPRECATION")
@@ -169,7 +169,7 @@ class TimerAlarm(private val context: Context) {
 
     private fun abandonFocus() {
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focus != null) {
+            if (focus != null) {
                 audio.abandonAudioFocusRequest(focus)
             } else {
                 @Suppress("DEPRECATION")
