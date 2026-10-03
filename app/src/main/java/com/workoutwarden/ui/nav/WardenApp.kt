@@ -2,7 +2,6 @@ package com.workoutwarden.ui.nav
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -72,7 +71,7 @@ fun WardenApp(container: AppContainer) {
     var askedForNotifications by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(timerState.status) {
-        if (!askedForNotifications && timerState.status == TimerStatus.RUNNING && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        if (!askedForNotifications && timerState.status == TimerStatus.RUNNING &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             askedForNotifications = true

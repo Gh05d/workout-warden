@@ -12,7 +12,6 @@ mi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mi)
 MASTER = HERE.parent / 'art' / 'splash-master.png'
 
-LEGACY = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 ADAPTIVE = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 
 
@@ -46,16 +45,12 @@ class MakeIconsTest(unittest.TestCase):
         r, g, b = canvas.getpixel((10, 276))
         self.assertGreater(r + g + b, 60)
 
-    def test_legacy_sizes(self):
-        for density, px in LEGACY.items():
+    def test_no_legacy_bitmaps(self):
+        # minSdk 36: every launcher takes the adaptive icon (mipmap-anydpi); the pre-Android-8
+        # ic_launcher / ic_launcher_round PNGs would be dead weight.
+        for density in ADAPTIVE:
             for name in ('ic_launcher.png', 'ic_launcher_round.png'):
-                im = _open(self.res / f'mipmap-{density}' / name)
-                self.assertEqual(im.size, (px, px), f'{density}/{name}')
-
-    def test_round_icon_has_transparent_corners(self):
-        im = _open(self.res / 'mipmap-xxxhdpi' / 'ic_launcher_round.png').convert('RGBA')
-        self.assertEqual(im.getpixel((0, 0))[3], 0)
-        self.assertEqual(im.getpixel((96, 96))[3], 255)
+                self.assertFalse((self.res / f'mipmap-{density}' / name).exists(), f'{density}/{name}')
 
     def test_adaptive_foreground_sizes_and_opaque(self):
         for density, px in ADAPTIVE.items():

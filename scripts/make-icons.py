@@ -12,11 +12,10 @@ Usage: python3 scripts/make-icons.py   (writes into app/src/main/res)
 """
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 VIS_CX, VIS_CY, VIS_D = 185, 315, 369
 CANVAS = int(VIS_D * 108 / 72)  # 553
-LEGACY = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
 ADAPTIVE = {'mdpi': 108, 'hdpi': 162, 'xhdpi': 216, 'xxhdpi': 324, 'xxxhdpi': 432}
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,33 +33,13 @@ def build_canvas(master: Image.Image) -> Image.Image:
     return canvas
 
 
-def visible_square(canvas: Image.Image) -> Image.Image:
-    """The central 72/108 of the canvas — what an adaptive launcher shows."""
-    inner = round(CANVAS * 72 / 108)
-    off = (CANVAS - inner) // 2
-    return canvas.crop((off, off, off + inner, off + inner))
-
-
-def round_mask(img: Image.Image) -> Image.Image:
-    mask = Image.new('L', img.size, 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, img.width - 1, img.height - 1), fill=255)
-    out = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    out.paste(img, (0, 0), mask)
-    return out
-
-
 def main(master_path: Path, res_dir: Path) -> None:
     master = Image.open(master_path).convert('RGB')
     canvas = build_canvas(master)
-    legacy = visible_square(canvas)
-    for density, px in LEGACY.items():
-        d = res_dir / f'mipmap-{density}'
-        d.mkdir(parents=True, exist_ok=True)
-        icon = legacy.resize((px, px), Image.LANCZOS)
-        icon.save(d / 'ic_launcher.png')
-        round_mask(icon).save(d / 'ic_launcher_round.png')
+    # Adaptive foreground only: minSdk 36, so no pre-Android-8 ic_launcher/_round bitmaps.
     for density, px in ADAPTIVE.items():
         d = res_dir / f'mipmap-{density}'
+        d.mkdir(parents=True, exist_ok=True)
         canvas.resize((px, px), Image.LANCZOS).save(d / 'ic_launcher_foreground.png')
     nodpi = res_dir / 'drawable-nodpi'
     nodpi.mkdir(parents=True, exist_ok=True)

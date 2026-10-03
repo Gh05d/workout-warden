@@ -9,7 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.workoutwarden"
-        minSdk = 24
+        // The app only runs on the user's Pixel (Android 17); no backports for old Androids.
+        minSdk = 36
         targetSdk = 36
         versionCode = 50
         versionName = "3.0.0"
@@ -52,6 +53,14 @@ android {
 
 kotlin {
     jvmToolchain(17)
+}
+
+tasks.withType<Test>().configureEach {
+    // Robolectric runs the app at its minSdk (36); SDK 36 sandboxes need Java 21+. Tests run on
+    // the newest LTS (downloaded by the foojay resolver); app code still compiles for Java 17.
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    // Robolectric's FileDescriptor interceptor (native SQLite) reaches into JDK internals.
+    jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED", "--add-opens=java.base/java.io=ALL-UNNAMED")
 }
 
 dependencies {

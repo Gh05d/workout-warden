@@ -8,7 +8,6 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -48,7 +47,7 @@ class AndroidTimerPlatform(
     override fun scheduleExpiry(alarm: ExpiryAlarm) {
         val atMillis = alarm.endAtMillis
         val pending = expiryIntent(context, alarm)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+        if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
         } else {
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
@@ -107,19 +106,10 @@ class TimerAlarm(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
 
     /** Music etc. ducks while the clip plays (transient: it comes back by itself). */
-    private val focus: AudioFocusRequest? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
-        } else {
-            null
-        }
+    private val focus: AudioFocusRequest =
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attributes).build()
 
-    private val vibrator: Vibrator =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(VibratorManager::class.java).defaultVibrator
-        } else {
-            context.getSystemService(Vibrator::class.java)
-        }
+    private val vibrator: Vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
 
     @Synchronized
     fun start() {
@@ -157,40 +147,14 @@ class TimerAlarm(private val context: Context) {
     }
 
     private fun requestFocus() {
-        runCatching {
-            if (focus != null) {
-                audio.requestAudioFocus(focus)
-            } else {
-                @Suppress("DEPRECATION")
-                audio.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            }
-        }
+        runCatching { audio.requestAudioFocus(focus) }
     }
 
     private fun abandonFocus() {
-        runCatching {
-            if (focus != null) {
-                audio.abandonAudioFocusRequest(focus)
-            } else {
-                @Suppress("DEPRECATION")
-                audio.abandonAudioFocus(null)
-            }
-        }
+        runCatching { audio.abandonAudioFocusRequest(focus) }
     }
 
     private fun vibrate() {
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                vibrator.vibrate(VibrationEffect.createWaveform(ALARM_PATTERN, 0), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(
-                    VibrationEffect.createWaveform(ALARM_PATTERN, 0),
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(),
-                )
-            else ->
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(ALARM_PATTERN, 0)
-        }
+        vibrator.vibrate(VibrationEffect.createWaveform(ALARM_PATTERN, 0), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
     }
 }

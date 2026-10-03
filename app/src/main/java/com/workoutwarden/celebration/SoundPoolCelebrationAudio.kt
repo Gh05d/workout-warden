@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
@@ -37,13 +36,7 @@ class SoundPoolCelebrationAudio(
     @get:VisibleForTesting
     internal val poolForTest: SoundPool? get() = pool
 
-    private val vibrator: Vibrator =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            context.getSystemService(VibratorManager::class.java).defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Vibrator::class.java)
-        }
+    private val vibrator: Vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
 
     @Synchronized
     private fun ensurePool(): SoundPool {
@@ -93,14 +86,7 @@ class SoundPoolCelebrationAudio(
     }
 
     override fun vibrate(pattern: List<Long>) {
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern.toLongArray(), -1))
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(pattern.toLongArray(), -1)
-            }
-        }
+        runCatching { vibrator.vibrate(VibrationEffect.createWaveform(pattern.toLongArray(), -1)) }
     }
 
     @Synchronized
