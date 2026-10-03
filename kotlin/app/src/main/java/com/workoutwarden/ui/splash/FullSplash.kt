@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,7 +53,9 @@ fun FullSplash(onFinished: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
             )
             Column(
-                modifier = Modifier.align(Alignment.Center).offset(y = 60.dp),
+                // Splash.tsx: titleContainer {top: 60} inside the ImageBackground
+                // = 60 dp below the screen top (edge-to-edge), over the sky.
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = 60.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
