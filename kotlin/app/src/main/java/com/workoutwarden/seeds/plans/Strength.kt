@@ -1,6 +1,6 @@
-// GENERATED from src/seeds/plans/strength.ts by kotlin/scripts/gen-seeds.ts — do not edit by hand until
-// the Phase 6 cutover: change the RN seed, re-run the script (RnSeedsInSyncTest guards parity).
-// After the cutover this file is the source of truth. Rationale comments: see the RN file.
+// Seed data — the source of truth since the 3.0.0 cutover (until then generated from the RN
+// seeds). Changing a shipped plan's prescriptions or days: bump SEED_REVISION (seeds/Seeds.kt).
+// Rationale comments for the prescriptions: the RN seed files at tag rn-final.
 
 package com.workoutwarden.seeds.plans
 

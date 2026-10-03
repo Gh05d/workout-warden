@@ -3,8 +3,6 @@
 # be committed: the licence allows embedding them in an app but forbids redistributing the
 # files, and this repo is public (.gitignore excludes res/raw/cel_*). Without them the app
 # still builds — celebrations are silent. Run before a release build.
-# Until the Phase 6 cutover the RN app keeps its own copy (scripts/); CuesTest keeps both
-# manifests identical.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEST=app/src/main/res/raw

@@ -3,7 +3,7 @@ package com.workoutwarden.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * App-wide colour tokens, ported 1:1 from src/common/theme.ts. The visual
+ * App-wide colour tokens, ported 1:1 from the RN app's theme.ts (tag rn-final). The visual
  * language is "Tactical Logbook": dark surfaces, bright orange accents, sharp
  * corners, off-white paper. Use these instead of hex literals in composables.
  */

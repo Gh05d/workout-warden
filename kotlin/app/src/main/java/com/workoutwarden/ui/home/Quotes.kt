@@ -1,4 +1,4 @@
-// Copied from src/common/quotes.ts (Phase 3a). Edit here from now on.
+// Copied from the RN app's quotes.ts (Phase 3a, tag rn-final). Edit here.
 package com.workoutwarden.ui.home
 
 /** Picked at random on Home (VibeCard). */
