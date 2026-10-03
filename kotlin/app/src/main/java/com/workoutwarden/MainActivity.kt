@@ -18,7 +18,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.workoutwarden.startup.StartupState
 import com.workoutwarden.startup.StartupViewModel
-import com.workoutwarden.ui.home.PlaceholderHome
+import com.workoutwarden.ui.nav.WardenApp
 import com.workoutwarden.ui.splash.FullSplash
 import com.workoutwarden.ui.startup.StartupErrorScreen
 import com.workoutwarden.ui.startup.StartupLoadingScreen
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                     StartupState.Loading -> StartupLoadingScreen()
                     is StartupState.Failed -> StartupErrorScreen(s.message, onRetry = startup::retry)
                     StartupState.Ready -> Box(Modifier.fillMaxSize()) {
-                        PlaceholderHome()
+                        WardenApp((application as WardenApplication).container)
                         if (!splashDone) FullSplash(onFinished = { splashDone = true })
                     }
                 }
