@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,7 +36,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.workoutwarden.AppContainer
+import com.workoutwarden.ui.activities.ActivitiesScreen
 import com.workoutwarden.ui.home.HomeScreen
+import com.workoutwarden.ui.session.SessionDetailScreen
+import com.workoutwarden.ui.session.SessionsScreen
+import com.workoutwarden.ui.statistics.StatisticsScreen
 import com.workoutwarden.ui.theme.WardenColors
 import com.workoutwarden.ui.weeks.WeeksScreen
 
@@ -55,7 +60,8 @@ fun WardenApp(container: AppContainer) {
             topBar = { TopBar(Routes.titleFor(route)) },
             bottomBar = { BottomBar(route) { tab -> nav.goToTab(tab) } },
         ) { padding ->
-            NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding)) {
+            // consumeWindowInsets: screens using imePadding() must not add the bottom bar height again.
+            NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable(Tab.HOME.route) {
                     HomeScreen(
                         openWeeks = { nav.goToTab(Tab.WEEKS) },
@@ -65,7 +71,7 @@ fun WardenApp(container: AppContainer) {
                 composable(Tab.WEEKS.route) {
                     WeeksScreen(openSession = { weekId, dayIndex -> nav.navigate(Routes.sessionDetail(weekId, dayIndex)) })
                 }
-                composable(Tab.ACTIVITIES.route) { PhasePlaceholder("Activities", "Arrives in Phase 3b.") }
+                composable(Tab.ACTIVITIES.route) { ActivitiesScreen() }
                 composable(
                     Routes.SESSIONS_PATTERN,
                     arguments = listOf(
@@ -73,15 +79,18 @@ fun WardenApp(container: AppContainer) {
                         navArgument("dayIndex") { type = NavType.IntType; defaultValue = -1 },
                     ),
                 ) { e ->
-                    val day = e.arguments?.getInt("dayIndex") ?: -1
-                    PhasePlaceholder("Sessions", if (day > 0) "Day $day — arrives in Phase 3b." else "Arrives in Phase 3b.")
+                    SessionsScreen(weekId = e.arguments?.getLong("weekId") ?: -1L, dayIndex = e.arguments?.getInt("dayIndex") ?: -1)
                 }
-                composable(Tab.STATISTICS.route) { PhasePlaceholder("Statistics", "Arrives in Phase 3b.") }
+                composable(Tab.STATISTICS.route) { StatisticsScreen() }
                 composable(
                     Routes.SESSION_DETAIL_PATTERN,
                     arguments = listOf(navArgument("weekId") { type = NavType.LongType }, navArgument("dayIndex") { type = NavType.IntType }),
                 ) { e ->
-                    PhasePlaceholder("Session", "Week ${e.arguments?.getLong("weekId")} · day ${e.arguments?.getInt("dayIndex")} — arrives in Phase 3b.")
+                    SessionDetailScreen(
+                        weekId = e.arguments?.getLong("weekId") ?: -1L,
+                        dayIndex = e.arguments?.getInt("dayIndex") ?: -1,
+                        onClose = { nav.popBackStack() },
+                    )
                 }
             }
         }

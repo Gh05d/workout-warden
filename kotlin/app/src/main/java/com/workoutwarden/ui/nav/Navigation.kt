@@ -3,12 +3,14 @@ package com.workoutwarden.ui.nav
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 
-/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab. */
+/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab (Sessions always opens fresh). */
 internal fun NavController.goToTab(tab: Tab) {
     navigate(if (tab == Tab.SESSIONS) Routes.sessions() else tab.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo(graph.findStartDestination().id) { saveState = !onSessions() }
         launchSingleTop = true
-        restoreState = true
+        // Sessions resolves "newest week, first open day" on entry; restoring a saved
+        // page would bring back an old weekId/dayIndex (e.g. from START).
+        restoreState = tab != Tab.SESSIONS
     }
 }
 
@@ -18,7 +20,11 @@ internal fun NavController.goToTab(tab: Tab) {
  * No restoreState here: the requested week/day must win over a saved Sessions page. */
 internal fun NavController.openSessionDay(weekId: Long, dayIndex: Int) {
     navigate(Routes.sessions(weekId, dayIndex)) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        popUpTo(graph.findStartDestination().id) { saveState = !onSessions() }
         launchSingleTop = true
     }
 }
+
+/** Sessions is never restored (it always opens fresh), so saving its back stack on the way
+ * out would only keep its ViewModels — one per day page — alive until the process dies. */
+private fun NavController.onSessions() = currentBackStackEntry?.destination?.route == Routes.SESSIONS_PATTERN

@@ -21,6 +21,8 @@ ICONS = {
     'person': 'social', 'volume_up': 'av', 'volume_off': 'av', 'expand_less': 'navigation',
     'expand_more': 'navigation', 'radio_button_unchecked': 'toggle', 'chevron_right': 'navigation',
     'delete_outline': 'action', 'calendar_today': 'action', 'add': 'content',
+    'info_outline': 'action', 'flag': 'content', 'star': 'toggle', 'chevron_left': 'navigation',
+    'remove': 'content', 'timer': 'image', 'search': 'action',
 }
 URL = 'https://raw.githubusercontent.com/google/material-design-icons/master/src/{cat}/{name}/materialicons/24px.svg'
 OUT = Path('kotlin/app/src/main/res/drawable')
