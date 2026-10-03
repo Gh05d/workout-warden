@@ -1,50 +1,31 @@
 #!/bin/bash
+# Release flow: bump the version, fetch the celebration clips, build the release APK,
+# commit the version and push. Usage: ./version-update.sh patch|minor|major
+# Commits only app/build.gradle.kts (anything else already staged is refused). If a step after
+# the bump fails, the bump stays uncommitted: fix the cause and commit it, or
+# `git checkout app/build.gradle.kts` before re-running (a re-run bumps again).
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Error handling: exit the script if any command fails
-set -e
-
-if [ -z "$1" ]; then
+if [ $# -ne 1 ]; then
   echo -e "\033[1;31m❌ Usage: ./version-update.sh [patch|minor|major]\033[0m"
   exit 1
 fi
 
-VERSION_TYPE=$1
-
-# Step 1: Update version in package.json
-echo -e "\033[1;34mℹ️  Updating version in package.json with type: $VERSION_TYPE\033[0m"
-if ! npm version $VERSION_TYPE; then
-  echo -e "\033[1;31m❌ Failed to update version in package.json\033[0m"
+if ! git diff --cached --quiet; then
+  echo -e "\033[1;31m❌ Something is already staged — commit or unstage it first.\033[0m"
   exit 1
 fi
 
-# Step 2: Update Android version and build
-echo -e "\033[1;34mℹ️  Updating Android version in build.gradle\033[0m"
-if ! node update-android-version.js; then
-  echo -e "\033[1;31m❌ Failed to update Android version in build.gradle\033[0m"
-  exit 1
-fi
+VERSION=$(python3 scripts/bump-version.py "$1")
+trap 'echo -e "\033[1;31m❌ Failed after the version bump — app/build.gradle.kts is bumped but not committed.\033[0m"' ERR
+echo -e "\033[1;34mℹ️  Version $VERSION\033[0m"
 
-# Step 3: Build Android release
-echo -e "\033[1;34mℹ️  Building Android release\033[0m"
-cd android
-if ! ./gradlew assembleRelease; then
-  echo -e "\033[1;31m❌ Failed to build Android release\033[0m"
-  exit 1
-fi
-cd ..
+bash scripts/fetch-celebration-sounds.sh
+./gradlew :app:testReleaseUnitTest :app:assembleRelease
 
-# Step 4: Commit version changes and push to repository
-echo -e "\033[1;34mℹ️  Committing version changes\033[0m"
-git add package.json android/app/build.gradle
-if ! git commit -m "Updated Android version to $VERSION_TYPE"; then
-  echo -e "\033[1;31m❌ Failed to commit version changes\033[0m"
-  exit 1
-fi
+git add app/build.gradle.kts
+git commit -m "chore: release $VERSION"
+git push
 
-echo -e "\033[1;34mℹ️  Pushing changes to remote repository\033[0m"
-if ! git push; then
-  echo -e "\033[1;31m❌ Failed to push changes to remote repository\033[0m"
-  exit 1
-fi
-
-echo -e "\033[1;32m✅ Successfully updated version, committed changes, and created production build with version type: $VERSION_TYPE 🎉\033[0m"
+echo -e "\033[1;32m✅ $VERSION built: app/build/outputs/apk/release/app-release.apk\033[0m"
