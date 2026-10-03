@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
+import com.workoutwarden.LifoDispatcher
 import com.workoutwarden.data.WardenDb
 import com.workoutwarden.data.fetchActivitySessions
 import kotlinx.coroutines.Dispatchers
@@ -109,4 +110,47 @@ class ActivitiesViewModelTest {
         assertNull(vm.state.value.edit)
         assertTrue(fetchActivitySessions(c.db).isEmpty())
     }
+
+    /** A seeded DB, plus a second container on the same file whose DB jobs wait for [lifo]. */
+    private fun lifoContainers(name: String, lifo: LifoDispatcher): Pair<AppContainer, AppContainer> {
+        ctx.getDatabasePath(name).delete()
+        val helper = WardenDb(ctx, name)
+        val setup = AppContainer(helper, io = dispatcher).also { runBlocking { it.initialize() } }
+        return setup to AppContainer(helper, io = lifo)
+    }
+
+    @Test
+    fun `a late save doesn't close a sheet opened meanwhile`() {
+        val lifo = LifoDispatcher()
+        val (setup, c) = lifoContainers("late.db", lifo)
+        val vm = ActivitiesViewModel(c) { clock }
+        vm.load()
+        lifo.drain()
+        vm.openCreate()
+        vm.save()
+        vm.closeSheet()
+        vm.openCreate()
+        vm.updateForm { it.copy(duration = "10") }
+        lifo.drain()
+        assertEquals("10", vm.state.value.edit?.form?.duration)
+        assertEquals(1, fetchActivitySessions(setup.db).size)
+    }
+
+    @Test
+    fun `a save that fails behind a swiped-away sheet brings it back with the error`() {
+        val lifo = LifoDispatcher()
+        val (setup, c) = lifoContainers("failing.db", lifo)
+        val vm = ActivitiesViewModel(c) { clock }
+        vm.load()
+        lifo.drain()
+        vm.openCreate()
+        vm.updateForm { it.copy(activityId = 9999, duration = "30") } // no such activity: FK violation
+        vm.save()
+        vm.closeSheet()
+        lifo.drain()
+        assertEquals("30", vm.state.value.edit?.form?.duration)
+        assertNotNull(vm.state.value.sheetError)
+        assertTrue(fetchActivitySessions(setup.db).isEmpty())
+    }
 }
+

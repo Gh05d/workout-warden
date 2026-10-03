@@ -21,8 +21,9 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.Year
 
-/** The open sheet: [editingId] null = a new entry. */
-data class ActivityEdit(val editingId: Long?, val form: ActivityForm)
+/** The open sheet: [editingId] null = a new entry. [sheetId] tells sheets apart — a save
+ * finishing late must only close the sheet it came from. */
+data class ActivityEdit(val editingId: Long?, val form: ActivityForm, val sheetId: Int = 0)
 
 data class ActivitiesUiState(
     val loading: Boolean = true,
@@ -68,13 +69,15 @@ class ActivitiesViewModel(
         }
     }
 
+    private var sheets = 0
+
     fun openCreate() = _state.update {
         val today = LocalDate.now(clock())
-        it.copy(today = today, edit = ActivityEdit(null, ActivityForm.create(it.activities, today)), sheetError = null)
+        it.copy(today = today, edit = ActivityEdit(null, ActivityForm.create(it.activities, today), ++sheets), sheetError = null)
     }
 
     fun openEdit(session: ActivitySession) = _state.update {
-        it.copy(today = LocalDate.now(clock()), edit = ActivityEdit(session.id, ActivityForm.edit(session)), sheetError = null)
+        it.copy(today = LocalDate.now(clock()), edit = ActivityEdit(session.id, ActivityForm.edit(session), ++sheets), sheetError = null)
     }
 
     fun updateForm(change: (ActivityForm) -> ActivityForm) =
@@ -85,16 +88,34 @@ class ActivitiesViewModel(
     fun clearSheetError() = _state.update { it.copy(sheetError = null) }
 
     private fun sheetAction(block: suspend () -> Unit) {
+        val origin = _state.value.edit ?: return
         viewModelScope.launch {
             _state.update { it.copy(saving = true, sheetError = null) }
             try {
                 block()
-                _state.update { it.copy(saving = false, edit = null) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val msg = e.message ?: e.javaClass.simpleName
+                _state.update { s ->
+                    when {
+                        // Swiped away meanwhile: bring the sheet back — the input and the error with it.
+                        s.edit == null -> s.copy(saving = false, edit = origin, sheetError = msg)
+                        s.edit.sheetId == origin.sheetId -> s.copy(saving = false, sheetError = msg)
+                        else -> s.copy(saving = false)
+                    }
+                }
+                return@launch
+            }
+            // Close only the sheet this action came from — one opened meanwhile stays open.
+            _state.update { s -> s.copy(saving = false, edit = s.edit?.takeIf { it.sheetId != origin.sheetId }) }
+            try {
                 reload()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(saving = false, sheetError = e.message ?: e.javaClass.simpleName) }
+                // The save itself succeeded; a list that can't be read is a load error.
+                _state.update { it.copy(loadError = e.message ?: e.javaClass.simpleName) }
             }
         }
     }
