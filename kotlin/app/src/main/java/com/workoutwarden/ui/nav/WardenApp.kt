@@ -36,6 +36,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.workoutwarden.AppContainer
 import com.workoutwarden.ui.home.HomeScreen
+import com.workoutwarden.ui.session.SessionDetailScreen
+import com.workoutwarden.ui.session.SessionsScreen
 import com.workoutwarden.ui.theme.WardenColors
 import com.workoutwarden.ui.weeks.WeeksScreen
 
@@ -73,15 +75,18 @@ fun WardenApp(container: AppContainer) {
                         navArgument("dayIndex") { type = NavType.IntType; defaultValue = -1 },
                     ),
                 ) { e ->
-                    val day = e.arguments?.getInt("dayIndex") ?: -1
-                    PhasePlaceholder("Sessions", if (day > 0) "Day $day — arrives in Phase 3b." else "Arrives in Phase 3b.")
+                    SessionsScreen(weekId = e.arguments?.getLong("weekId") ?: -1L, dayIndex = e.arguments?.getInt("dayIndex") ?: -1)
                 }
                 composable(Tab.STATISTICS.route) { PhasePlaceholder("Statistics", "Arrives in Phase 3b.") }
                 composable(
                     Routes.SESSION_DETAIL_PATTERN,
                     arguments = listOf(navArgument("weekId") { type = NavType.LongType }, navArgument("dayIndex") { type = NavType.IntType }),
                 ) { e ->
-                    PhasePlaceholder("Session", "Week ${e.arguments?.getLong("weekId")} · day ${e.arguments?.getInt("dayIndex")} — arrives in Phase 3b.")
+                    SessionDetailScreen(
+                        weekId = e.arguments?.getLong("weekId") ?: -1L,
+                        dayIndex = e.arguments?.getInt("dayIndex") ?: -1,
+                        onClose = { nav.popBackStack() },
+                    )
                 }
             }
         }
