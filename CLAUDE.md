@@ -53,6 +53,7 @@ Native Compose rewrite in `kotlin/` (spec `docs/superpowers/specs/2026-10-03-kot
 - **Seeds until the cutover:** the RN seeds in `src/seeds/` are still production data. Change them there, then regenerate the Kotlin copies: `node_modules/.bin/tsx kotlin/scripts/gen-seeds.ts` (never edit `seeds/Exercises.kt` / `seeds/plans/*.kt` by hand before Phase 6). `RnSeedsInSyncTest` runs `gen-seeds.ts --check` against the live RN seeds and fails when they diverge (skips without `node_modules`); `SeedParityTest` only guards hand edits of the generated files. `Activities.kt` is hand-written (Kotlin-only `run`/`climb`).
 - Activity ids are **not** dense: every `ON CONFLICT` upsert of an existing slug burns an AUTOINCREMENT value (RN did this on every start) — on the Pixel `run`/`climb` landed on ids 181/182. Key colours, MET, characters etc. on the slug, never on the id.
 - `DeviceCompatTest` runs against a fresh in-app export at `kotlin/app/src/test/resources/compat/warden-device.db` (git-ignored, personal data); without it the test skips.
+- Pure logic lives in `domain/` (`Palette`, `HeatmapMath`, `ActivityStats`) and `celebration/` (`Timeline`, `Scenes`, `Cues`), JUnit-only. Dates are `LocalDate`; `trainedAtLocalDay(…, zone)` converts the UTC `trained_at` to the device zone (the user is at UTC+7 — late-evening-UTC finishes are the next local day). Colours: `activityColor(slug)`, never by id; multi-source days via `diagonalBandsBrush` (`ui/theme/DiagonalBands.kt`) — never blend colours.
 
 ## Architecture
 
