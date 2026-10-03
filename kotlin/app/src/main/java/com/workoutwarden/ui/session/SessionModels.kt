@@ -1,6 +1,5 @@
 package com.workoutwarden.ui.session
 
-import com.workoutwarden.celebration.FinishOutcome
 import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PlanDay
 import com.workoutwarden.data.Week
@@ -68,12 +67,8 @@ private fun dm(isoDay: String) = "${isoDay.substring(8, 10)}.${isoDay.substring(
 
 const val OPEN_EXERCISES = "There are still exercises open"
 
-/** Stand-in for the celebrations (Phase 5 shows Taro/Mochi and the week finale instead). */
-fun finishMessage(outcome: FinishOutcome): String = when (outcome) {
-    FinishOutcome.UPDATED -> "DAY UPDATED"
-    FinishOutcome.DAY -> "DAY FINISHED"
-    FinishOutcome.WEEK -> "WEEK FINISHED"
-}
+/** "Update Day" (a second finish) only confirms — it never celebrates. */
+const val DAY_UPDATED = "DAY UPDATED"
 
 private val WATCH = Regex("[?&]v=([^&]+)")
 private val SHORTS = Regex("shorts/([^?/]+)")

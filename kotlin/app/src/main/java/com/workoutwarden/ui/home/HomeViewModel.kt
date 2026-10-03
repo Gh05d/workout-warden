@@ -4,6 +4,8 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.workoutwarden.AppContainer
+import com.workoutwarden.celebration.SOUND_SETTING_KEY
+import com.workoutwarden.celebration.soundEnabledFromSetting
 import com.workoutwarden.data.Activity
 import com.workoutwarden.data.ActivityDayEntry
 import com.workoutwarden.data.HeatmapDatum
@@ -42,11 +44,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.Year
 import com.workoutwarden.data.saveProfile as saveProfileRows
-
-const val SOUND_SETTING_KEY = "sound_enabled"
-
-/** The switch defaults to on: nothing stored yet means sound (sound.ts). */
-fun soundEnabledFromSetting(value: String?): Boolean = value != "0"
 
 data class HomeUiState(
     val loading: Boolean = true,
@@ -158,6 +155,8 @@ class HomeViewModel(
                         completedWeekdays = completed,
                     )
                 }
+                // An imported DB can carry another switch value than the one applied at start.
+                container.celebrationAudio.setEnabled(snap.soundOn)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -218,6 +217,7 @@ class HomeViewModel(
     fun toggleSound() = act {
         val next = !_state.value.soundOn
         _state.update { it.copy(soundOn = next) }
+        container.celebrationAudio.setEnabled(next)
         container.withDb { setSetting(it, SOUND_SETTING_KEY, if (next) "1" else "0") }
     }
 

@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
+import com.workoutwarden.celebration.RecordingAudio
+import com.workoutwarden.celebration.SOUND_SETTING_KEY
 import com.workoutwarden.data.WardenDb
 import com.workoutwarden.data.createWeek
 import com.workoutwarden.data.fetchActivePlanId
 import com.workoutwarden.data.fetchAllWeeks
 import com.workoutwarden.data.fetchPlans
 import com.workoutwarden.data.getSetting
+import com.workoutwarden.data.setSetting
 import com.workoutwarden.domain.Sex
 import com.workoutwarden.domain.UserProfile
 import kotlinx.coroutines.Dispatchers
@@ -125,17 +128,29 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `sound toggles and persists`() {
-        val c = container()
+    fun `loading Home applies the stored switch to the audio, as after an import`() {
+        val audio = RecordingAudio()
+        ctx.getDatabasePath("home-sound-load.db").delete()
+        val c = AppContainer(WardenDb(ctx, "home-sound-load.db"), io = dispatcher, celebrationAudio = audio).also { runBlocking { it.initialize() } }
+        setSetting(c.db, SOUND_SETTING_KEY, "0")
+        HomeViewModel(c) { clock }.load()
+        assertFalse(audio.enabled)
+    }
+
+    @Test
+    fun `sound toggles, persists and drives the celebration audio`() {
+        val audio = RecordingAudio()
+        ctx.getDatabasePath("home-sound.db").delete()
+        val c = AppContainer(WardenDb(ctx, "home-sound.db"), io = dispatcher, celebrationAudio = audio).also { runBlocking { it.initialize() } }
         val vm = HomeViewModel(c) { clock }
         vm.load()
         vm.toggleSound()
         assertFalse(vm.state.value.soundOn)
         assertEquals("0", getSetting(c.db, SOUND_SETTING_KEY))
+        assertFalse(audio.enabled)
         vm.toggleSound()
         assertEquals("1", getSetting(c.db, SOUND_SETTING_KEY))
-        assertTrue(soundEnabledFromSetting(null))
-        assertFalse(soundEnabledFromSetting("0"))
+        assertTrue(audio.enabled)
     }
 
     @Test

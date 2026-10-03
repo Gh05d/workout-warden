@@ -57,8 +57,15 @@ class CuesTest {
         assertEquals(1, REDUCED_CUES.count { it.vibrate != null })
     }
 
-    // Manifest: the RN scripts/celebration-sounds.txt until Phase 5 moves it to kotlin/scripts/.
-    private val manifestFile = File("../../scripts/celebration-sounds.txt")
+    // The Kotlin manifest (kotlin/scripts/). The RN app keeps its own copy until the Phase 6 cutover.
+    private val manifestFile = File("../scripts/celebration-sounds.txt")
+    private val rnManifestFile = File("../../scripts/celebration-sounds.txt")
+
+    @Test
+    fun `the Kotlin clip manifest equals the RN one while RN exists`() {
+        assumeTrue("RN manifest gone (after the cutover)", rnManifestFile.exists())
+        assertEquals(rnManifestFile.readText(), manifestFile.readText())
+    }
     private fun manifest(): List<List<String>> =
         manifestFile.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split(Regex("\\s+")) }
 

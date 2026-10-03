@@ -3,14 +3,16 @@ package com.workoutwarden
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.annotation.VisibleForTesting
+import com.workoutwarden.celebration.CelebrationAudio
+import com.workoutwarden.celebration.Celebrations
 import com.workoutwarden.data.exportDb
 import com.workoutwarden.data.importDb
 import com.workoutwarden.data.initDB
 import com.workoutwarden.timer.TimerController
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -31,6 +33,10 @@ class AppContainer(
     val io: CoroutineDispatcher = Dispatchers.IO,
     /** The one global workout timer (state only; TimerEngine applies its platform side). */
     val timer: TimerController = TimerController(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)),
+    /** Celebration clips + vibration (SoundPool in the app, Silent in tests by default). */
+    val celebrationAudio: CelebrationAudio = CelebrationAudio.Silent,
+    /** The one celebration on screen (state only; CelebrationHost renders it). */
+    val celebrations: Celebrations = Celebrations(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)),
 ) {
     /** Raw connection for tests and single-threaded setup. App code goes through [withDb]:
      * an import closes, swaps and reopens the file, and only the lock keeps that from
