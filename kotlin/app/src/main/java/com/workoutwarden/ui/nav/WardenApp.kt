@@ -28,8 +28,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -61,7 +59,7 @@ fun WardenApp(container: AppContainer) {
                 composable(Tab.HOME.route) {
                     HomeScreen(
                         openWeeks = { nav.goToTab(Tab.WEEKS) },
-                        openSessions = { weekId, dayIndex -> nav.navigate(Routes.sessions(weekId, dayIndex)) { launchSingleTop = true } },
+                        openSessions = { weekId, dayIndex -> nav.openSessionDay(weekId, dayIndex) },
                     )
                 }
                 composable(Tab.WEEKS.route) {
@@ -90,14 +88,6 @@ fun WardenApp(container: AppContainer) {
     }
 }
 
-/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab. */
-private fun NavHostController.goToTab(tab: Tab) {
-    navigate(if (tab == Tab.SESSIONS) Routes.sessions() else tab.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-}
 
 @Composable
 private fun TopBar(title: String) {
