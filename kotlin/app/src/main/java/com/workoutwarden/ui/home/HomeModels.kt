@@ -230,3 +230,11 @@ fun parsePuppyUrl(json: String): String? {
     if (!PUPPY_SUCCESS.containsMatchIn(json)) return null
     return PUPPY_MESSAGE.find(json)?.groupValues?.get(1)?.replace("\\/", "/")
 }
+
+/** BitmapFactory inSampleSize: the largest power of two that keeps the decoded image at
+ * least [targetWidth] wide (dog.ceo serves up to multi-megapixel JPEGs for a 220dp card). */
+fun puppySampleSize(width: Int, targetWidth: Int): Int {
+    var size = 1
+    while (width / (size * 2) >= targetWidth) size *= 2
+    return size
+}

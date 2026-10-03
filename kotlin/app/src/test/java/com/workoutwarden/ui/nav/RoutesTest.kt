@@ -28,4 +28,12 @@ class RoutesTest {
         assertEquals("Session", Routes.titleFor(Routes.SESSION_DETAIL_PATTERN))
         assertEquals("Workout Warden", Routes.titleFor(null))
     }
+
+    @Test
+    fun `every route highlights its tab, the session detail belongs to Weeks`() {
+        assertEquals(Tab.HOME, Routes.tabFor("home"))
+        assertEquals(Tab.SESSIONS, Routes.tabFor(Routes.SESSIONS_PATTERN))
+        assertEquals(Tab.WEEKS, Routes.tabFor(Routes.SESSION_DETAIL_PATTERN))
+        assertEquals(null, Routes.tabFor(null))
+    }
 }

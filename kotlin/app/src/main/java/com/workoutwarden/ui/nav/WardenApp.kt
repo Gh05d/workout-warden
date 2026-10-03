@@ -106,7 +106,7 @@ private fun BottomBar(route: String?, onSelect: (Tab) -> Unit) {
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         for (tab in Tab.entries) {
-            val selected = route == tab.route
+            val selected = Routes.tabFor(route) == tab
             val tint = if (selected) WardenColors.primary else INACTIVE
             Column(
                 Modifier.weight(1f).clickable { onSelect(tab) },

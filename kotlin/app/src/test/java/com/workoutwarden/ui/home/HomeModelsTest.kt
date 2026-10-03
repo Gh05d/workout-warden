@@ -179,4 +179,12 @@ class HomeModelsTest {
         assertNull(parsePuppyUrl("""{"message":"nope","status":"error"}"""))
         assertNull(parsePuppyUrl("not json"))
     }
+
+    @Test
+    fun `puppy images decode at the largest power-of-two step still wide enough`() {
+        assertEquals(2, puppySampleSize(width = 4000, targetWidth = 1080))
+        assertEquals(4, puppySampleSize(width = 4400, targetWidth = 1080))
+        assertEquals(1, puppySampleSize(width = 800, targetWidth = 1080))
+        assertEquals(1, puppySampleSize(width = 0, targetWidth = 1080))
+    }
 }

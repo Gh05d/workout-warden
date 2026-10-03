@@ -166,4 +166,35 @@ class HomeViewModelTest {
         assertEquals(ZoneId.of("Europe/Berlin"), vm.state.value.zone)
         assertEquals(java.time.LocalDate.of(2026, 7, 21), vm.state.value.today)
     }
+
+    @Test
+    fun `backup toasts carry an error flag`() {
+        val source = container("flag-src.db")
+        val bytes = ByteArrayOutputStream().also { runBlocking { source.exportDatabase(it) } }.toByteArray()
+        val vm = HomeViewModel(container("flag-dst.db")) { clock }
+        vm.load()
+        vm.importBackup { ByteArrayInputStream(bytes) }
+        assertFalse(vm.state.value.toastIsError)
+        vm.importBackup { ByteArrayInputStream(ByteArray(64) { 7 }) }
+        assertTrue(vm.state.value.toastIsError)
+    }
+
+    @Test
+    fun `backup streams are opened off the main thread`() {
+        // Content providers (cloud pickers) may block in openInputStream — never on Main.
+        ctx.getDatabasePath("io.db").delete()
+        val c = AppContainer(WardenDb(ctx, "io.db"), io = Dispatchers.IO).also { runBlocking { it.initialize() } }
+        val bytes = ByteArrayOutputStream().also { runBlocking { c.exportDatabase(it) } }.toByteArray()
+        val vm = HomeViewModel(c) { clock }
+        val main = Thread.currentThread()
+        var openedOn: Thread? = null
+        vm.importBackup {
+            openedOn = Thread.currentThread()
+            ByteArrayInputStream(bytes)
+        }
+        val deadline = System.currentTimeMillis() + 5000
+        while (vm.state.value.toast == null && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertNotNull(openedOn)
+        assertTrue("opened on ${openedOn?.name}", openedOn != main)
+    }
 }

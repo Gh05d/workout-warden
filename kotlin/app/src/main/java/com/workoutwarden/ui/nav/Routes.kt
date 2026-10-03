@@ -27,6 +27,13 @@ object Routes {
 
     fun sessionDetail(weekId: Long, dayIndex: Int): String = "session/$weekId/$dayIndex"
 
+    /** The tab to highlight: the session detail is opened from Weeks and lives on its stack. */
+    fun tabFor(route: String?): Tab? = when (route) {
+        null -> null
+        SESSION_DETAIL_PATTERN -> Tab.WEEKS
+        else -> Tab.entries.firstOrNull { it.route == route }
+    }
+
     fun titleFor(route: String?): String = when {
         route == null -> "Workout Warden"
         route == SESSION_DETAIL_PATTERN -> "Session"

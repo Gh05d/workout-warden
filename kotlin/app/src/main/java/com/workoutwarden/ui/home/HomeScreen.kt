@@ -109,7 +109,7 @@ fun HomeScreen(openWeeks: () -> Unit, openSessions: (weekId: Long, dayIndex: Int
             )
         }
         s.toast?.let {
-            Toast(it, isError = it.startsWith("Import failed") || it.startsWith("Export failed"), onClose = vm::clearToast, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
+            Toast(it, isError = s.toastIsError, onClose = vm::clearToast, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
         }
     }
     if (switcherOpen) PlanSwitcherSheet(s.plans, s.summary?.activePlan?.id, onSelect = vm::selectPlan, onClose = { switcherOpen = false })

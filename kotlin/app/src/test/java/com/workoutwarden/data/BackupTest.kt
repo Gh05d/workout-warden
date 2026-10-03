@@ -162,4 +162,37 @@ class BackupTest {
         import.await().getOrThrow()
         assertEquals(2, c.withDb { fetchAllWeeks(it).size })
     }
+
+    @Test
+    fun `an empty file is rejected with a message that says so`() {
+        val c = liveWithOneWeek("empty-live.db")
+        val e = assertThrows(ImportRejected::class.java) { runBlocking { c.importDatabase(ByteArrayInputStream(ByteArray(0))) } }
+        assertTrue(e.message!!, e.message!!.contains("empty"))
+        assertEquals(1, fetchAllWeeks(c.db).size)
+    }
+
+    @Test
+    fun `a non-SQLite file is rejected from its header, without copying the rest`() {
+        // A mis-picked video: endless non-SQLite bytes. Reading past the header would throw.
+        val video = object : java.io.InputStream() {
+            var read = 0
+            override fun read(): Int {
+                if (++read > 64 * 1024) throw java.io.IOException("read past the header")
+                return 0x42
+            }
+        }
+        val c = liveWithOneWeek("video-live.db")
+        assertThrows(ImportRejected::class.java) { runBlocking { c.importDatabase(video) } }
+        assertEquals(1, fetchAllWeeks(c.db).size)
+    }
+
+    @Test
+    fun `rejection messages carry no raw SQLite error text`() {
+        val bytes = backupWithTwoWeeks()
+        // Valid header, garbage after it: SQLite itself has to refuse the file.
+        bytes.fill(0x42, 100, bytes.size)
+        val c = liveWithOneWeek("raw-live.db")
+        val e = assertThrows(ImportRejected::class.java) { runBlocking { c.importDatabase(ByteArrayInputStream(bytes)) } }
+        assertFalse(e.message!!, e.message!!.contains("SQLITE") || e.message!!.contains("code "))
+    }
 }

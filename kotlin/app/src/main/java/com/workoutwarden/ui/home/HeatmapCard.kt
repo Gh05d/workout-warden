@@ -81,12 +81,12 @@ fun HeatmapCard(model: HeatmapModel) {
                         Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
                             row.forEachIndexed { weekIdx, c ->
                                 val delay = weekIdx * 25f + rowIdx * 3f
-                                val alpha = ((progress.value * 675f - delay) / 280f).coerceIn(0f, 1f)
                                 val brush = diagonalBandsBrush(c.colors)
                                 Box(
                                     Modifier
                                         .size(cell)
-                                        .graphicsLayer { this.alpha = alpha }
+                                        // Read in the draw phase: the 675 ms fade-in redraws, it doesn't recompose 112 cells.
+                                        .graphicsLayer { alpha = ((progress.value * 675f - delay) / 280f).coerceIn(0f, 1f) }
                                         .then(
                                             when {
                                                 c.isFuture -> Modifier

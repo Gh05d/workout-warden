@@ -16,7 +16,7 @@ private val REQUIRED_TABLES = setOf("session_exercises", "plans", "session_templ
 /** Backup = the raw SQLite file, exactly like the RN app's warden-exported.db. */
 internal fun exportDb(helper: SQLiteOpenHelper, out: OutputStream) {
     val db = helper.writableDatabase
-    // No-op in journal mode DELETE; keeps a WAL-mode file complete just in case.
+    // No-op with a rollback journal; keeps a WAL-mode file complete just in case.
     db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
     File(db.path).inputStream().use { it.copyTo(out) }
 }
@@ -32,7 +32,13 @@ internal fun importDb(helper: SQLiteOpenHelper, input: InputStream, runInit: (SQ
     val tmp = File(live.parentFile, "${live.name}.import-tmp")
     val bak = File(live.parentFile, "${live.name}.import-bak")
     try {
-        input.use { src -> tmp.outputStream().use { src.copyTo(it) } }
+        input.use { src ->
+            val header = checkHeader(src)
+            tmp.outputStream().use { out ->
+                out.write(header)
+                src.copyTo(out)
+            }
+        }
         validateImport(tmp)
         SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE, KeepFile).use { db ->
             db.setForeignKeyConstraintsEnabled(true)
@@ -54,6 +60,25 @@ internal fun importDb(helper: SQLiteOpenHelper, input: InputStream, runInit: (SQ
     helper.writableDatabase
 }
 
+private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+
+/** Reads the 16-byte SQLite header off [src] and rejects anything else right there — a
+ * mis-picked video is never copied into internal storage. Returns the bytes read. */
+private fun checkHeader(src: InputStream): ByteArray {
+    val header = ByteArray(SQLITE_MAGIC.size)
+    var n = 0
+    while (n < header.size) {
+        val r = src.read(header, n, header.size - n)
+        if (r < 0) break
+        n += r
+    }
+    if (n == 0) throw ImportRejected("The picked file is empty.")
+    if (n < header.size || !header.contentEquals(SQLITE_MAGIC)) {
+        throw ImportRejected("This file is not a Workout Warden database.")
+    }
+    return header
+}
+
 private object KeepFile : DatabaseErrorHandler {
     override fun onCorruption(dbObj: SQLiteDatabase) = Unit
 }
@@ -68,10 +93,11 @@ internal fun validateImport(file: File) {
             val qc = db.rawQuery("PRAGMA quick_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
             names to qc
         }
-    } catch (e: SQLiteException) {
-        throw ImportRejected("Not a Workout Warden database (${e.message}).")
+    } catch (_: SQLiteException) {
+        // SQLite's own text ("code 26 SQLITE_NOTADB … while compiling …") means nothing to the user.
+        throw ImportRejected("This file is not a readable Workout Warden database.")
     }
-    if (check != "ok") throw ImportRejected("This Workout Warden backup is damaged ($check).")
+    if (check != "ok") throw ImportRejected("This Workout Warden backup is damaged and can't be imported.")
     if (!tables.containsAll(REQUIRED_TABLES)) {
         throw ImportRejected(
             "This file is not a Workout Warden database from this app version " +

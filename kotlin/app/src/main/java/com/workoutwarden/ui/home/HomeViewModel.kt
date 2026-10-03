@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Clock
@@ -66,9 +67,11 @@ data class HomeUiState(
     val completedWeekdays: Set<Int> = emptySet(),
     val busy: Boolean = false,
     val toast: String? = null,
+    val toastIsError: Boolean = false,
     val profileError: String? = null,
 ) {
-    val slugOf: (Long) -> String? get() = activities.associate { it.id to it.slug }::get
+    /** Built once per state, not on every read during recomposition. */
+    val slugOf: (Long) -> String? = activities.associate { it.id to it.slug }::get
 }
 
 sealed interface HomeEvent {
@@ -170,7 +173,7 @@ class HomeViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(toast = e.message ?: e.javaClass.simpleName, busy = false) }
+                _state.update { it.copy(toast = e.message ?: e.javaClass.simpleName, toastIsError = true, busy = false) }
             }
         }
     }
@@ -221,12 +224,13 @@ class HomeViewModel(
     fun exportBackup(open: () -> OutputStream) = act {
         _state.update { it.copy(busy = true) }
         try {
-            open().use { container.exportDatabase(it) }
-            _state.update { it.copy(busy = false, toast = "Database exported") }
+            // Opening a content URI can block (cloud providers) — on IO, never on Main.
+            withContext(container.io) { open() }.use { container.exportDatabase(it) }
+            _state.update { it.copy(busy = false, toast = "Database exported", toastIsError = false) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _state.update { it.copy(busy = false, toast = "Export failed: ${e.message}") }
+            _state.update { it.copy(busy = false, toast = "Export failed: ${e.message}", toastIsError = true) }
         }
     }
 
@@ -235,13 +239,13 @@ class HomeViewModel(
     fun importBackup(open: () -> InputStream) = act {
         _state.update { it.copy(busy = true) }
         try {
-            container.importDatabase(open())
-            _state.update { it.copy(busy = false, toast = "Database imported") }
+            container.importDatabase(withContext(container.io) { open() })
+            _state.update { it.copy(busy = false, toast = "Database imported", toastIsError = false) }
             load()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _state.update { it.copy(busy = false, toast = "Import failed: ${e.message}") }
+            _state.update { it.copy(busy = false, toast = "Import failed: ${e.message}", toastIsError = true) }
         }
     }
 
