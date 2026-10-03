@@ -50,6 +50,7 @@ import androidx.navigation.navArgument
 import com.workoutwarden.AppContainer
 import com.workoutwarden.timer.TimerStatus
 import com.workoutwarden.ui.activities.ActivitiesScreen
+import com.workoutwarden.ui.celebration.CelebrationHost
 import com.workoutwarden.ui.home.HomeScreen
 import com.workoutwarden.ui.session.SessionDetailScreen
 import com.workoutwarden.ui.session.SessionsScreen
@@ -120,6 +121,7 @@ fun WardenApp(container: AppContainer) {
                 }
             }
         }
+        CelebrationHost()
     }
 }
 
