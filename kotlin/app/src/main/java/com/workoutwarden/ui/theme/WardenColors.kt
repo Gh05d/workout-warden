@@ -24,6 +24,8 @@ object WardenColors {
     val warn = Color(0xFFF57C00)
     val warnBg = Color(0xFFFFF3E0)
     val hintAccent = Color(0xFFFFC080)
+    /** Kotlin-only (not in theme.ts, so not in byName): expired timer digits, RN InlineTimer digitsExpired. */
+    val alarm = Color(0xFFFF5252)
 
     val byName: Map<String, Color> = mapOf(
         "primary" to primary, "primaryDeep" to primaryDeep, "secondary" to secondary,

@@ -5,6 +5,7 @@ import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PlanDay
 import com.workoutwarden.data.Session
 import com.workoutwarden.data.Week
+import com.workoutwarden.domain.formatClock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

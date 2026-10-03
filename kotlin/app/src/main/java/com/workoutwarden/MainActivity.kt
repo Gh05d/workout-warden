@@ -57,4 +57,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Recompute the timer from the wall clock when the app comes back.
+        (application as WardenApplication).container.timer.refresh()
+    }
 }
