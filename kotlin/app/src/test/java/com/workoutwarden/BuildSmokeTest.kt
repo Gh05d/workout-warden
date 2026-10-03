@@ -6,19 +6,18 @@ import org.junit.Test
 
 class BuildSmokeTest {
     @Test
-    fun `no build sits on the RN package before the cutover`() {
-        // Runs for both variants (testDebugUnitTest + testReleaseUnitTest).
-        // A release APK on com.workoutwarden would install over the RN app, and
-        // going back (versionCode 41 → 40) means uninstalling = losing warden.db.
-        // Only the Phase 6 build (-Pcutover) may target the real package.
-        if (!BuildConfig.CUTOVER) {
-            assertEquals("com.workoutwarden.kt", BuildConfig.APPLICATION_ID)
-        }
+    fun `release is the real app, debug lives next to it`() {
+        // Runs for both variants (testDebugUnitTest + testReleaseUnitTest). A debug build on
+        // com.workoutwarden would replace the real app with a debuggable dev copy; a release
+        // build on .kt would never reach the user's data.
+        val expected = if (BuildConfig.DEBUG) "com.workoutwarden.kt" else "com.workoutwarden"
+        assertEquals(expected, BuildConfig.APPLICATION_ID)
     }
 
     @Test
     fun `version is above the last RN release`() {
-        // RN shipped versionCode 40; the cutover install must be an upgrade.
+        // RN shipped versionCode 40; every install over com.workoutwarden must be an upgrade —
+        // a downgrade means uninstalling = losing warden.db.
         assertTrue("versionCode ${BuildConfig.VERSION_CODE}", BuildConfig.VERSION_CODE > 40)
     }
 }
