@@ -40,11 +40,12 @@ fun WeeklyBarsCard(bars: List<WeekBar>, slugOf: (Long) -> String?) {
                         }
                     }
                     Column(Modifier.fillMaxWidth().height(BAR_AREA), verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.Bottom)) {
-                        for (seg in bar.segments) {
+                        val heights = stackedHeights(bar.segments.map { it.minutes }, max, BAR_AREA.value)
+                        bar.segments.forEachIndexed { i, seg ->
                             Box(
                                 Modifier
                                     .fillMaxWidth()
-                                    .height((BAR_AREA * (seg.minutes.toFloat() / max)).coerceAtLeast(2.dp))
+                                    .height(heights[i].dp)
                                     .background(activityColor(slugOf(seg.activityId)).fg),
                             )
                         }

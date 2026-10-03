@@ -47,6 +47,7 @@ import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PrevSetValue
 import com.workoutwarden.domain.Parsed
 import com.workoutwarden.domain.parseDecimal
+import com.workoutwarden.domain.parseWholeNumber
 import com.workoutwarden.domain.plainNumber
 import com.workoutwarden.ui.theme.TabularNums
 import com.workoutwarden.ui.theme.WardenColors
@@ -130,17 +131,18 @@ private fun SetRow(index: Int, fields: SetFields, prev: PrevSetValue?, isPr: Boo
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text("SET $index", color = WardenColors.faint, fontSize = 11.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(44.dp))
-        SetField(fields.reps, prev?.reps?.toString() ?: "–", "Set $index reps", KeyboardType.Number, onReps)
+        SetField(fields.reps, prev?.reps?.toString() ?: "–", "Set $index reps", KeyboardType.Number, parseWholeNumber(fields.reps) is Parsed.Invalid, onReps)
         UnitLabel("REPS")
         Text("×", color = WardenColors.faint, fontSize = 16.sp)
-        SetField(fields.weight, prev?.weight?.let(::plainNumber) ?: "–", "Set $index weight in kilograms", KeyboardType.Decimal, onWeight)
+        SetField(fields.weight, prev?.weight?.let(::plainNumber) ?: "–", "Set $index weight in kilograms", KeyboardType.Decimal, parseDecimal(fields.weight) is Parsed.Invalid, onWeight)
         UnitLabel("KG")
         if (isPr) PrBadge()
     }
 }
 
+/** [invalid]: the text isn't a number this field stores — it stays on screen, unsaved, marked. */
 @Composable
-private fun SetField(value: String, placeholder: String, description: String, keyboard: KeyboardType, onChange: (String) -> Unit) {
+private fun SetField(value: String, placeholder: String, description: String, keyboard: KeyboardType, invalid: Boolean, onChange: (String) -> Unit) {
     val style = TextStyle(color = WardenColors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, fontFeatureSettings = "tnum")
     BasicTextField(
         value = value,
@@ -152,7 +154,7 @@ private fun SetField(value: String, placeholder: String, description: String, ke
             .semantics { contentDescription = description }
             .size(width = 64.dp, height = 46.dp)
             .background(WardenColors.paper)
-            .border(1.dp, WardenColors.ghost),
+            .border(if (invalid) 2.dp else 1.dp, if (invalid) WardenColors.warn else WardenColors.ghost),
         decorationBox = { inner ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (value.isEmpty()) Text(placeholder, style = style.copy(color = WardenColors.ghost))

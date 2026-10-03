@@ -29,7 +29,8 @@ fun StatsChart(series: ChartSeries, modifier: Modifier = Modifier) {
     val points = series.points
     val first = points.first().date
     val last = points.last().date
-    val ticks = yTicks(points.maxOf { it.value })
+    val ticks = yTicks(points.maxOf { it.value }, wholeSteps = series.metric == Metric.REPS)
+    val gap = minGapFraction(points)
     val top = ticks.last()
     Canvas(modifier.fillMaxWidth().background(WardenColors.paper).border(1.dp, WardenColors.rule).padding(12.dp)) {
         val yLabels = ticks.map { measurer.measure(yLabel(it, series.metric), labelStyle) }
@@ -48,7 +49,9 @@ fun StatsChart(series: ChartSeries, modifier: Modifier = Modifier) {
             val label = yLabels[i]
             drawText(label, topLeft = Offset(axisWidth - 8.dp.toPx() - label.size.width, ty - label.size.height / 2f))
         }
-        val barWidth = min(14.dp.toPx(), (plotRight - plotLeft) / points.size * 0.6f).coerceAtLeast(2.dp.toPx())
+        // Narrower than the closest two training days, or neighbours merge into one block.
+        val closest = (gap ?: 1f) * (plotRight - plotLeft)
+        val barWidth = min(14.dp.toPx(), closest * 0.6f).coerceAtLeast(2.dp.toPx())
         for (p in points) {
             val by = y(p.value)
             drawRect(WardenColors.primary, topLeft = Offset(x(p.date) - barWidth / 2, by), size = Size(barWidth, plotBottom - by))

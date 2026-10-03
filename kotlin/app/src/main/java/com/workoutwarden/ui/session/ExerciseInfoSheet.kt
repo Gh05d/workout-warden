@@ -78,7 +78,8 @@ fun ExerciseInfoSheet(exercise: ExerciseInstance, onClose: () -> Unit) {
             )
             Spacer(Modifier.width(40.dp))
         }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // weight(fill = false): a long ABOUT text scrolls instead of pushing CLOSE out of the sheet.
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (prescription.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(width = 4.dp, height = 24.dp).background(WardenColors.primary))

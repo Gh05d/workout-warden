@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -47,7 +48,8 @@ fun ExercisePickerSheet(exercises: List<ExerciseRef>, selected: ExerciseRef?, on
         containerColor = WardenColors.cream,
         dragHandle = null,
     ) {
-        Column(Modifier.imePadding()) {
+        // Full height: the sheet must not jump down as the search narrows the list.
+        Column(Modifier.fillMaxHeight().imePadding()) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = WardenColors.muted, modifier = Modifier.padding(end = 8.dp).size(20.dp))
                 LineField(query, "Search exercises", "Search exercises", Modifier.weight(1f)) { query = it }
