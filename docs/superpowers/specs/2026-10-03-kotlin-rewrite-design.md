@@ -343,3 +343,12 @@ iOS; themed/monochrome icon; distance in the calorie formula; climbing grades;
 new statistics features; porting `useFetchData.tsx` (dead) and
 `import-legacy.ts` (v1 is history); any feature the RN app doesn't have today,
 except for the additions listed under "Goal".
+
+## Carry-overs from the Phase 0 review
+
+Deferred, not forgotten — the plan of the named phase must pick these up:
+
+- **Phase 1:** run `initDB()` inside `withContext(Dispatchers.IO)` (`viewModelScope` runs `initialize()` on Main); make `AppContainer.initialize()` single-flight (`Mutex`/shared `Deferred`) — a new `StartupViewModel` after back-out must not start a second `seedDB`; `StartupViewModel` catches `Throwable` (rethrow `CancellationException` first) so an `ExceptionInInitializerError` from seed objects shows the error screen instead of crashing; `StartupErrorScreen` scrollable (long SQLite messages); any content-provider authority via `${applicationId}` (`.kt` coexists with RN).
+- **Before/in Phase 3:** map every remaining Material 3 color role (tertiary, `*Container`, `surfaceVariant`, `surfaceContainer*`, `inverseSurface`, `outlineVariant`) in `WardenTheme`; `FullSplash` consumes pointer input + `clearAndSetSemantics {}` (taps/TalkBack currently reach the screen underneath); `TacticalButton` keeps `contentDescription = title` while loading; status-bar style per screen (RN used light-content on ink).
+- **Phase 4:** `launchMode="singleTask"` on `MainActivity` (as in RN) once notification intents exist.
+- **Optional:** splash subtitle `#F5F5F5` @ 0.85 instead of white; `make-icons.py` rounding (`math.floor`, centre 185/315 exactly) and anti-aliased round mask for API 24/25; a test that the committed PNGs equal the script output; cold start of the debug build holds the system splash ~2 s — measure release/baseline profile before calling it a problem.
