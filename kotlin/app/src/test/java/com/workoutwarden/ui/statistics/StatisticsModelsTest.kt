@@ -48,4 +48,27 @@ class StatisticsModelsTest {
         assertEquals(listOf(pts[0].date, pts[1].date), xLabelDates(pts.take(2)))
         assertEquals(emptyList<LocalDate>(), xLabelDates(emptyList()))
     }
+
+    @Test
+    fun `reps ticks never go below one rep`() {
+        assertEquals(listOf(0.0, 1.0), yTicks(1.0, wholeSteps = true))
+        assertEquals(listOf(0.0, 1.0, 2.0), yTicks(2.0, wholeSteps = true))
+        assertEquals(listOf(0.0, 5.0, 10.0, 15.0), yTicks(12.0, wholeSteps = true))
+        assertEquals(listOf(0.0, 0.25, 0.5, 0.75, 1.0), yTicks(1.0))
+    }
+
+    @Test
+    fun `x labels are spread by time, not by index`() {
+        // 19 sessions in one week, one six months later: only the two ends get a label.
+        val week = (0..18).map { ChartPoint(d("2026-01-05").plusDays((it % 7).toLong()), 1.0) }.sortedBy { it.date }
+        val pts = week + ChartPoint(d("2026-07-05"), 1.0)
+        assertEquals(listOf(d("2026-01-05"), d("2026-07-05")), xLabelDates(pts))
+    }
+
+    @Test
+    fun `bars are as narrow as the closest two training days`() {
+        val pts = listOf(ChartPoint(d("2026-01-01"), 1.0), ChartPoint(d("2026-01-02"), 1.0), ChartPoint(d("2026-01-11"), 1.0))
+        assertEquals(0.1f, minGapFraction(pts)!!, 1e-6f)
+        assertEquals(null, minGapFraction(pts.take(1)))
+    }
 }

@@ -35,11 +35,13 @@ fun chartSeries(stats: List<StatsPoint>): ChartSeries {
 }
 
 /** 0 up to the first "nice" step multiple (1/2/2.5/5 × 10ⁿ) covering [max], ~4 steps. */
-fun yTicks(max: Double): List<Double> {
+fun yTicks(max: Double, wholeSteps: Boolean = false): List<Double> {
     val top = if (max <= 0.0) 4.0 else max
     val raw = top / 4
     val magnitude = 10.0.pow(floor(log10(raw)))
-    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map { it * magnitude }.first { it >= raw - 1e-9 }
+    // Reps are whole: a step below 1 would label the axis "0.25 reps".
+    val step = listOf(1.0, 2.0, 2.5, 5.0, 10.0).map { it * magnitude }
+        .firstOrNull { it >= raw - 1e-9 && (!wholeSteps || it >= 1.0) } ?: 1.0
     val count = ceil(top / step - 1e-9).toInt()
     return (0..count).map { it * step }
 }
@@ -63,8 +65,34 @@ fun formatXLabel(date: LocalDate, first: LocalDate, last: LocalDate): String =
         String.format(Locale.ROOT, "%02d.%02d", date.dayOfMonth, date.monthValue)
     }
 
+/** Up to [maxLabels] label dates, at least 1/maxLabels of the time axis apart (labels are
+ * placed by time, so picking by index lets clustered sessions stack their labels); the
+ * first and last day are always labelled. */
 fun xLabelDates(points: List<ChartPoint>, maxLabels: Int = 4): List<LocalDate> {
     if (points.isEmpty()) return emptyList()
-    if (points.size <= maxLabels) return points.map { it.date }.distinct()
-    return (0 until maxLabels).map { i -> points[i * (points.size - 1) / (maxLabels - 1)].date }.distinct()
+    val first = points.first().date
+    val last = points.last().date
+    val minGap = 1f / maxLabels
+    val out = mutableListOf(first)
+    var lastFraction = 0f
+    for (p in points) {
+        val f = xFraction(p.date, first, last)
+        if (p.date != out.last() && f - lastFraction >= minGap) {
+            out += p.date
+            lastFraction = f
+        }
+    }
+    if (out.last() != last) {
+        if (out.size > 1 && 1f - lastFraction < minGap) out[out.lastIndex] = last else out += last
+    }
+    return out
+}
+
+/** Smallest distance between two training days as a share of the time axis (null below
+ * two distinct days) — bars must be narrower than that or neighbours merge into a block. */
+fun minGapFraction(points: List<ChartPoint>): Float? {
+    val days = points.map { it.date }.distinct().sorted()
+    if (days.size < 2) return null
+    val span = ChronoUnit.DAYS.between(days.first(), days.last()).toFloat()
+    return days.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b) / span }.min()
 }

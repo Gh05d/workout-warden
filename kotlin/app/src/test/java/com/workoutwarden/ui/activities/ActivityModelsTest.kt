@@ -82,4 +82,19 @@ class ActivityModelsTest {
         assertEquals(listOf("—"), activityRowMeta(session(duration = null)))
         assertEquals(listOf("25 MIN", "5.2 KM", "4:48 /KM"), activityRowMeta(session(slug = "run", duration = 25, distance = 5.2)))
     }
+
+    @Test
+    fun `a distance that rounds to zero is not a distance`() {
+        assertTrue(ActivityForm(181, "2026-08-03", distance = "0,04").check(runSelected = true).distanceInvalid)
+        assertFalse(ActivityForm(181, "2026-08-03", distance = "0,05").check(runSelected = true).distanceInvalid)
+    }
+
+    @Test
+    fun `stacked bar segments never overflow their area`() {
+        // 2 dp minimum per segment + 1 dp gaps must still fit into 96 dp.
+        val h = stackedHeights(listOf(600, 1, 1), max = 600, area = 96f)
+        assertTrue(h.all { it >= 2f })
+        assertTrue("total ${h.sum() + 2}", h.sum() + 2f <= 96f + 1e-3f)
+        assertEquals(listOf(48f, 2f), stackedHeights(listOf(300, 1), max = 600, area = 96f).map { Math.round(it).toFloat() })
+    }
 }

@@ -75,8 +75,11 @@ private fun ActivityForm.minutes(): Parsed<Int> = when (val p = parseWholeNumber
 private fun ActivityForm.kilometres(): Parsed<Double> = when (val p = parseDecimal(distance)) {
     is Parsed.Valid -> when {
         p.value == null -> p
-        p.value <= 0.0 -> Parsed.Invalid
-        else -> Parsed.Valid(BigDecimal(distance.trim().replace(',', '.')).setScale(1, RoundingMode.HALF_UP).toDouble())
+        else -> {
+            // Checked after rounding: "0,04" would otherwise be stored as 0.0 km.
+            val km = BigDecimal(distance.trim().replace(',', '.')).setScale(1, RoundingMode.HALF_UP).toDouble()
+            if (km <= 0.0) Parsed.Invalid else Parsed.Valid(km)
+        }
     }
     Parsed.Invalid -> Parsed.Invalid
 }
@@ -121,4 +124,19 @@ fun activityRowMeta(s: ActivitySession): List<String> = buildList {
     formatPace(s.durationMinutes, s.distanceKm)?.let { add(it.uppercase(Locale.ROOT)) }
     s.spot?.let { add(it.uppercase(Locale.ROOT)) }
     s.kcal?.let { add("~$it KCAL") }
+}
+
+/** Heights of one stacked weekly bar: proportional to [max], each at least [minHeight] (a
+ * short session stays visible), and — minimums and [gap]s included — never taller than
+ * [area]: the surplus is taken from the segments above their minimum. */
+fun stackedHeights(minutes: List<Int>, max: Int, area: Float, minHeight: Float = 2f, gap: Float = 1f): List<Float> {
+    if (minutes.isEmpty()) return emptyList()
+    val heights = minutes.map { maxOf(it.toFloat() / max * area, minHeight) }
+    val available = area - gap * (minutes.size - 1)
+    val excess = heights.sum() - available
+    if (excess <= 0f) return heights
+    val flexible = heights.sumOf { (it - minHeight).toDouble() }.toFloat()
+    if (flexible <= excess) return heights.map { minHeight }
+    val factor = (flexible - excess) / flexible
+    return heights.map { minHeight + (it - minHeight) * factor }
 }
