@@ -35,6 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.workoutwarden.AppContainer
+import com.workoutwarden.ui.activities.ActivitiesScreen
 import com.workoutwarden.ui.home.HomeScreen
 import com.workoutwarden.ui.session.SessionDetailScreen
 import com.workoutwarden.ui.session.SessionsScreen
@@ -67,7 +68,7 @@ fun WardenApp(container: AppContainer) {
                 composable(Tab.WEEKS.route) {
                     WeeksScreen(openSession = { weekId, dayIndex -> nav.navigate(Routes.sessionDetail(weekId, dayIndex)) })
                 }
-                composable(Tab.ACTIVITIES.route) { PhasePlaceholder("Activities", "Arrives in Phase 3b.") }
+                composable(Tab.ACTIVITIES.route) { ActivitiesScreen() }
                 composable(
                     Routes.SESSIONS_PATTERN,
                     arguments = listOf(
