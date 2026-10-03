@@ -13,6 +13,14 @@ import android.database.sqlite.SQLiteOpenHelper
  */
 class WardenDb(context: Context, name: String? = DB_NAME) :
     SQLiteOpenHelper(context, name, null, VERSION, KeepCorruptFile) {
+    init {
+        // The RN plugin used a rollback journal; Android 9+ would otherwise switch the same
+        // file to "compatibility WAL", and a raw-file backup could then miss writes still
+        // sitting in warden.db-wal. Without WAL Android uses its default rollback-journal
+        // mode (TRUNCATE in AOSP), which keeps the main file complete after every commit.
+        setWriteAheadLoggingEnabled(false)
+    }
+
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }

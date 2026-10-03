@@ -1,0 +1,24 @@
+package com.workoutwarden.ui.nav
+
+import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+
+/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab. */
+internal fun NavController.goToTab(tab: Tab) {
+    navigate(if (tab == Tab.SESSIONS) Routes.sessions() else tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** Home's START / new-week shortcut into one day of the Sessions tab. Navigates like a
+ * tab switch: pushed on top of Home's own stack, the next Home-tab tap would save
+ * [home, sessions] as Home's state and restore it straight back — Home unreachable.
+ * No restoreState here: the requested week/day must win over a saved Sessions page. */
+internal fun NavController.openSessionDay(weekId: Long, dayIndex: Int) {
+    navigate(Routes.sessions(weekId, dayIndex)) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+    }
+}

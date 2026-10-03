@@ -15,8 +15,8 @@ android {
         applicationId = "com.workoutwarden"
         minSdk = 24
         targetSdk = 36
-        versionCode = 41
-        versionName = "3.0.0-dev.2"
+        versionCode = 42
+        versionName = "3.0.0-dev.3"
         buildConfigField("boolean", "CUTOVER", cutover.toString())
     }
 
@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
@@ -75,6 +76,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.navigation.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
 }

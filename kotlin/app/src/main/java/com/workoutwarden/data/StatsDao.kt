@@ -13,7 +13,7 @@ fun fetchExerciseStats(db: SQLiteDatabase, exerciseSlug: String): List<StatsPoin
            JOIN sessions s_day         ON s_ex.session_id = s_day.id
            JOIN exercises e            ON s_ex.exercise_id = e.id
           WHERE e.slug = ?
-            AND s_day.trained_at IS NOT NULL
+            AND DATE(s_day.trained_at) IS NOT NULL  -- also drops unparseable legacy values
             AND (s.weight IS NOT NULL OR s.reps IS NOT NULL)
           GROUP BY DATE(s_day.trained_at)
           ORDER BY date ASC""",
@@ -85,7 +85,7 @@ fun fetchHomeSummary(db: SQLiteDatabase): HomeSummary? {
         .firstOrNull() ?: return null
 
     var weekId: Long? = null
-    var createdAt = ""
+    var createdAt: String? = null
     var weekFinished = false
     val sessions = mutableListOf<Session>()
     db.forEachRow(
@@ -101,7 +101,7 @@ fun fetchHomeSummary(db: SQLiteDatabase): HomeSummary? {
     ) { c ->
         if (weekId == null) {
             weekId = c.long("week_id")
-            createdAt = c.str("created_at")
+            createdAt = c.strOrNull("created_at")
             weekFinished = c.bool("week_finished")
         }
         c.longOrNull("session_id")?.let { sid ->

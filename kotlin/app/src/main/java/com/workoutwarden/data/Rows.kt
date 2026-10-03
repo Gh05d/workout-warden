@@ -66,7 +66,7 @@ data class Week(
     val id: Long,
     val planId: Long,
     val planName: String,
-    val createdAt: String,
+    val createdAt: String?,
     val finished: Boolean,
     val sessions: List<Session>,
 )
@@ -88,7 +88,7 @@ data class ActivitySession(
     val rating: Int?,
     /** Snapshot computed at save time; null = unknown, never 0. */
     val kcal: Int?,
-    val createdAt: String,
+    val createdAt: String?,
 )
 
 data class ActivitySessionDraft(
