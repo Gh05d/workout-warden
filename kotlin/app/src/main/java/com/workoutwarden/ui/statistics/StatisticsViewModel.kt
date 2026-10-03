@@ -9,6 +9,7 @@ import com.workoutwarden.data.fetchAllExerciseSlugs
 import com.workoutwarden.data.fetchExerciseStats
 import com.workoutwarden.data.fetchKcalTotals
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,10 @@ data class StatisticsUiState(
     val exercises: List<ExerciseRef> = emptyList(),
     val kcal: KcalTotals? = null,
     val selected: ExerciseRef? = null,
+    /** null while the selected exercise's chart is loading. */
     val series: ChartSeries? = null,
+    /** A failed chart query — shown in the chart area, the rest of the screen stays usable. */
+    val chartError: String? = null,
 )
 
 class StatisticsViewModel(private val container: AppContainer) : ViewModel() {
@@ -50,8 +54,22 @@ class StatisticsViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { it.copy(loading = false, error = null, exercises = exercises, kcal = kcal, series = stats?.let(::chartSeries) ?: it.series) }
     }
 
-    fun select(ref: ExerciseRef) = guarded {
-        val stats = container.withDb { fetchExerciseStats(it, ref.slug) }
-        _state.update { it.copy(selected = ref, series = chartSeries(stats)) }
+    private var selectJob: Job? = null
+
+    /** The newest pick wins: an earlier query still running is cancelled, and a result is
+     * only applied while its exercise is still the selected one. */
+    fun select(ref: ExerciseRef) {
+        selectJob?.cancel()
+        _state.update { it.copy(selected = ref, series = null, chartError = null) }
+        selectJob = viewModelScope.launch {
+            try {
+                val stats = container.withDb { fetchExerciseStats(it, ref.slug) }
+                _state.update { if (it.selected == ref) it.copy(series = chartSeries(stats)) else it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { if (it.selected == ref) it.copy(chartError = e.message ?: e.javaClass.simpleName) else it }
+            }
+        }
     }
 }

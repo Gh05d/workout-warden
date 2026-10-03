@@ -77,7 +77,8 @@ fun StatisticsScreen() {
             }
             val series = s.series
             when {
-                s.selected != null && (series == null || series.points.isEmpty()) -> Text(
+                s.chartError != null -> ErrorBanner("Couldn't load the chart", s.chartError!!)
+                series != null && series.points.isEmpty() -> Text(
                     "No data recorded for this exercise yet.",
                     color = WardenColors.muted,
                     fontSize = 12.sp,

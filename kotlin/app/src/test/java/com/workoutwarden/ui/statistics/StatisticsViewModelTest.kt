@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
+import com.workoutwarden.LifoDispatcher
 import com.workoutwarden.data.ExerciseRef
 import com.workoutwarden.data.Opt
 import com.workoutwarden.data.SetPatch
@@ -74,4 +75,22 @@ class StatisticsViewModelTest {
         vm.select(ref)
         assertEquals(Metric.WEIGHT, vm.state.value.series!!.metric)
     }
+
+    @Test
+    fun `the last pick wins even when an earlier one finishes later`() {
+        val lifo = LifoDispatcher()
+        ctx.getDatabasePath("stats-race.db").delete()
+        val helper = WardenDb(ctx, "stats-race.db")
+        val setup = AppContainer(helper, io = dispatcher).also { runBlocking { it.initialize() } }
+        val vm = StatisticsViewModel(AppContainer(helper, io = lifo))
+        vm.load()
+        lifo.drain()
+        val (a, b) = fetchAllExerciseSlugs(setup.db).take(2)
+        vm.select(a)
+        vm.select(b)
+        lifo.drain() // newest-first: b's query completes before a's
+        assertEquals(b, vm.state.value.selected)
+        assertEquals(ChartSeries(Metric.REPS, emptyList()), vm.state.value.series)
+    }
 }
+
