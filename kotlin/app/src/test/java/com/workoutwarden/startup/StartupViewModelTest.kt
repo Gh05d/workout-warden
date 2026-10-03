@@ -99,4 +99,12 @@ class StartupViewModelTest {
         assertEquals(2, calls)
         assertEquals(StartupState.Ready, vm.state.value)
     }
+
+    @Test
+    fun `an Error during init shows the error screen instead of crashing`() = runTest(dispatcher) {
+        // e.g. ExceptionInInitializerError from a seed object's static initializer
+        val vm = StartupViewModel { throw ExceptionInInitializerError("seed init") }
+        advanceUntilIdle()
+        assertEquals(StartupState.Failed("seed init"), vm.state.value)
+    }
 }

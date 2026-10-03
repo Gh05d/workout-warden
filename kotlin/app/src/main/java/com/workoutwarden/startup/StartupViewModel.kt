@@ -43,7 +43,9 @@ class StartupViewModel(private val initialize: suspend () -> Unit) : ViewModel()
                 StartupState.Ready
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // Throwable, not Exception: an ExceptionInInitializerError from a seed
+                // object must show the retryable error screen, not crash every launch.
                 StartupState.Failed(e.message ?: e.javaClass.simpleName)
             }
         }
