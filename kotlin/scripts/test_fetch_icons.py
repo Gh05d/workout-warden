@@ -35,7 +35,7 @@ class SvgToVectorTest(unittest.TestCase):
             fi.svg_to_vector('<svg viewBox="0 0 24 24"><polygon points="0,0 1,1"/></svg>')
 
     def test_every_icon_has_a_category(self):
-        self.assertEqual(22, len(fi.ICONS))
+        self.assertEqual(29, len(fi.ICONS))
         self.assertTrue(all(cat for cat in fi.ICONS.values()))
 
 

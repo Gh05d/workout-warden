@@ -3,12 +3,14 @@ package com.workoutwarden.ui.nav
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 
-/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab. */
+/** Tab switch like a bottom-nav app: keep each tab's state, one copy per tab (Sessions always opens fresh). */
 internal fun NavController.goToTab(tab: Tab) {
     navigate(if (tab == Tab.SESSIONS) Routes.sessions() else tab.route) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        // Sessions resolves "newest week, first open day" on entry; restoring a saved
+        // page would bring back an old weekId/dayIndex (e.g. from START).
+        restoreState = tab != Tab.SESSIONS
     }
 }
 

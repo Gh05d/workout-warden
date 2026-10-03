@@ -64,4 +64,17 @@ class NavigationTest {
         nav.goToTab(Tab.HOME)
         assertEquals(Tab.HOME.route, nav.route)
     }
+
+    @Test
+    fun `the Sessions tab always opens fresh — newest week, first open day`() {
+        // After START (week 3, day 2) and a detour via Home, tapping the Sessions tab must
+        // not restore that old page: a week created meanwhile would never show up.
+        val nav = nav()
+        nav.openSessionDay(weekId = 3, dayIndex = 2)
+        nav.goToTab(Tab.HOME)
+        nav.goToTab(Tab.SESSIONS)
+        val args = nav.currentBackStackEntry!!.arguments!!
+        assertEquals(-1L, args.getLong("weekId"))
+        assertEquals(-1, args.getInt("dayIndex"))
+    }
 }
