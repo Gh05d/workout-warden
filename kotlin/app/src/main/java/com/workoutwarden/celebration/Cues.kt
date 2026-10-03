@@ -107,3 +107,15 @@ fun <H> scheduleCues(
     }
     return { handles.forEach(clearTimer) }
 }
+
+/** The sound/vibration side of one show — what the Phase 5 renderer calls. Reduced
+ * motion plays REDUCED_CUES (one buzz, no sound); every show is scheduled from 0, as in
+ * RN. effectiveT pins only the *pose* a reduced-motion show renders, never the cue
+ * clock: scheduling from the pinned pose would drop the only cue. */
+fun <H> scheduleShow(
+    key: CueKey,
+    reducedMotion: Boolean,
+    run: CueRunner,
+    setTimer: (delayMs: Long, block: () -> Unit) -> H,
+    clearTimer: (H) -> Unit,
+): () -> Unit = scheduleCues(if (reducedMotion) REDUCED_CUES else CUES.getValue(key), 0, run, setTimer, clearTimer)

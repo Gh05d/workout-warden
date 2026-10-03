@@ -155,8 +155,31 @@ class CuesTest {
     }
 
     @Test
+    fun `reduced motion still buzzes once, at the start of the show`() {
+        // effectiveT pins the *pose*, never the cue clock: REDUCED_CUES is scheduled from 0
+        // (as RN did). Scheduling it from the pinned pose (2200) would drop the only cue.
+        val timers = FakeTimers()
+        val run = Recorder()
+        scheduleShow(CueKey.TARO, reducedMotion = true, run, timers::set, timers::clear)
+        timers.advanceBy(0)
+        assertEquals(listOf("vibrate:[0, 80]"), run.calls)
+        timers.advanceBy(10_000)
+        assertEquals(listOf("vibrate:[0, 80]"), run.calls)
+    }
+
+    @Test
+    fun `a normal show plays its own table from the start`() {
+        val timers = FakeTimers()
+        val run = Recorder()
+        scheduleShow(CueKey.NAMI, reducedMotion = false, run, timers::set, timers::clear)
+        timers.advanceBy(0)
+        assertEquals(listOf("sound:cel_koto_glissando1"), run.calls)
+        assertEquals(CUES.getValue(CueKey.NAMI).size, timers.setCount)
+    }
+
+    @Test
     fun `scheduling from past the last cue sets no timer`() {
-        // A show restarted from its end (or a pinned pose past every cue) must stay silent.
+        // A show restarted from its end must stay silent.
         val timers = FakeTimers()
         scheduleCues(CUES.getValue(CueKey.TARO), DayShow.DURATION.toLong(), Recorder(), timers::set, timers::clear)()
         assertEquals(0, timers.setCount)
