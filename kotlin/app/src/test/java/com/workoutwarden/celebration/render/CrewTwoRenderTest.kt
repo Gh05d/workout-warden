@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.celebration.CharacterDef
 import com.workoutwarden.celebration.DayShow
 import com.workoutwarden.celebration.characters.HAYATE
+import com.workoutwarden.celebration.characters.YAMA
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +40,14 @@ class CrewTwoRenderTest {
         assertEquals(Color(0xFFAED581), calm[40, 206]) // the hills behind the road
         val dash = render(HAYATE, DayShow.HOLD)
         assertEquals(Color(0xFFEFEBE9), dash[40, 206]) // the dust cloud burst over that spot
+    }
+
+    @Test
+    fun `Yama dips into the red chalk bag in phase 1, the chalk cloud covers the summit at HOLD`() {
+        val focus = render(YAMA, 1000.0)
+        assertEquals(Color(0xFFEF5350), focus[120, 196]) // the chalk bag
+        assertEquals(Color(0xFF9FD3CC), focus[30, 226]) // the mountain range beside the summit rock
+        val summit = render(YAMA, DayShow.HOLD)
+        assertEquals(Color(0xFFFFFFFF), summit[30, 226]) // the chalk cloud burst over that spot
     }
 }
