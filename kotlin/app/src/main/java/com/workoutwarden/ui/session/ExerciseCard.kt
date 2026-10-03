@@ -28,6 +28,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -46,12 +49,12 @@ import com.workoutwarden.data.ExerciseHistory
 import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PrevSetValue
 import com.workoutwarden.domain.Parsed
-import com.workoutwarden.domain.formatClock
 import com.workoutwarden.domain.parseDecimal
 import com.workoutwarden.domain.parseWholeNumber
 import com.workoutwarden.domain.plainNumber
-import com.workoutwarden.ui.theme.TabularNums
 import com.workoutwarden.ui.theme.WardenColors
+import com.workoutwarden.ui.timer.CountdownTimerDialog
+import com.workoutwarden.ui.timer.InlineTimer
 
 /** Exercise.tsx: ink header (rail, name, prescription, info, chevron); body with set rows
  * (or the timer placeholder) and MARK COMPLETE. The body is removed when collapsed. */
@@ -72,6 +75,7 @@ fun ExerciseCard(
     val prescription = formatPrescription(exercise)
     val hasInfo = exercise.hint != null || exercise.exerciseDescription != null || exercise.video != null
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+    var fullscreen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().border(1.dp, WardenColors.rule)) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(WardenColors.ink).clickable(onClick = onToggleExpanded).padding(end = 8.dp),
@@ -96,7 +100,7 @@ fun ExerciseCard(
             Column(Modifier.fillMaxWidth().background(WardenColors.paper).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 val seconds = exercise.prescribedSeconds
                 if (seconds != null) {
-                    TimerPlaceholder(seconds)
+                    InlineTimer(seconds, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onExpand = { fullscreen = true })
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         exercise.sets.forEachIndexed { i, set ->
@@ -116,6 +120,10 @@ fun ExerciseCard(
                 CompleteButton(finished, onToggleFinished)
             }
         }
+    }
+    val timedSeconds = exercise.prescribedSeconds
+    if (fullscreen && timedSeconds != null) {
+        CountdownTimerDialog(timedSeconds, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onClose = { fullscreen = false })
     }
 }
 
@@ -179,20 +187,6 @@ private fun PrBadge() {
     ) {
         Icon(painterResource(R.drawable.ic_star), contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
         Text("PR", color = Color.White, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-/** Timed exercises get their InlineTimer in Phase 4 (TimerController + service). */
-@Composable
-private fun TimerPlaceholder(seconds: Int) {
-    Row(
-        Modifier.fillMaxWidth().background(WardenColors.cream).border(1.dp, WardenColors.rule).padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Icon(painterResource(R.drawable.ic_timer), contentDescription = null, tint = WardenColors.primary, modifier = Modifier.size(22.dp))
-        Text(formatClock(seconds), color = WardenColors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, style = TabularNums)
-        Text("TIMER COMES WITH PHASE 4", color = WardenColors.faint, fontSize = 10.sp, letterSpacing = 1.4.sp)
     }
 }
 
