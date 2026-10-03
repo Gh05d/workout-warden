@@ -354,5 +354,5 @@ Deferred, not forgotten — the plan of the named phase must pick these up:
 - **Phase 6:** delete `kotlin/scripts/gen-seeds.ts`, `SeedParityTest`, `RnSeedsInSyncTest` and `src/test/resources/seeds/rn-seeds.json` together with `src/` — from then on the Kotlin seed files are the source of truth.
 - **Phase 5 (from the Phase 2 review):** schedule a show's sound/vibration only via `scheduleShow(key, reducedMotion, …)` — reduced motion = `REDUCED_CUES` from 0; `effectiveT` pins the pose, never the cue clock.
 - **Phase 5 (from Phase 2):** replace `FALLBACK_ACTIVITIES = run, climb` by `ACTIVITY_CHARACTER` entries for the Roadrunner / Mountain Goat; move the sound manifest to `kotlin/scripts/` and update `CuesTest`'s path.
-- **Phase 4:** `launchMode="singleTask"` on `MainActivity` (as in RN) once notification intents exist.
+- **Phase 4:** done (2026-10-03) — state-derived timer platform (engine diff + service rendering), singleTask, keep-screen-on, alarm stops on card removal.
 - **Optional:** splash subtitle `#F5F5F5` @ 0.85 instead of white; `make-icons.py` rounding (`math.floor`, centre 185/315 exactly) and anti-aliased round mask for API 24/25; a test that the committed PNGs equal the script output; cold start of the debug build holds the system splash ~2 s — measure release/baseline profile before calling it a problem.
