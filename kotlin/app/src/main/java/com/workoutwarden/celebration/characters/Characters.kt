@@ -9,4 +9,6 @@ val CHARACTERS: Map<CharacterId, CharacterDef> = mapOf(
     CharacterId.MOCHI to MOCHI,
     CharacterId.NAMI to NAMI,
     CharacterId.CAPI to CAPI,
+    CharacterId.HAYATE to HAYATE,
+    CharacterId.YAMA to YAMA,
 )

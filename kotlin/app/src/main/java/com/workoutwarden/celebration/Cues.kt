@@ -20,6 +20,8 @@ enum class CueKey {
     MOCHI,
     NAMI,
     CAPI,
+    HAYATE,
+    YAMA,
     WEEK,
     ;
 
@@ -65,6 +67,21 @@ val CUES: Map<CueKey, List<Cue>> = mapOf(
         Cue(P2, sound = "cel_kotsudumi1"),
         Cue(P2, sound = "cel_air_horn1", vibrate = listOf(0, 90, 60, 90, 120, 400)),
         Cue(1500, sound = "cel_line_girl1_gyaaa1"),
+        FADE,
+    ),
+    // Crew 2 reuses existing clips until the cutover (the clip manifest stays equal to RN's).
+    CueKey.HAYATE to listOf(
+        Cue(0, sound = "cel_kotsudumi1"),
+        Cue(P2, sound = "cel_doon1", vibrate = listOf(0, 40, 30, 40, 30, 40, 30, 140)),
+        Cue(P2, sound = "cel_mens_yahoo1"),
+        Cue(1700, sound = "cel_kira1"),
+        FADE,
+    ),
+    CueKey.YAMA to listOf(
+        Cue(0, sound = "cel_hyoushigi1"),
+        Cue(P2, sound = "cel_gong_played1", vibrate = listOf(0, 90, 60, 90, 60, 300)),
+        Cue(P2, sound = "cel_mens_katsu1"),
+        Cue(1800, sound = "cel_people_stadium_cheer1"),
         FADE,
     ),
     CueKey.WEEK to listOf(Cue(0, sound = "cel_hyoushigi1")) +

@@ -53,12 +53,27 @@ class ScenesTest {
     }
 
     @Test
-    fun `run and climb fall back to Taro or Mochi on their activity colour`() {
-        val scene = ScenePicker(random).pick(ActivityEvent("climb", "Climbing", 60))
+    fun `run goes to Hayate and climb to Yama on their own backgrounds`() {
+        // Review focus 1.
+        val picker = ScenePicker(random)
+        val run = picker.pick(ActivityEvent("run", "Running", 30))
+        assertEquals(CharacterId.HAYATE, run.characterId)
+        assertNull(run.bg)
+        assertTrue(run.word in WORDS.getValue(CharacterId.HAYATE))
+        assertEquals("RUNNING LOGGED · 30 MIN", run.caption)
+        val climb = picker.pick(ActivityEvent("climb", "Climbing", null))
+        assertEquals(CharacterId.YAMA, climb.characterId)
+        assertNull(climb.bg)
+        assertTrue(climb.word in WORDS.getValue(CharacterId.YAMA))
+    }
+
+    @Test
+    fun `an activity without its own character falls back to Taro or Mochi on its colour`() {
+        val scene = ScenePicker(random).pick(ActivityEvent("yoga", "Yoga", 60))
         assertTrue(scene.characterId in listOf(CharacterId.TARO, CharacterId.MOCHI))
-        assertEquals(fallbackBg("climb"), scene.bg)
+        assertEquals(fallbackBg("yoga"), scene.bg)
         val bg = scene.bg!!
-        assertEquals(activityColor("climb").bg, bg.color)
+        assertEquals(activityColor("yoga").bg, bg.color)
         assertEquals(0x55 / 255f, bg.dot.alpha, 0.01f)
     }
 
@@ -81,8 +96,8 @@ class ScenesTest {
     }
 
     @Test
-    fun `every seeded activity has its own character or a deliberate fallback`() {
-        for (a in ACTIVITIES) assertTrue(a.slug, a.slug in ACTIVITY_CHARACTER || a.slug in FALLBACK_ACTIVITIES)
+    fun `every seeded activity has its own character`() {
+        for (a in ACTIVITIES) assertTrue(a.slug, a.slug in ACTIVITY_CHARACTER)
     }
 
     @Test
