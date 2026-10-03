@@ -89,6 +89,10 @@ private const val WEEK_ROWS = """SELECT w.id AS week_id, w.plan_id, p.name AS pl
 fun fetchAllWeeks(db: SQLiteDatabase): List<Week> =
     hydrateWeeks(db, "$WEEK_ROWS ORDER BY w.created_at DESC, w.id DESC, s.day_index ASC")
 
+/** The id fetchWeeksByPlan would list first — without hydrating every week's sets. */
+fun fetchNewestWeekId(db: SQLiteDatabase, planId: Long): Long? =
+    db.query("SELECT id FROM weeks WHERE plan_id = ? ORDER BY created_at DESC, id DESC LIMIT 1", planId) { it.long("id") }.firstOrNull()
+
 fun fetchWeeksByPlan(db: SQLiteDatabase, planId: Long): List<Week> =
     hydrateWeeks(db, "$WEEK_ROWS WHERE w.plan_id = ? ORDER BY w.created_at DESC, w.id DESC, s.day_index ASC", planId)
 

@@ -200,4 +200,16 @@ class PlansDaoTest {
         val e = assertThrows(NoSuchElementException::class.java) { fetchWeekRecap(recapDb(), 99, "2026-09-21", "2026-09-27") }
         assertEquals("Week 99 not found", e.message)
     }
+
+    @Test
+    fun `newest week id follows fetchWeeksByPlan's order without loading the weeks`() {
+        val db = seeded()
+        val plan = fetchActivePlanId(db)!!
+        assertNull(fetchNewestWeekId(db, plan))
+        createWeek(db, plan)
+        val second = createWeek(db, plan)
+        // Same created_at second: the id breaks the tie, exactly like fetchWeeksByPlan.
+        assertEquals(fetchWeeksByPlan(db, plan).first().id, fetchNewestWeekId(db, plan))
+        assertEquals(second, fetchNewestWeekId(db, plan))
+    }
 }

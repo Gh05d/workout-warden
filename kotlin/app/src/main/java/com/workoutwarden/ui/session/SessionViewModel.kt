@@ -20,6 +20,7 @@ import com.workoutwarden.domain.parseDecimal
 import com.workoutwarden.domain.parseWholeNumber
 import com.workoutwarden.domain.plainNumber
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Year
 import java.time.ZoneId
@@ -49,6 +51,8 @@ data class SessionUiState(
     val busy: Boolean = false,
     val toast: String? = null,
     val toastIsError: Boolean = false,
+    /** Successful Finish/Update Day presses — the Sessions tab refreshes its week title on change. */
+    val finishCount: Int = 0,
     val zone: ZoneId,
 )
 
@@ -73,7 +77,9 @@ class SessionViewModel(
     private fun write(block: (SQLiteDatabase) -> Unit) {
         viewModelScope.launch {
             try {
-                writes.withLock { container.withDb(block) }
+                // NonCancellable: closing the screen (viewModelScope cancelled) must not drop a
+                // keystroke that is still queued behind the previous one.
+                withContext(NonCancellable) { writes.withLock { container.withDb(block) } }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -159,7 +165,7 @@ class SessionViewModel(
                         finishOutcome(fresh.finished, finishSession(db, sessionId, Year.now(clock()).value).weekFinished)
                     }
                 }
-                _state.update { it.copy(busy = false, toast = finishMessage(outcome), toastIsError = false) }
+                _state.update { it.copy(busy = false, toast = finishMessage(outcome), toastIsError = false, finishCount = it.finishCount + 1) }
                 load()
             } catch (e: CancellationException) {
                 throw e

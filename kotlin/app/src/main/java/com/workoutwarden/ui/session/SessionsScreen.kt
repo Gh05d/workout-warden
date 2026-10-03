@@ -71,7 +71,7 @@ fun SessionsScreen(weekId: Long, dayIndex: Int) {
                 )
                 DayTabs(s.days, pager.currentPage) { page -> scope.launch { pager.animateScrollToPage(page) } }
                 HorizontalPager(pager, Modifier.weight(1f), key = { s.days[it].dayIndex }) { page ->
-                    SessionContent(week, s.days[page].dayIndex)
+                    SessionContent(week, s.days[page].dayIndex, onFinished = vm::refreshTitle)
                 }
             }
         }

@@ -6,9 +6,9 @@ import com.workoutwarden.AppContainer
 import com.workoutwarden.data.PlanDay
 import com.workoutwarden.data.createWeek
 import com.workoutwarden.data.fetchActivePlanId
+import com.workoutwarden.data.fetchNewestWeekId
 import com.workoutwarden.data.fetchPlanDays
 import com.workoutwarden.data.fetchWeekById
-import com.workoutwarden.data.fetchWeeksByPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +47,7 @@ class SessionsViewModel(
                         checkNotNull(fetchWeekById(db, requestedWeekId)) { "Week $requestedWeekId not found" }
                     } else {
                         val planId = checkNotNull(fetchActivePlanId(db)) { "No active plan" }
-                        fetchWeeksByPlan(db, planId).firstOrNull() ?: checkNotNull(fetchWeekById(db, createWeek(db, planId)))
+                        checkNotNull(fetchWeekById(db, fetchNewestWeekId(db, planId) ?: createWeek(db, planId)))
                     }
                     // Pages come from the week's own plan: a START into a week of a plan that
                     // was switched away meanwhile still shows that week's days.
@@ -68,6 +68,22 @@ class SessionsViewModel(
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = e.message ?: e.javaClass.simpleName) }
+            }
+        }
+    }
+
+    /** After a Finish/Update Day in one of the pages: the date range in the title changes;
+     * pages and generation stay (the pager must not jump). */
+    fun refreshTitle() {
+        val weekId = _state.value.weekId ?: return
+        viewModelScope.launch {
+            try {
+                val week = container.withDb { fetchWeekById(it, weekId) } ?: return@launch
+                _state.update { it.copy(title = sessionWeekTitle(week, clock().zone)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Cosmetic refresh — the next visit reloads anyway.
             }
         }
     }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
+import com.workoutwarden.LifoDispatcher
 import com.workoutwarden.data.Opt
 import com.workoutwarden.data.Session
 import com.workoutwarden.data.SetPatch
@@ -26,7 +27,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.coroutines.CoroutineContext
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -57,21 +61,6 @@ class SessionViewModelTest {
             it.moveToFirst()
             (if (it.isNull(0)) null else it.getInt(0)) to (if (it.isNull(1)) null else it.getDouble(1))
         }
-
-    /** Runs dispatched blocks newest-first when drained — the worst order a thread pool
-     * may legally pick. DB jobs that wait for each other can't be reordered by it;
-     * independent ones are, which turns the write races into deterministic failures. */
-    private class LifoDispatcher : CoroutineDispatcher() {
-        private val queue = ArrayDeque<Runnable>()
-
-        override fun dispatch(context: CoroutineContext, block: Runnable) {
-            synchronized(queue) { queue.addLast(block) }
-        }
-
-        fun drain() {
-            while (true) (synchronized(queue) { queue.removeLastOrNull() } ?: return).run()
-        }
-    }
 
     /** A seeded DB, plus a second container on the same file whose IO is [lifo]. */
     private fun lifoContainers(name: String, lifo: LifoDispatcher): Pair<AppContainer, AppContainer> {
@@ -202,4 +191,38 @@ class SessionViewModelTest {
         lifo.drain()
         assertEquals("DAY FINISHED", vm.state.value.toast)
     }
+
+    @Test
+    fun `a pending write still lands when the screen is closed meanwhile`() {
+        // Weeks → session detail → CLOSE right after typing: the ViewModel is cleared while
+        // the second keystroke still waits behind the first.
+        val lifo = LifoDispatcher()
+        val (setup, c) = lifoContainers("closed.db", lifo)
+        val w = newWeek(setup)
+        val set = repsExercise(day(setup, w, 1)).sets.first()
+        val store = ViewModelStore()
+        val vm = ViewModelProvider(store, viewModelFactory { initializer { SessionViewModel(c, w, 1) } })[SessionViewModel::class.java]
+        vm.load()
+        lifo.drain()
+        vm.onRepsChange(set.id, "7")
+        vm.onRepsChange(set.id, "12")
+        store.clear()
+        lifo.drain()
+        assertEquals(12, dbSet(setup, set.id).first)
+    }
+
+    @Test
+    fun `only a successful finish is counted`() {
+        val c = container()
+        val w = newWeek(c)
+        val vm = SessionViewModel(c, w, 1)
+        vm.load()
+        vm.finishDay()
+        assertEquals(0, vm.state.value.finishCount)
+        c.db.execSQL("UPDATE session_exercises SET finished = 1 WHERE session_id IN (SELECT id FROM sessions WHERE week_id = $w)")
+        vm.load()
+        vm.finishDay()
+        assertEquals(1, vm.state.value.finishCount)
+    }
 }
+

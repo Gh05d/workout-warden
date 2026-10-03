@@ -44,13 +44,14 @@ import com.workoutwarden.ui.theme.WardenColors
 
 /** Session.tsx body for one (week, day): progress pill, circuit groups, Finish/Update Day. */
 @Composable
-fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, showWeekTitle: Boolean = false) {
+fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, showWeekTitle: Boolean = false, onFinished: () -> Unit = {}) {
     val container = LocalAppContainer.current
     val focus = LocalFocusManager.current
     val vm: SessionViewModel = viewModel(key = "session-$weekId-$dayIndex") { SessionViewModel(container, weekId, dayIndex) }
     val s by vm.state.collectAsStateWithLifecycle()
     var info by remember { mutableStateOf<ExerciseInstance?>(null) }
     LaunchedEffect(vm) { vm.load() }
+    LaunchedEffect(s.finishCount) { if (s.finishCount > 0) onFinished() }
     val session = s.session
     Box(modifier.fillMaxSize().background(WardenColors.cream)) {
         when {

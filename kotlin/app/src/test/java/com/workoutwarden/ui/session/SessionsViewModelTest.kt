@@ -95,4 +95,17 @@ class SessionsViewModelTest {
         vm.load(-1, -1)
         assertNotEquals(first, vm.state.value.generation)
     }
+
+    @Test
+    fun `the week title is refreshed after a day was finished, the pager stays`() {
+        val c = container()
+        val vm = SessionsViewModel(c)
+        vm.load(-1, -1)
+        val w = vm.state.value.weekId!!
+        c.db.execSQL("UPDATE sessions SET finished = 1, trained_at = '2026-07-21 12:00:00' WHERE week_id = $w AND day_index = 1")
+        val generation = vm.state.value.generation
+        vm.refreshTitle()
+        assertEquals("WEEK $w · 21.07 – 21.07", vm.state.value.title)
+        assertEquals(generation, vm.state.value.generation)
+    }
 }
