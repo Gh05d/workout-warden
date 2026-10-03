@@ -1,5 +1,6 @@
 package com.workoutwarden.ui.home
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.workoutwarden.AppContainer
@@ -33,7 +34,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Clock
@@ -85,9 +85,11 @@ private const val NO_PLAN =
 
 class HomeViewModel(
     private val container: AppContainer,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    /** Asked on every load: the ViewModel outlives a timezone change (the user travels),
+     * and SQLite's 'localtime' already follows the new zone. */
+    private val clock: () -> Clock = { Clock.systemDefaultZone() },
 ) : ViewModel() {
-    private val _state = MutableStateFlow(HomeUiState(today = LocalDate.now(clock), zone = clock.zone))
+    private val _state = MutableStateFlow(clock().let { HomeUiState(today = LocalDate.now(it), zone = it.zone) })
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
     private val _events = Channel<HomeEvent>(Channel.BUFFERED)
@@ -105,8 +107,7 @@ class HomeViewModel(
         val soundOn: Boolean,
     )
 
-    private fun read(today: LocalDate): Snapshot {
-        val db = container.db
+    private fun read(db: SQLiteDatabase, today: LocalDate): Snapshot {
         val from = heatmapFrom(today).toString()
         val summary = fetchHomeSummary(db)
         return Snapshot(
@@ -126,13 +127,14 @@ class HomeViewModel(
      * active_plan_id or seeds gets initDB re-run once, then is read again. */
     fun load() {
         viewModelScope.launch {
+            val clock = clock()
             val today = LocalDate.now(clock)
             _state.update { it.copy(loading = it.summary == null, today = today, zone = clock.zone) }
             try {
-                var snap = withContext(container.io) { read(today) }
+                var snap = container.withDb { read(it, today) }
                 if (snap.summary == null) {
                     container.reinitialize()
-                    snap = withContext(container.io) { read(today) }
+                    snap = container.withDb { read(it, today) }
                 }
                 val scheduled = weekdaySetFromLabels(snap.planDays.map { it.weekdayLabel })
                 val completed = completedScheduledWeekdays(snap.summary?.currentWeek?.sessions.orEmpty(), snap.planDays, today, clock.zone)
@@ -174,7 +176,7 @@ class HomeViewModel(
     }
 
     fun selectPlan(planId: Long) = act {
-        withContext(container.io) { setActivePlanId(container.db, planId) }
+        container.withDb { setActivePlanId(it, planId) }
         _events.send(HomeEvent.PlanSwitched)
         load()
     }
@@ -182,9 +184,9 @@ class HomeViewModel(
     /** Creates the next week of the active plan and opens its first session. */
     fun createNextWeek() = act {
         val planId = _state.value.summary?.activePlan?.id ?: return@act
-        val summary = withContext(container.io) {
-            createWeek(container.db, planId)
-            fetchHomeSummary(container.db)
+        val summary = container.withDb { db ->
+            createWeek(db, planId)
+            fetchHomeSummary(db)
         }
         load()
         val week = summary?.currentWeek
@@ -197,7 +199,7 @@ class HomeViewModel(
         viewModelScope.launch {
             _state.update { it.copy(profileError = null) }
             try {
-                withContext(container.io) { saveProfileRows(container.db, profile, Year.now(clock).value) }
+                container.withDb { saveProfileRows(it, profile, Year.now(clock()).value) }
                 _events.send(HomeEvent.ProfileSaved)
                 load()
             } catch (e: CancellationException) {
@@ -213,7 +215,7 @@ class HomeViewModel(
     fun toggleSound() = act {
         val next = !_state.value.soundOn
         _state.update { it.copy(soundOn = next) }
-        withContext(container.io) { setSetting(container.db, SOUND_SETTING_KEY, if (next) "1" else "0") }
+        container.withDb { setSetting(it, SOUND_SETTING_KEY, if (next) "1" else "0") }
     }
 
     fun exportBackup(open: () -> OutputStream) = act {

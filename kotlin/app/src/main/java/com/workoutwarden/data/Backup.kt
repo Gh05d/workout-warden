@@ -21,22 +21,37 @@ internal fun exportDb(helper: SQLiteOpenHelper, out: OutputStream) {
     File(db.path).inputStream().use { it.copyTo(out) }
 }
 
-/** Copies [input] next to the live DB, validates it, then swaps it in atomically
- * (rename) and runs [runInit] — schema/seed repair for files missing pieces. A
- * rejected or failing import never touches the live file. */
+private fun sidecars(f: File) = listOf("-wal", "-shm", "-journal").map { File(f.path + it) }
+
+/** Copies [input] next to the live DB, validates it (structure + `quick_check`) and runs
+ * [runInit] — schema/seed repair — on that copy. Only a copy that survived all of this
+ * is swapped in (rename, with the old file kept as `.import-bak` until the new one is in
+ * place). A rejected file, a failing repair or a failing swap never changes the live DB. */
 internal fun importDb(helper: SQLiteOpenHelper, input: InputStream, runInit: (SQLiteDatabase) -> Unit) {
     val live = File(helper.writableDatabase.path)
     val tmp = File(live.parentFile, "${live.name}.import-tmp")
+    val bak = File(live.parentFile, "${live.name}.import-bak")
     try {
         input.use { src -> tmp.outputStream().use { src.copyTo(it) } }
         validateImport(tmp)
+        SQLiteDatabase.openDatabase(tmp.path, null, SQLiteDatabase.OPEN_READWRITE, KeepFile).use { db ->
+            db.setForeignKeyConstraintsEnabled(true)
+            runInit(db)
+        }
+        sidecars(tmp).forEach(File::delete)
         helper.close()
-        for (suffix in listOf("-wal", "-shm", "-journal")) File(live.path + suffix).delete()
-        check(tmp.renameTo(live)) { "Could not replace the database file" }
-        runInit(helper.writableDatabase)
+        sidecars(live).forEach(File::delete)
+        check(live.renameTo(bak)) { "Could not move the current database aside" }
+        if (!tmp.renameTo(live)) {
+            bak.renameTo(live)
+            error("Could not replace the database file")
+        }
+        bak.delete()
     } finally {
         tmp.delete()
+        sidecars(tmp).forEach(File::delete)
     }
+    helper.writableDatabase
 }
 
 private object KeepFile : DatabaseErrorHandler {
@@ -44,15 +59,19 @@ private object KeepFile : DatabaseErrorHandler {
 }
 
 internal fun validateImport(file: File) {
-    val tables = try {
+    val (tables, check) = try {
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, KeepFile).use { db ->
-            db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
+            val names = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
                 buildSet<String> { while (c.moveToNext()) add(c.getString(0)) }
             }
+            // A damaged page in a file of the right length still lists its tables fine.
+            val qc = db.rawQuery("PRAGMA quick_check", null).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+            names to qc
         }
     } catch (e: SQLiteException) {
         throw ImportRejected("Not a Workout Warden database (${e.message}).")
     }
+    if (check != "ok") throw ImportRejected("This Workout Warden backup is damaged ($check).")
     if (!tables.containsAll(REQUIRED_TABLES)) {
         throw ImportRejected(
             "This file is not a Workout Warden database from this app version " +

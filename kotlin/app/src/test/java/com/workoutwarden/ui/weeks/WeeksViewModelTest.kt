@@ -62,4 +62,15 @@ class WeeksViewModelTest {
         assertEquals(1, fetchAllWeeks(c.db).size)
         assertTrue(vm.state.value.sections.flatMap { it.weeks }.none { it.id == newest })
     }
+
+    @Test
+    fun `a timezone change is picked up on the next load`() {
+        var zone: java.time.ZoneId = java.time.ZoneOffset.UTC
+        val vm = WeeksViewModel(container()) { java.time.Clock.system(zone) }
+        vm.load()
+        assertEquals(java.time.ZoneOffset.UTC, vm.state.value.zone)
+        zone = java.time.ZoneId.of("Asia/Bangkok")
+        vm.load()
+        assertEquals(java.time.ZoneId.of("Asia/Bangkok"), vm.state.value.zone)
+    }
 }

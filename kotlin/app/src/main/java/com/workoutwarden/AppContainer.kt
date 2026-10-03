@@ -2,6 +2,7 @@ package com.workoutwarden
 
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.annotation.VisibleForTesting
 import com.workoutwarden.data.exportDb
 import com.workoutwarden.data.importDb
 import com.workoutwarden.data.initDB
@@ -12,6 +13,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
+import kotlin.concurrent.write
 
 /**
  * App-wide singletons. [initialize] is the startup gate: the only thing allowed to
@@ -20,12 +24,24 @@ import java.io.OutputStream
 class AppContainer(
     private val helper: SQLiteOpenHelper,
     private val runInit: (SQLiteDatabase) -> Unit = { initDB(it) },
-    /** Where every blocking DB call runs (ViewModels use it too). */
+    /** Where every blocking DB call runs ([withDb] and the file operations). */
     val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    /** The current connection. Always fetch it per operation: an import closes and
-     * reopens the helper, so a cached reference would point at a closed database. */
+    /** Raw connection for tests and single-threaded setup. App code goes through [withDb]:
+     * an import closes, swaps and reopens the file, and only the lock keeps that from
+     * happening under a running query (or a write landing in the replaced file). */
+    @get:VisibleForTesting
     val db: SQLiteDatabase get() = helper.writableDatabase
+
+    /** Readers and writers share the read side (SQLite serializes them itself); file-level
+     * operations — init, import, export — take the write side and so run alone. */
+    private val fileLock = ReentrantReadWriteLock()
+
+    /** Every DB operation of the app: on [io], never during an import/export/init. */
+    suspend fun <T> withDb(block: (SQLiteDatabase) -> T): T =
+        withContext(io) { fileLock.read { block(helper.writableDatabase) } }
+
+    private fun <T> exclusive(block: () -> T): T = fileLock.write(block)
 
     private val initLock = Mutex()
 
@@ -40,7 +56,7 @@ class AppContainer(
         if (initialized) return
         initLock.withLock {
             if (initialized) return
-            withContext(io) { runInit(db) }
+            withContext(io) { exclusive { runInit(helper.writableDatabase) } }
             initialized = true
         }
     }
@@ -48,19 +64,20 @@ class AppContainer(
     /** Self-heal (Home): re-runs initDB even after a successful start. */
     suspend fun reinitialize() {
         initLock.withLock {
-            withContext(io) { runInit(db) }
+            withContext(io) { exclusive { runInit(helper.writableDatabase) } }
             initialized = true
         }
     }
 
+    /** Exclusive, so no commit can change the file halfway through the copy. */
     suspend fun exportDatabase(out: OutputStream) {
-        initLock.withLock { withContext(io) { exportDb(helper, out) } }
+        initLock.withLock { withContext(io) { exclusive { exportDb(helper, out) } } }
     }
 
     /** Throws [com.workoutwarden.data.ImportRejected] for a wrong file (live DB untouched). */
     suspend fun importDatabase(input: InputStream) {
         initLock.withLock {
-            withContext(io) { importDb(helper, input, runInit) }
+            withContext(io) { exclusive { importDb(helper, input, runInit) } }
             initialized = true
         }
     }

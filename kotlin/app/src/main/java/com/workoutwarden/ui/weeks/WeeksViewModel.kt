@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.ZoneId
 import com.workoutwarden.data.deleteWeek as deleteWeekRows
@@ -32,17 +31,20 @@ data class WeeksUiState(
 
 class WeeksViewModel(
     private val container: AppContainer,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    /** Asked on every reload — the zone can change while the ViewModel lives. */
+    private val clock: () -> Clock = { Clock.systemDefaultZone() },
 ) : ViewModel() {
-    private val _state = MutableStateFlow(WeeksUiState(zone = clock.zone))
+    private val _state = MutableStateFlow(WeeksUiState(zone = clock().zone))
     val state: StateFlow<WeeksUiState> = _state.asStateFlow()
 
     private suspend fun reloadWeeks() {
-        val (planId, weeks) = withContext(container.io) { fetchActivePlanId(container.db) to fetchAllWeeks(container.db) }
+        val (planId, weeks) = container.withDb { db -> fetchActivePlanId(db) to fetchAllWeeks(db) }
+        val zone = clock().zone
         _state.update {
             it.copy(
                 activePlanId = planId,
-                sections = groupWeeksByMonth(weeks, clock.zone),
+                zone = zone,
+                sections = groupWeeksByMonth(weeks, zone),
                 currentWeekId = currentWeekId(weeks),
             )
         }
@@ -86,13 +88,13 @@ class WeeksViewModel(
     fun addWeek() = act {
         val planId = _state.value.activePlanId ?: return@act
         _state.update { it.copy(updating = true) }
-        withContext(container.io) { createWeek(container.db, planId) }
+        container.withDb { createWeek(it, planId) }
         reloadWeeks()
         _state.update { it.copy(updating = false, toast = "Added new week", toastIsError = false) }
     }
 
     fun deleteWeek(id: Long) = act {
-        withContext(container.io) { deleteWeekRows(container.db, id) }
+        container.withDb { deleteWeekRows(it, id) }
         reloadWeeks()
     }
 
