@@ -39,6 +39,7 @@ import com.workoutwarden.ui.activities.ActivitiesScreen
 import com.workoutwarden.ui.home.HomeScreen
 import com.workoutwarden.ui.session.SessionDetailScreen
 import com.workoutwarden.ui.session.SessionsScreen
+import com.workoutwarden.ui.statistics.StatisticsScreen
 import com.workoutwarden.ui.theme.WardenColors
 import com.workoutwarden.ui.weeks.WeeksScreen
 
@@ -78,7 +79,7 @@ fun WardenApp(container: AppContainer) {
                 ) { e ->
                     SessionsScreen(weekId = e.arguments?.getLong("weekId") ?: -1L, dayIndex = e.arguments?.getInt("dayIndex") ?: -1)
                 }
-                composable(Tab.STATISTICS.route) { PhasePlaceholder("Statistics", "Arrives in Phase 3b.") }
+                composable(Tab.STATISTICS.route) { StatisticsScreen() }
                 composable(
                     Routes.SESSION_DETAIL_PATTERN,
                     arguments = listOf(navArgument("weekId") { type = NavType.LongType }, navArgument("dayIndex") { type = NavType.IntType }),
