@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
 import com.workoutwarden.LifoDispatcher
+import com.workoutwarden.celebration.ActiveShow
+import com.workoutwarden.celebration.CharacterId
 import com.workoutwarden.data.WardenDb
 import com.workoutwarden.data.fetchActivitySessions
 import kotlinx.coroutines.Dispatchers
@@ -152,5 +154,26 @@ class ActivitiesViewModelTest {
         assertNotNull(vm.state.value.sheetError)
         assertTrue(fetchActivitySessions(setup.db).isEmpty())
     }
-}
 
+    @Test
+    fun `a new entry celebrates with its activity's character, an edit never does`() {
+        val c = container()
+        val vm = vm(c)
+        vm.openCreate() // first activity: surf
+        vm.updateForm { it.copy(duration = "45") }
+        vm.save()
+        assertNull(c.celebrations.active.value) // waits for the sheet to animate out
+        dispatcher.scheduler.advanceTimeBy(351)
+        dispatcher.scheduler.runCurrent()
+        val show = c.celebrations.active.value as ActiveShow.Day
+        assertEquals(CharacterId.NAMI, show.scene.characterId)
+        assertEquals("SURFING LOGGED · 45 MIN", show.scene.caption)
+        c.celebrations.close()
+        vm.openEdit(vm.state.value.sessions.single())
+        vm.updateForm { it.copy(duration = "50") }
+        vm.save()
+        dispatcher.scheduler.advanceTimeBy(1000)
+        dispatcher.scheduler.runCurrent()
+        assertNull(c.celebrations.active.value)
+    }
+}

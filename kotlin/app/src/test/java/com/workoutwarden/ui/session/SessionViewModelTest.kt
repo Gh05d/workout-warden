@@ -1,10 +1,15 @@
 package com.workoutwarden.ui.session
 
 import android.content.Context
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.AppContainer
 import com.workoutwarden.LifoDispatcher
+import com.workoutwarden.celebration.ActiveShow
 import com.workoutwarden.data.Opt
 import com.workoutwarden.data.Session
 import com.workoutwarden.data.SetPatch
@@ -23,14 +28,11 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -149,15 +151,18 @@ class SessionViewModelTest {
         val day1 = SessionViewModel(c, w, 1)
         day1.load()
         day1.finishDay()
-        assertEquals("DAY FINISHED", day1.state.value.toast)
-        assertFalse(day1.state.value.toastIsError)
+        assertNull(day1.state.value.toast)
+        assertTrue((c.celebrations.active.value as ActiveShow.Day).scene.caption.startsWith("DAY CLEAR · "))
         assertTrue(day1.state.value.session!!.finished)
+        c.celebrations.close()
         day1.finishDay()
-        assertEquals("DAY UPDATED", day1.state.value.toast)
+        // "Update Day" never celebrates.
+        assertEquals(DAY_UPDATED, day1.state.value.toast)
+        assertNull(c.celebrations.active.value)
         val day2 = SessionViewModel(c, w, 2)
         day2.load()
         day2.finishDay()
-        assertEquals("WEEK FINISHED", day2.state.value.toast)
+        assertEquals(ActiveShow.Week(w), c.celebrations.active.value)
     }
 
     @Test
@@ -189,7 +194,7 @@ class SessionViewModelTest {
         vm.toggleFinished(last.id)
         vm.finishDay()
         lifo.drain()
-        assertEquals("DAY FINISHED", vm.state.value.toast)
+        assertTrue(c.celebrations.active.value is ActiveShow.Day)
     }
 
     @Test

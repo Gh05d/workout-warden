@@ -4,6 +4,9 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.workoutwarden.AppContainer
+import com.workoutwarden.celebration.DayEvent
+import com.workoutwarden.celebration.FinishOutcome
+import com.workoutwarden.celebration.WeekEvent
 import com.workoutwarden.celebration.finishOutcome
 import com.workoutwarden.data.ExerciseHistory
 import com.workoutwarden.data.Opt
@@ -152,20 +155,27 @@ class SessionViewModel(
         _state.update { it.copy(expanded = it.expanded + (sessionExerciseId to !(it.expanded[sessionExerciseId] ?: true))) }
 
     /** Re-reads the session from the DB (behind every pending write) instead of trusting
-     * the screen state, refuses while exercises are open, then finishes. */
+     * the screen state, refuses while exercises are open, then finishes. A first finish
+     * celebrates (the week finale when it closed the week); "Update Day" only confirms. */
     fun finishDay() {
         val sessionId = _state.value.session?.id ?: return
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
             try {
-                val outcome = writes.withLock {
+                val (outcome, name) = writes.withLock {
                     container.withDb { db ->
                         val fresh = checkNotNull(fetchWeekById(db, weekId)?.sessions?.firstOrNull { it.id == sessionId }) { "Session not found" }
                         check(fresh.exercises.all { it.finished }) { OPEN_EXERCISES }
-                        finishOutcome(fresh.finished, finishSession(db, sessionId, Year.now(clock()).value).weekFinished)
+                        finishOutcome(fresh.finished, finishSession(db, sessionId, Year.now(clock()).value).weekFinished) to fresh.sessionName
                     }
                 }
-                _state.update { it.copy(busy = false, toast = finishMessage(outcome), toastIsError = false, finishCount = it.finishCount + 1) }
+                val toast = if (outcome == FinishOutcome.UPDATED) DAY_UPDATED else null
+                _state.update { it.copy(busy = false, toast = toast, toastIsError = false, finishCount = it.finishCount + 1) }
+                when (outcome) {
+                    FinishOutcome.UPDATED -> Unit
+                    FinishOutcome.DAY -> container.celebrations.celebrate(DayEvent(name))
+                    FinishOutcome.WEEK -> container.celebrations.celebrate(WeekEvent(weekId))
+                }
                 load()
             } catch (e: CancellationException) {
                 throw e

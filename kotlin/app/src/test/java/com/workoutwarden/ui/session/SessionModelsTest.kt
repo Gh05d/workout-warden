@@ -1,6 +1,5 @@
 package com.workoutwarden.ui.session
 
-import com.workoutwarden.celebration.FinishOutcome
 import com.workoutwarden.data.ExerciseInstance
 import com.workoutwarden.data.PlanDay
 import com.workoutwarden.data.Session
@@ -83,10 +82,8 @@ class SessionModelsTest {
     }
 
     @Test
-    fun `finish messages stand in for the Phase 5 celebrations`() {
-        assertEquals("DAY UPDATED", finishMessage(FinishOutcome.UPDATED))
-        assertEquals("DAY FINISHED", finishMessage(FinishOutcome.DAY))
-        assertEquals("WEEK FINISHED", finishMessage(FinishOutcome.WEEK))
+    fun `update and open-exercise messages`() {
+        assertEquals("DAY UPDATED", DAY_UPDATED)
         assertEquals("There are still exercises open", OPEN_EXERCISES)
     }
 

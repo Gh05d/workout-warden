@@ -3,6 +3,7 @@ package com.workoutwarden.ui.activities
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.workoutwarden.AppContainer
+import com.workoutwarden.celebration.ActivityEvent
 import com.workoutwarden.data.Activity
 import com.workoutwarden.data.ActivitySession
 import com.workoutwarden.data.createActivitySession
@@ -120,7 +121,7 @@ class ActivitiesViewModel(
         }
     }
 
-    /** Only a *new* entry will celebrate in Phase 5 — edits never do. */
+    /** Only a *new* entry celebrates — edits never do. */
     fun save() {
         val s = _state.value
         val edit = s.edit ?: return
@@ -129,6 +130,11 @@ class ActivitiesViewModel(
         sheetAction {
             container.withDb { db ->
                 if (edit.editingId == null) createActivitySession(db, draft, year) else updateActivitySession(db, edit.editingId, draft.toPatch(), year)
+            }
+            if (edit.editingId == null) {
+                s.activities.firstOrNull { it.id == draft.activityId }?.let {
+                    container.celebrations.celebrate(ActivityEvent(it.slug, it.name, draft.durationMinutes))
+                }
             }
         }
     }
