@@ -40,6 +40,11 @@ android {
         }
     }
 
+    compileOptions {
+        // java.time (LocalDate, Clock, …) is API 26+; minSdk is 24 — desugaring backports it.
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -55,6 +60,7 @@ kotlin {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
