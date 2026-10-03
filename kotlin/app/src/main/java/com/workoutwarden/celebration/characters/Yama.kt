@@ -3,7 +3,7 @@ package com.workoutwarden.celebration.characters
 import androidx.compose.ui.graphics.Color
 import com.workoutwarden.celebration.CharacterDef
 import com.workoutwarden.celebration.DayShow
-import com.workoutwarden.celebration.Ease
+import com.workoutwarden.celebration.CSS_EASE_OUT
 import com.workoutwarden.celebration.INK
 import com.workoutwarden.celebration.Layer
 import com.workoutwarden.celebration.LayerAnim
@@ -36,10 +36,6 @@ private val ROCK = Color(0xFF90A4AE)
 private val BAG = Color(0xFFEF5350)
 private val PINK = Color(0xFFF8BBD0)
 private val BLUSH = Color(0xFFF48FB1)
-private val GOLD = Color(0xFFFFD54F)
-
-/** CSS `ease-out` — the chalk specks' timing. */
-private val CSS_EASE_OUT = Ease(0.0, 0.0, 0.58, 1.0)
 
 /** CSS `.float` (2 s alternate, ease-in-out): a cloud bobbing 8 px. */
 private fun float(offset: Double): LayerAnim = { _, c -> LayerState(ty = -8 * pingPong(c + offset, 4000.0)) }
@@ -168,13 +164,13 @@ val YAMA = CharacterDef(
                 line("M80 220 L92 236 M150 218 L160 234 M112 210 L118 222", Color(0xFF607D8B), 4),
             ),
         ),
-        phase1(listOf(sparkle(30, 104, 1.1, GOLD), sparkle(214, 92, 1, WHITE))),
+        phase1(listOf(sparkle(30, 104, 1.1, STAR_GOLD), sparkle(214, 92, 1, WHITE))),
         phase2(
             listOf(
                 burst(
                     listOf(flick(cloud(CHALK_PUFFS, WHITE) + line("M44 200 q8 -6 16 0 M176 200 q8 -6 16 0 M110 218 q8 -6 16 0", Color(0xFFCFD8DC), 3), 120, 240)),
-                    120.0,
-                    240.0,
+                    120,
+                    240,
                 ),
             ) + SPECKS.mapIndexed { i, (x, y, dx) ->
                 Layer(anim = chalk(dx, i * 110.0), shapes = listOf(Shape(circle(x, y, 3.5), fill = WHITE, stroke = INK, sw = 2.0)))

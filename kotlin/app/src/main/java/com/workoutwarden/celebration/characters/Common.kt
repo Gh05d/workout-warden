@@ -35,6 +35,7 @@ import com.workoutwarden.celebration.track
 val TEAR_BLUE = Color(0xFF5EC8FF)
 val MOUTH = Color(0xFF6B1B1B)
 val TONGUE = Color(0xFFFF7A7A)
+val STAR_GOLD = Color(0xFFFFD54F)
 private val TEAR_POOL = Color(0xFF7FD3FF)
 private val STAR_YELLOW = Color(0xFFFFEB3B)
 private val HATCH_RED = Color(0xFFE5533D)
@@ -172,10 +173,14 @@ private val BURST = listOf(seg(DayShow.P2, 1600, 0, 1, OVERSHOOT_SOFT))
 /** Crew 2's phase-2 big effect: grows from nothing at P2 to full size on one soft overshoot
  * curve (opacity rides the same curve, clamped), anchored at (ox, oy) — the effect's bottom
  * centre (CSS `.burst`, transform-origin center bottom). */
-fun burst(children: List<Layer>, ox: Double, oy: Double): Layer = Layer(
-    children = children,
-    anim = { t, _ ->
-        val s = track(BURST, t)
-        LayerState(opacity = s.coerceIn(0.0, 1.0), sx = s, sy = s, ox = ox, oy = oy)
-    },
-)
+fun burst(children: List<Layer>, ox: Number, oy: Number): Layer {
+    val x = ox.toDouble()
+    val y = oy.toDouble()
+    return Layer(
+        children = children,
+        anim = { t, _ ->
+            val s = track(BURST, t)
+            LayerState(opacity = s.coerceIn(0.0, 1.0), sx = s, sy = s, ox = x, oy = y)
+        },
+    )
+}

@@ -282,8 +282,8 @@ never celebrate; one show at a time.
   port. Character IDs, colors (consistent with the activity palette) and SFX
   words (katakana) get fixed in the prototype; new glyphs → `SFX_GLYPHS` +
   re-subset the font.
-- Until then `run`/`climb` celebrate with the Taro/Mochi fallback
-  (`FALLBACK_ACTIVITIES`).
+- Done in Phase 5b: Hayate (`run`) and Yama (`climb`); `FALLBACK_ACTIVITIES` is
+  gone, an activity without its own character still gets Taro/Mochi on its colour.
 
 ## Tests and verification
 

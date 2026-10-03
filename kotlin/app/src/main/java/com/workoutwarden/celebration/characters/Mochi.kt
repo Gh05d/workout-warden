@@ -49,7 +49,7 @@ private const val FLAME_R_CORE =
 
 val MOCHI = CharacterDef(
     bg = SceneBg(Color(0xFFFF9800), Color(0xFFE68A00)),
-    back = listOf(phase1(listOf(sparkle(30, 40, 1.2, Color(0xFFFFD54F)), sparkle(212, 176, 1, WHITE)))),
+    back = listOf(phase1(listOf(sparkle(30, 40, 1.2, STAR_GOLD), sparkle(212, 176, 1, WHITE)))),
     body = listOf(
         popAndShake(
             listOf(

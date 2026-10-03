@@ -36,8 +36,6 @@ private val LEG = Color(0xFFFF8F00)
 private val BEAK = Color(0xFFFFC107)
 private val DUST = Color(0xFFEFEBE9)
 private val PEACH = Color(0xFFFFE0B2)
-private val SKY = Color(0xFF5EC8FF)
-private val GOLD = Color(0xFFFFD54F)
 private val YELLOW = Color(0xFFFFEB3B)
 
 /** CSS `.zip` (.3 s linear): a speed line slides 50 px left, fading in over the first 30 %. */
@@ -81,7 +79,7 @@ private fun bird(): List<Layer> = listOf(
         listOf(
             Layer(shapes = limb("M124 182 L132 202 L150 206", LEG)),
             Layer(anim = paw, shapes = limb("M104 182 L94 202 L76 204", LEG)),
-            flick(listOf(ink(circle(74, 210, 6), DUST, 3), ink(circle(62, 205, 4.5), DUST, 3)), 69, 216),
+            flick(listOf(ink(circle(74, 210, 6), DUST, 3), ink(circle(62, 205, 4.5), DUST, 3)), 68.75, 216),
         ),
     ),
     phase2(
@@ -134,7 +132,7 @@ private fun bird(): List<Layer> = listOf(
         ) + sparkleEyes(listOf(179), 90, 10, 12) +
             Layer(shapes = listOf(line("M164 74 L192 78", INK, 4.5))) +
             listOf(150 to 84, 144 to 98).mapIndexed { i, (x, y) ->
-                Layer(anim = gust(i * 250.0), shapes = listOf(Shape(circle(x, y, 4), fill = SKY, stroke = INK, sw = 2.0)))
+                Layer(anim = gust(i * 250.0), shapes = listOf(Shape(circle(x, y, 4), fill = TEAR_BLUE, stroke = INK, sw = 2.0)))
             },
     ),
 )
@@ -151,7 +149,7 @@ val HAYATE = CharacterDef(
         phase1(
             listOf(
                 Layer(shapes = listOf(Shape("M0 228 H240", stroke = WHITE, sw = 4.0, dash = ROAD_STILL))),
-                sparkle(40, 52, 1.2, GOLD),
+                sparkle(40, 52, 1.2, STAR_GOLD),
                 sparkle(212, 148, 1, WHITE),
             ),
         ),
@@ -160,8 +158,8 @@ val HAYATE = CharacterDef(
                 SPEED_LINES.mapIndexed { i, (y, x, len) -> Layer(anim = zip(i * 70.0), shapes = listOf(line("M$x $y h$len", INK, 4))) } +
                 burst(
                     listOf(flick(cloud(DUST_PUFFS, DUST) + line("M42 192 q8 -6 16 0 M70 206 q8 -6 16 0 M60 168 q6 -5 12 0", Color(0xFFBCAAA4), 3), 58, 228)),
-                    58.0,
-                    228.0,
+                    58,
+                    228,
                 ),
         ),
     ),

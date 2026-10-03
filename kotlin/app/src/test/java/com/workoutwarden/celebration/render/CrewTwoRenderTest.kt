@@ -15,6 +15,7 @@ import com.workoutwarden.celebration.DayShow
 import com.workoutwarden.celebration.characters.HAYATE
 import com.workoutwarden.celebration.characters.YAMA
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -40,6 +41,20 @@ class CrewTwoRenderTest {
         assertEquals(Color(0xFFAED581), calm[40, 206]) // the hills behind the road
         val dash = render(HAYATE, DayShow.HOLD)
         assertEquals(Color(0xFFEFEBE9), dash[40, 206]) // the dust cloud burst over that spot
+    }
+
+    /** Mid-burst (DayShow.P2 + 84 ms, the cloud at ~68 % size and opacity) a cloud anchored at
+     * its bottom centre already covers the ground spot; one grown from anywhere else does not. */
+    private fun assertCloudOnGround(def: CharacterDef, x: Int, y: Int) {
+        val before = render(def, 1000.0)[x, y]
+        val mid = render(def, 1300.0)[x, y]
+        assertTrue("$before -> $mid", mid.red - before.red > 0.2f && mid.green - before.green > 0.1f)
+    }
+
+    @Test
+    fun `the dust and chalk clouds grow out of the ground`() {
+        assertCloudOnGround(HAYATE, 44, 219) // road, inside the half-grown puff (42, 206)
+        assertCloudOnGround(YAMA, 120, 230) // summit rock, inside the half-grown puff (120, 222)
     }
 
     @Test

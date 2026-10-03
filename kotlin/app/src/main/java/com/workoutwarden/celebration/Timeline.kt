@@ -17,6 +17,9 @@ data class Ease(val x1: Double, val y1: Double, val x2: Double, val y2: Double)
 
 val LINEAR = Ease(0.0, 0.0, 1.0, 1.0)
 val EASE_OUT = Ease(0.2, 0.8, 0.4, 1.0)
+
+/** The CSS keyword `ease-out` — not [EASE_OUT], which is the RN crew's own, steeper curve. */
+val CSS_EASE_OUT = Ease(0.0, 0.0, 0.58, 1.0)
 val EASE_IN_OUT = Ease(0.4, 0.0, 0.45, 1.0)
 
 /** Ballistic rise: decelerates upwards. */
