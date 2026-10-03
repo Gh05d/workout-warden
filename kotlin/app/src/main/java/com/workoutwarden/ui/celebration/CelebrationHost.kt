@@ -34,7 +34,7 @@ fun CelebrationHost() {
         (LocalView.current.parent as? DialogWindowProvider)?.window?.let { w -> SideEffect { w.setDimAmount(0f) } }
         when (show) {
             is ActiveShow.Day -> DayCelebration(show.scene, reduced, container.celebrations::close)
-            is ActiveShow.Week -> LaunchedEffect(show) { container.celebrations.close() } // Task 10: WeekFinale
+            is ActiveShow.Week -> WeekFinale(show.weekId, reduced, container.celebrations::close)
         }
     }
 }
