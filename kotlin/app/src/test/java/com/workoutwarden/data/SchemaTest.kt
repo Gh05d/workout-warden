@@ -71,4 +71,21 @@ class SchemaTest {
             assertEquals(1L, db.scalarLong("PRAGMA foreign_keys"))
         }
     }
+
+    @Test
+    fun `a corrupt warden db is never deleted`() {
+        // Android's DefaultDatabaseErrorHandler deletes a corrupt database file and opens
+        // a fresh one — initDB would then seed an empty DB over the user's history.
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val file = ctx.getDatabasePath("corrupt.db").also { it.parentFile!!.mkdirs() }
+        val garbage = ByteArray(8192) { (it * 31 + 7).toByte() }
+        file.writeBytes(garbage)
+        try {
+            WardenDb(ctx, "corrupt.db").use { it.writableDatabase }
+        } catch (_: android.database.sqlite.SQLiteException) {
+            // expected: the open fails and the startup error screen shows it
+        }
+        assertTrue("corrupt file was deleted", file.exists())
+        assertTrue("corrupt file was replaced", file.readBytes().contentEquals(garbage))
+    }
 }
