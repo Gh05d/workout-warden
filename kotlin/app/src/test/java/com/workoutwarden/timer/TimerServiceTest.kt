@@ -33,14 +33,14 @@ class TimerServiceTest {
         val shadow = shadowOf(service)
         val running = shadow.lastForegroundNotification
         assertEquals("1:30", running.title())
-        assertEquals(listOf("Pause", "Reset", "Stop"), running.actionTitles())
+        assertEquals(listOf("Pause", "Restart", "Stop"), running.actionTitles())
 
         // Review focus 2: a change from anywhere is what the notification shows.
         timer.pause()
         idleMain()
         val notifications = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
         val paused = notifications.getNotification(TimerNotifications.ID)
-        assertEquals(listOf("Resume", "Reset", "Stop"), paused.actionTitles())
+        assertEquals(listOf("Resume", "Restart", "Stop"), paused.actionTitles())
         assertEquals("PAUSED · Plank", paused.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
 
         timer.stop()

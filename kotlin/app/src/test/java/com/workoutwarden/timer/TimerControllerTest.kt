@@ -118,6 +118,19 @@ class TimerControllerTest {
     }
 
     @Test
+    fun `pause and resume never add time`() = runTest {
+        // Review: pause used to round the time left up to whole seconds, so every
+        // pause/resume handed out up to a second extra.
+        val c = controller()
+        c.start(30, "se-1") // ends at 1_030_000
+        advance(10_400) // 19.6 s left, shown as 20
+        c.pause()
+        assertEquals(20, c.state.value.remaining)
+        c.resume()
+        assertEquals(1_030_000L, c.state.value.endAtMillis)
+    }
+
+    @Test
     fun `an early expiry alarm does nothing`() = runTest {
         val c = controller()
         c.start(60, "se-1")
@@ -189,7 +202,7 @@ class TimerControllerTest {
         c.pause()
         c.resume()
         val endAt = c.state.value.endAtMillis!!
-        assertEquals(1_000_000L + 400 + 30_000, endAt)
+        assertEquals(1_000_000L + 30_000, endAt) // the instant pause/resume costs nothing and adds nothing
         advance(29_000)
         c.restart()
         assertEquals(30, c.state.value.remaining)
