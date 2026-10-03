@@ -20,9 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,10 +81,23 @@ fun SessionsScreen(weekId: Long, dayIndex: Int) {
 /** Routes.tsx top tabs: scrollable, ink, primary label + 3 dp indicator on the active tab. */
 @Composable
 private fun DayTabs(days: List<PlanDay>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(WardenColors.ink).horizontalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    val tabStarts = remember { mutableStateMapOf<Int, Int>() }
+    val margin = with(LocalDensity.current) { 48.dp.roundToPx() }
+    // Keep the active day visible: after swiping to Wed–Fri it sits off-screen otherwise.
+    LaunchedEffect(selected, tabStarts[selected]) {
+        tabStarts[selected]?.let { scroll.animateScrollTo((it - margin).coerceAtLeast(0)) }
+    }
+    Row(Modifier.fillMaxWidth().background(WardenColors.ink).horizontalScroll(scroll)) {
         days.forEachIndexed { i, day ->
             val active = i == selected
-            Column(Modifier.width(IntrinsicSize.Max).clickable { onSelect(i) }.padding(horizontal = 14.dp)) {
+            Column(
+                Modifier
+                    .width(IntrinsicSize.Max)
+                    .onGloballyPositioned { tabStarts[i] = it.positionInParent().x.toInt() }
+                    .clickable { onSelect(i) }
+                    .padding(horizontal = 14.dp),
+            ) {
                 Text(
                     dayTabLabel(day).uppercase(),
                     color = if (active) WardenColors.primary else WardenColors.faint,

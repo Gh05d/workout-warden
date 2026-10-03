@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -59,7 +60,8 @@ fun WardenApp(container: AppContainer) {
             topBar = { TopBar(Routes.titleFor(route)) },
             bottomBar = { BottomBar(route) { tab -> nav.goToTab(tab) } },
         ) { padding ->
-            NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding)) {
+            // consumeWindowInsets: screens using imePadding() must not add the bottom bar height again.
+            NavHost(nav, startDestination = Tab.HOME.route, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
                 composable(Tab.HOME.route) {
                     HomeScreen(
                         openWeeks = { nav.goToTab(Tab.WEEKS) },

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +46,7 @@ import com.workoutwarden.ui.theme.WardenColors
 @Composable
 fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, showWeekTitle: Boolean = false) {
     val container = LocalAppContainer.current
+    val focus = LocalFocusManager.current
     val vm: SessionViewModel = viewModel(key = "session-$weekId-$dayIndex") { SessionViewModel(container, weekId, dayIndex) }
     val s by vm.state.collectAsStateWithLifecycle()
     var info by remember { mutableStateOf<ExerciseInstance?>(null) }
@@ -55,7 +57,9 @@ fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, s
             s.loading -> FullScreenLoading()
             session == null -> Box(Modifier.padding(16.dp)) { ErrorBanner("Couldn't load the session", s.error ?: "Session not found") }
             else -> Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
+                // imePadding *outside* the scroll: the viewport shrinks for the keyboard, so the
+                // focused set field is scrolled into view instead of typed into blind.
+                Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(30.dp),
             ) {
                 if (showWeekTitle) {
@@ -75,7 +79,11 @@ fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, s
                                 onToggleFinished = { vm.toggleFinished(ex.id) },
                                 onRepsChange = vm::onRepsChange,
                                 onWeightChange = vm::onWeightChange,
-                                onInfo = { info = ex },
+                                onInfo = {
+                                    // Else closing the sheet hands focus back to the last set field and the keyboard pops up.
+                                    focus.clearFocus()
+                                    info = ex
+                                },
                             )
                         }
                     }
