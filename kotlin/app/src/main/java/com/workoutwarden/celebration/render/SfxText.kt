@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextLayoutResult
@@ -59,7 +60,9 @@ fun DrawScope.drawSfx(layout: TextLayoutResult, spec: SfxSpec, t: Double) {
     }) {
         withAlpha(s.opacity) {
             drawText(layout, INK, topLeft, drawStyle = Stroke(width = 6f, join = StrokeJoin.Round))
-            drawText(layout, spec.fill, topLeft)
+            // Explicit Fill: drawText with drawStyle = null keeps the paragraph's previous
+            // style, which would draw this pass as a second (coloured) outline.
+            drawText(layout, spec.fill, topLeft, drawStyle = Fill)
         }
     }
 }

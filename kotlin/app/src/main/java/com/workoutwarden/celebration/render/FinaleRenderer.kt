@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -97,9 +98,9 @@ private fun DrawScope.drawBanner(t: Double, word: TextLayoutResult, sub: TextLay
                 translate(-150f, -324f)
             }) {
                 drawText(word, WardenColors.ink, topLeft, drawStyle = Stroke(width = 7f, join = StrokeJoin.Round))
-                drawText(word, WardenColors.cream, topLeft)
+                drawText(word, WardenColors.cream, topLeft, drawStyle = Fill) // explicit: see drawSfx
             }
-            drawText(sub, WardenColors.ink, Offset(150f - sub.size.width / 2f, 352f - sub.firstBaseline))
+            drawText(sub, WardenColors.ink, Offset(150f - sub.size.width / 2f, 352f - sub.firstBaseline), drawStyle = Fill)
         }
     }
 }

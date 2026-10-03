@@ -26,6 +26,7 @@ import com.workoutwarden.celebration.WHITE
 import com.workoutwarden.celebration.characters.TARO
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -80,6 +81,26 @@ class LayerRendererTest {
         }
         // The banner bar is rect(-60, 262, 420, 104): it would reach 60 units past both page edges.
         assertEquals(emptyList<Pair<Int, Int>>(), outside(bmp.toPixelMap(), 100, 100, 300, 640).take(3))
+    }
+
+    @Test
+    fun `the SFX word is an ink outline under a coloured fill`() {
+        // Device check: the fill pass inherited the stroke pass's drawStyle (drawText with
+        // drawStyle = null keeps the previous one), so it drew a 6px orange outline right over
+        // the ink one — no black edge, hollow letters.
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val measurer = TextMeasurer(createFontFamilyResolver(ctx), Density(1f), LayoutDirection.Ltr)
+        val spec = CAPI.sfx
+        val word = measureSfx(measurer, "ヤバイ!!", spec.size.toFloat())
+        val bmp = ImageBitmap(240, 240)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bmp), Size(240f, 240f)) {
+            drawRect(WHITE)
+            drawSfx(word, spec, spec.t0 + 1000)
+        }
+        val px = bmp.toPixelMap()
+        val all = (0 until 240).flatMap { x -> (0 until 240).map { y -> px[x, y] } }
+        assertTrue("ink outline", all.count { it == INK } > 150)
+        assertTrue("coloured fill", all.count { it == spec.fill } > 150)
     }
 
     @Test
