@@ -1,0 +1,149 @@
+package com.workoutwarden.data
+
+/** Partial-update field, mirroring the RN patches' undefined-vs-null: [Unset] leaves
+ * the column alone, [Set] writes the value (null = NULL). */
+sealed interface Opt<out T> {
+    data object Unset : Opt<Nothing>
+
+    data class Set<T>(val value: T) : Opt<T>
+}
+
+data class Plan(val id: Long, val slug: String, val name: String, val description: String?)
+
+data class PlanDay(
+    val id: Long,
+    val planId: Long,
+    val sessionTemplateId: Long,
+    val dayIndex: Int,
+    val weekdayLabel: String?,
+    val sessionTemplateName: String,
+)
+
+data class SetLog(
+    val id: Long,
+    val sessionExerciseId: Long,
+    val setIndex: Int,
+    val weight: Double?,
+    val reps: Int?,
+    val seconds: Int?,
+)
+
+data class ExerciseInstance(
+    val id: Long,
+    val sessionId: Long,
+    val exerciseId: Long,
+    val exerciseSlug: String,
+    val exerciseName: String,
+    val exerciseDescription: String?,
+    val video: String?,
+    val orderIndex: Int,
+    val circuitIndex: Int?,
+    val circuitRounds: Int?,
+    val prescribedReps: Int?,
+    val prescribedSeconds: Int?,
+    val prescribedSets: Int,
+    val perSide: Boolean,
+    val asMaximum: Boolean,
+    val hint: String?,
+    val finished: Boolean,
+    val sets: List<SetLog>,
+)
+
+data class Session(
+    val id: Long,
+    val weekId: Long,
+    val dayIndex: Int,
+    val weekdayLabel: String?,
+    val sessionName: String,
+    val trainedAt: String?,
+    val finished: Boolean,
+    val notes: String?,
+    val kcal: Int?,
+    val exercises: List<ExerciseInstance>,
+)
+
+data class Week(
+    val id: Long,
+    val planId: Long,
+    val planName: String,
+    val createdAt: String,
+    val finished: Boolean,
+    val sessions: List<Session>,
+)
+
+data class Activity(val id: Long, val slug: String, val name: String)
+
+data class ActivitySession(
+    val id: Long,
+    val activityId: Long,
+    val activitySlug: String,
+    val activityName: String,
+    /** Local YYYY-MM-DD — never parse it through a UTC timestamp. */
+    val performedAt: String,
+    val durationMinutes: Int?,
+    val distanceKm: Double?,
+    val spot: String?,
+    val note: String?,
+    /** 1..5, UI-enforced. */
+    val rating: Int?,
+    /** Snapshot computed at save time; null = unknown, never 0. */
+    val kcal: Int?,
+    val createdAt: String,
+)
+
+data class ActivitySessionDraft(
+    val activityId: Long,
+    val performedAt: String,
+    val durationMinutes: Int?,
+    val spot: String?,
+    val note: String?,
+    val rating: Int? = null,
+    val distanceKm: Double? = null,
+)
+
+data class ActivitySessionPatch(
+    val activityId: Opt<Long> = Opt.Unset,
+    val performedAt: Opt<String> = Opt.Unset,
+    val durationMinutes: Opt<Int?> = Opt.Unset,
+    val distanceKm: Opt<Double?> = Opt.Unset,
+    val spot: Opt<String?> = Opt.Unset,
+    val note: Opt<String?> = Opt.Unset,
+    val rating: Opt<Int?> = Opt.Unset,
+)
+
+data class SetPatch(
+    val weight: Opt<Double?> = Opt.Unset,
+    val reps: Opt<Int?> = Opt.Unset,
+    val seconds: Opt<Int?> = Opt.Unset,
+)
+
+data class WeekRecap(
+    val planName: String,
+    /** 1-based ordinal of the week within its plan (ordered by id). */
+    val weekNumber: Int,
+    val sessionsDone: Int,
+    val sessionsTotal: Int,
+    /** Activities logged in the ISO week the caller passes (week rows are not calendar-anchored). */
+    val activityCount: Int,
+    /** Known kcal; null when every snapshot is NULL — NULL means unknown, never 0. */
+    val kcal: Int?,
+)
+
+data class HomeSummary(val activePlan: Plan, val currentWeek: Week?, val nextSession: Session?)
+
+data class StatsPoint(val date: String, val maxWeight: Double?, val maxReps: Int?)
+
+data class HeatmapDatum(val count: Int, val planId: Long)
+
+data class ActivityDayEntry(val activityId: Long, val count: Int)
+
+data class KcalTotals(val training: Int, val activities: Int, val total: Int)
+
+data class PrevSetValue(val reps: Int?, val weight: Double?)
+
+data class ExerciseHistory(val prevSetsByIndex: Map<Int, PrevSetValue>, val maxWeight: Double?)
+
+data class ExerciseRef(val slug: String, val name: String)
+
+/** [weekFinished] is true only when this call moved the week to finished. */
+data class FinishResult(val weekFinished: Boolean)
