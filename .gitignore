@@ -87,3 +87,6 @@ android/app/src/main/res/raw/cel_*
 # Kotlin 2.x compiler caches (kotlin/ Gradle project)
 .kotlin/
 __pycache__/
+
+# Real device DB export for the Kotlin compatibility test — personal data, never commit
+kotlin/app/src/test/resources/compat/

@@ -16,7 +16,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 41
-        versionName = "3.0.0-dev.1"
+        versionName = "3.0.0-dev.2"
         buildConfigField("boolean", "CUTOVER", cutover.toString())
     }
 
