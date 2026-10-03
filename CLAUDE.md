@@ -48,6 +48,11 @@ Native Compose rewrite in `kotlin/` (spec `docs/superpowers/specs/2026-10-03-kot
 - Signing: `kotlin/app/debug.keystore` = copy of `android/app/debug.keystore` (cert SHA-256 `fac61745…91033b9c`); the cutover only works with this key.
 - Icon/splash bitmaps are generated: `python3 kotlin/scripts/make-icons.py` from `kotlin/art/splash-master.png` (test: `python3 -m unittest discover -s kotlin/scripts -p 'test_*.py'`). Don't edit the PNGs in `res/` by hand.
 - `AppContainer.initialize()` is the only startup gate — no network calls on that path (offline rule above applies unchanged).
+- Data layer: `kotlin/app/src/main/java/com/workoutwarden/data/` — SQL ported verbatim from `databaseService.ts`, top-level functions taking `db` first; `initDB` = schema + seeds in **one transaction**, run single-flight on IO by `AppContainer.initialize()`. Reads bind args as text (SQLite affinity handles INTEGER columns); writes use typed binding (`exec`/`insert`).
+- DB tests are Robolectric (native SQLite) with `sdk=35` in `src/test/resources/robolectric.properties` — SDK 36 needs Java 21, this machine has 17.
+- **Seeds until the cutover:** the RN seeds in `src/seeds/` are still production data. Change them there, then regenerate the Kotlin copies: `node_modules/.bin/tsx kotlin/scripts/gen-seeds.ts` (never edit `seeds/Exercises.kt` / `seeds/plans/*.kt` by hand before Phase 6). `SeedParityTest` fails when they diverge. `Activities.kt` is hand-written (Kotlin-only `run`/`climb`).
+- Activity ids are **not** dense: every `ON CONFLICT` upsert of an existing slug burns an AUTOINCREMENT value (RN did this on every start) — on the Pixel `run`/`climb` landed on ids 181/182. Key colours, MET, characters etc. on the slug, never on the id.
+- `DeviceCompatTest` runs against a fresh in-app export at `kotlin/app/src/test/resources/compat/warden-device.db` (git-ignored, personal data); without it the test skips.
 
 ## Architecture
 
