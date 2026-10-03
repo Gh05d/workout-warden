@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,6 +33,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,13 +52,13 @@ import com.workoutwarden.ui.theme.TabularNums
 import com.workoutwarden.ui.theme.WardenColors
 
 /** InlineTimer.tsx — the card's view of the global timer. Only the owning card shows
- * live state; edit mode only changes the duration the next START uses. */
+ * live state; edit mode only changes [target], the duration the next START uses — the
+ * card owns it, so the fullscreen view edits and shows the same value. */
 @Composable
-fun InlineTimer(durationSec: Int, ownerKey: String, label: String, onExpand: () -> Unit) {
+fun InlineTimer(target: Int, onTargetChange: (Int) -> Unit, ownerKey: String, label: String, onExpand: () -> Unit) {
     val timer = LocalAppContainer.current.timer
     val snapshot by timer.state.collectAsStateWithLifecycle()
     val owned = ownedTimer(snapshot, ownerKey)
-    var target by rememberSaveable(durationSec) { mutableIntStateOf(durationSec) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var editMin by rememberSaveable { mutableStateOf("") }
     var editSec by rememberSaveable { mutableStateOf("") }
@@ -91,7 +91,7 @@ fun InlineTimer(durationSec: Int, ownerKey: String, label: String, onExpand: () 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GhostButton("CANCEL", R.drawable.ic_close, Modifier.weight(1f)) { editing = false }
                 PrimaryButton("SAVE", R.drawable.ic_check, Modifier.weight(1f)) {
-                    target = editedDuration(editMin, editSec)
+                    onTargetChange(editedDuration(editMin, editSec))
                     editing = false
                 }
             }
@@ -138,12 +138,7 @@ fun InlineTimer(durationSec: Int, ownerKey: String, label: String, onExpand: () 
                 }
                 ui.showReset -> GhostButton("RESET", R.drawable.ic_refresh) { timer.reset() }
             }
-            when (ui.primary) {
-                TimerButton.START -> PrimaryButton("START", R.drawable.ic_play_arrow, Modifier.weight(1f)) { onButton(TimerButton.START) }
-                TimerButton.PAUSE -> PrimaryButton("PAUSE", R.drawable.ic_pause, Modifier.weight(1f)) { onButton(TimerButton.PAUSE) }
-                TimerButton.RESUME -> PrimaryButton("RESUME", R.drawable.ic_play_arrow, Modifier.weight(1f)) { onButton(TimerButton.RESUME) }
-                TimerButton.RESET -> PrimaryButton("RESET", R.drawable.ic_refresh, Modifier.weight(1f)) { onButton(TimerButton.RESET) }
-            }
+            TimerPrimaryButton(ui.primary, Modifier.weight(1f)) { onButton(ui.primary) }
             Box(
                 Modifier.fillMaxHeight().border(1.dp, WardenColors.inkSoft).clickable(onClickLabel = "Open fullscreen timer", onClick = onExpand).padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
@@ -165,12 +160,21 @@ internal fun press(timer: TimerController, button: TimerButton, target: Int, own
 }
 
 @Composable
-private fun Digits(text: String, color: Color) {
-    Text(text, color = color, fontSize = 56.sp, lineHeight = 60.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold, style = TabularNums)
+internal fun Digits(text: String, color: Color, size: TextUnit = 56.sp) {
+    Text(text, color = color, fontSize = size, lineHeight = size * 1.08f, letterSpacing = 2.sp, fontWeight = FontWeight.Bold, style = TabularNums)
+}
+
+/** The primary action for [button], same label and icon on the card and in fullscreen. */
+@Composable
+internal fun TimerPrimaryButton(button: TimerButton, modifier: Modifier = Modifier, onClick: () -> Unit) = when (button) {
+    TimerButton.START -> PrimaryButton("START", R.drawable.ic_play_arrow, modifier, onClick)
+    TimerButton.PAUSE -> PrimaryButton("PAUSE", R.drawable.ic_pause, modifier, onClick)
+    TimerButton.RESUME -> PrimaryButton("RESUME", R.drawable.ic_play_arrow, modifier, onClick)
+    TimerButton.RESET -> PrimaryButton("RESET", R.drawable.ic_refresh, modifier, onClick)
 }
 
 @Composable
-private fun EditField(value: String, unit: String, description: String, onChange: (String) -> Unit) {
+internal fun EditField(value: String, unit: String, description: String, onChange: (String) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         NumberField(value, description, modifier = Modifier.width(80.dp)) { onChange(it.take(2)) }
         Text(unit, color = WardenColors.faint, fontSize = 10.sp, letterSpacing = 1.6.sp)
@@ -178,7 +182,7 @@ private fun EditField(value: String, unit: String, description: String, onChange
 }
 
 @Composable
-private fun GhostButton(text: String, icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GhostButton(text: String, icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier.heightIn(min = 44.dp).border(1.dp, WardenColors.inkSoft).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
@@ -190,7 +194,7 @@ private fun GhostButton(text: String, icon: Int, modifier: Modifier = Modifier, 
 }
 
 @Composable
-private fun PrimaryButton(text: String, icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun PrimaryButton(text: String, icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier.heightIn(min = 44.dp).background(WardenColors.primary).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),

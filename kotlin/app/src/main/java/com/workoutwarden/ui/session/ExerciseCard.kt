@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,8 @@ import com.workoutwarden.ui.timer.CountdownTimerDialog
 import com.workoutwarden.ui.timer.InlineTimer
 
 /** Exercise.tsx: ink header (rail, name, prescription, info, chevron); body with set rows
- * (or the timer placeholder) and MARK COMPLETE. The body is removed when collapsed. */
+ * (or the timer) and MARK COMPLETE. The body is removed when collapsed; the timer duration
+ * lives here, so it survives that and the fullscreen view shares it. */
 @Composable
 fun ExerciseCard(
     exercise: ExerciseInstance,
@@ -76,6 +78,7 @@ fun ExerciseCard(
     val hasInfo = exercise.hint != null || exercise.exerciseDescription != null || exercise.video != null
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     var fullscreen by rememberSaveable { mutableStateOf(false) }
+    var timerTarget by rememberSaveable(exercise.id, exercise.prescribedSeconds) { mutableIntStateOf(exercise.prescribedSeconds ?: 0) }
     Column(Modifier.fillMaxWidth().border(1.dp, WardenColors.rule)) {
         Row(
             Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(WardenColors.ink).clickable(onClick = onToggleExpanded).padding(end = 8.dp),
@@ -100,7 +103,7 @@ fun ExerciseCard(
             Column(Modifier.fillMaxWidth().background(WardenColors.paper).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 val seconds = exercise.prescribedSeconds
                 if (seconds != null) {
-                    InlineTimer(seconds, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onExpand = { fullscreen = true })
+                    InlineTimer(timerTarget, { timerTarget = it }, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onExpand = { fullscreen = true })
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         exercise.sets.forEachIndexed { i, set ->
@@ -121,9 +124,8 @@ fun ExerciseCard(
             }
         }
     }
-    val timedSeconds = exercise.prescribedSeconds
-    if (fullscreen && timedSeconds != null) {
-        CountdownTimerDialog(timedSeconds, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onClose = { fullscreen = false })
+    if (fullscreen && exercise.prescribedSeconds != null) {
+        CountdownTimerDialog(timerTarget, { timerTarget = it }, ownerKey = "se-${exercise.id}", label = exercise.exerciseName, onClose = { fullscreen = false })
     }
 }
 

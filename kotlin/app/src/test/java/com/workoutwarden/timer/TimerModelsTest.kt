@@ -110,7 +110,31 @@ class TimerModelsTest {
         assertEquals(InlineTimerUi(TimerButton.PAUSE, showEdit = false, showReset = false, showProgress = true, blinking = false), inlineTimerUi(RUNNING))
         assertEquals(InlineTimerUi(TimerButton.RESUME, showEdit = false, showReset = true, showProgress = true, blinking = false), inlineTimerUi(PAUSED))
         assertEquals(InlineTimerUi(TimerButton.RESET, showEdit = false, showReset = false, showProgress = false, blinking = true), inlineTimerUi(EXPIRED))
-        assertEquals(listOf(TimerButton.START, TimerButton.PAUSE, TimerButton.RESUME, TimerButton.RESET), listOf(IDLE, RUNNING, PAUSED, EXPIRED).map(::countdownToggle))
+    }
+
+    @Test
+    fun `bezel is full at the start and empty at zero`() {
+        assertEquals(60, litTicks(remaining = 30, target = 30))
+        assertEquals(30, litTicks(remaining = 15, target = 30))
+        assertEquals(0, litTicks(remaining = 0, target = 30))
+    }
+
+    @Test
+    fun `bezel keeps a tick lit while any time is left`() {
+        assertEquals(58, litTicks(remaining = 29, target = 30))
+        assertEquals(1, litTicks(remaining = 1, target = 600))
+    }
+
+    @Test
+    fun `bezel clamps nonsense input`() {
+        assertEquals(0, litTicks(remaining = -3, target = 30))
+        assertEquals(60, litTicks(remaining = 40, target = 30))
+        assertEquals(0, litTicks(remaining = 10, target = 0))
+    }
+
+    @Test
+    fun `fullscreen status line per status`() {
+        assertEquals(listOf("READY", "RUNNING", "PAUSED", "TIME'S UP"), listOf(IDLE, RUNNING, PAUSED, EXPIRED).map(::countdownStatusLabel))
     }
 
     @Test

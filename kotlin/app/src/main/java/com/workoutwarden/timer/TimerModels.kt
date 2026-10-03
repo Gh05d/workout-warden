@@ -114,12 +114,19 @@ fun inlineTimerUi(status: TimerStatus): InlineTimerUi = when (status) {
     TimerStatus.EXPIRED -> InlineTimerUi(TimerButton.RESET, showEdit = false, showReset = false, showProgress = false, blinking = true)
 }
 
-/** Fullscreen timer: one big toggle. */
-fun countdownToggle(status: TimerStatus): TimerButton = when (status) {
-    TimerStatus.IDLE -> TimerButton.START
-    TimerStatus.RUNNING -> TimerButton.PAUSE
-    TimerStatus.PAUSED -> TimerButton.RESUME
-    TimerStatus.EXPIRED -> TimerButton.RESET
+/** Fullscreen bezel: how many of [ticks] marks are lit for the time left. Full at the start,
+ * empty at zero, and rounded up so the last mark stays lit until the time is really gone. */
+fun litTicks(remaining: Int, target: Int, ticks: Int = 60): Int {
+    if (target <= 0 || remaining <= 0) return 0
+    return ((remaining.toLong() * ticks + target - 1) / target).toInt().coerceAtMost(ticks)
+}
+
+/** Fullscreen status line under the digits. */
+fun countdownStatusLabel(status: TimerStatus): String = when (status) {
+    TimerStatus.IDLE -> "READY"
+    TimerStatus.RUNNING -> "RUNNING"
+    TimerStatus.PAUSED -> "PAUSED"
+    TimerStatus.EXPIRED -> "TIME'S UP"
 }
 
 /** Several timer cards can be on screen: the window keeps the screen on while at least
