@@ -1,9 +1,11 @@
 // One-shot generator: RN seeds (src/seeds) → Kotlin seed sources + parity fixture.
 // Run from the repo root:  node_modules/.bin/tsx kotlin/scripts/gen-seeds.ts
+//      Check only (no writes):  node_modules/.bin/tsx kotlin/scripts/gen-seeds.ts --check
 // Until the Phase 6 cutover the RN seeds are production data: change src/seeds, re-run
-// this script, commit both. SeedParityTest fails if they diverge. Phase 6 deletes this
-// script, the fixture and SeedParityTest; the Kotlin files become the source of truth.
-import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
+// this script, commit both. RnSeedsInSyncTest runs --check against the live RN seeds
+// and fails if they diverge. Phase 6 deletes this script, the fixture, SeedParityTest
+// and RnSeedsInSyncTest; the Kotlin files become the source of truth.
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {EXERCISES, PLANS, SEED_REVISION} from '../../src/seeds';
 import type {ExercisePrescription, PlanSeed} from '../../src/common/types';
@@ -22,16 +24,17 @@ const PLAN_FILES: Record<string, [file: string, val: string, from: string]> = {
 
 const header = (from: string) =>
   `// GENERATED from ${from} by kotlin/scripts/gen-seeds.ts — do not edit by hand until\n` +
-  `// the Phase 6 cutover: change the RN seed, re-run the script (SeedParityTest guards parity).\n` +
+  `// the Phase 6 cutover: change the RN seed, re-run the script (RnSeedsInSyncTest guards parity).\n` +
   `// After the cutover this file is the source of truth. Rationale comments: see the RN file.\n`;
 
 // Kotlin string literal: JSON escaping + "$" (string templates).
 const kstr = (s: string) => JSON.stringify(s).replace(/\$/g, '\\$');
 
+const CHECK = process.argv.includes('--check');
+const outputs = new Map<string, string>();
+
 function write(path: string, text: string) {
-  mkdirSync(dirname(path), {recursive: true});
-  writeFileSync(path, text);
-  console.log('wrote', path);
+  outputs.set(path, text);
 }
 
 function prescription(p: ExercisePrescription, slugWidth: number): string {
@@ -104,3 +107,19 @@ for (const p of PLANS) {
 }
 
 write(FIXTURE, JSON.stringify({seedRevision: SEED_REVISION, exercises: EXERCISES, plans: PLANS}, null, 2) + '\n');
+
+if (CHECK) {
+  const drift = [...outputs].filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text).map(([path]) => path);
+  if (drift.length > 0) {
+    console.log('seeds OUT OF SYNC with src/seeds — re-run without --check and commit:');
+    drift.forEach(path => console.log('  ' + path));
+    process.exit(1);
+  }
+  console.log('seeds in sync');
+} else {
+  for (const [path, text] of outputs) {
+    mkdirSync(dirname(path), {recursive: true});
+    writeFileSync(path, text);
+    console.log('wrote', path);
+  }
+}

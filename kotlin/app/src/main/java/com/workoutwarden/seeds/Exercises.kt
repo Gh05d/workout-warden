@@ -1,5 +1,5 @@
 // GENERATED from src/seeds/exercises.ts by kotlin/scripts/gen-seeds.ts — do not edit by hand until
-// the Phase 6 cutover: change the RN seed, re-run the script (SeedParityTest guards parity).
+// the Phase 6 cutover: change the RN seed, re-run the script (RnSeedsInSyncTest guards parity).
 // After the cutover this file is the source of truth. Rationale comments: see the RN file.
 
 package com.workoutwarden.seeds
