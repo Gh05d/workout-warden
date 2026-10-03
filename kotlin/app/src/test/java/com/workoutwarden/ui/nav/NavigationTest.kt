@@ -1,6 +1,9 @@
 package com.workoutwarden.ui.nav
 
 import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.navigation.NavType
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
@@ -10,6 +13,8 @@ import androidx.navigation.testing.TestNavHostController
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -77,4 +82,60 @@ class NavigationTest {
         assertEquals(-1L, args.getLong("weekId"))
         assertEquals(-1, args.getInt("dayIndex"))
     }
+
+    /** WardenApp's routes with a ViewModelStore, plus the ComposeNavigator: popped entries
+     * stay alive until their exit transition completes, which a test has to do by hand. */
+    private fun vmNav(): Pair<TestNavHostController, ComposeNavigator> {
+        val compose = ComposeNavigator()
+        val nav = TestNavHostController(ApplicationProvider.getApplicationContext<Context>()).apply {
+            setViewModelStore(ViewModelStore())
+            navigatorProvider.addNavigator(compose)
+            graph = createGraph(startDestination = Tab.HOME.route) {
+                composable(Tab.HOME.route) {}
+                composable(Tab.WEEKS.route) {}
+                composable(
+                    Routes.SESSIONS_PATTERN,
+                    arguments = listOf(
+                        navArgument("weekId") { type = NavType.LongType; defaultValue = -1L },
+                        navArgument("dayIndex") { type = NavType.IntType; defaultValue = -1 },
+                    ),
+                ) {}
+            }
+        }
+        return nav to compose
+    }
+
+    /** Leaves the current tab for [to], finishing the old entry's exit transition. */
+    private fun leave(nav: TestNavHostController, compose: ComposeNavigator, to: Tab): ProbeViewModel {
+        val entry = nav.currentBackStackEntry!!
+        val probe = ViewModelProvider(entry)[ProbeViewModel::class.java]
+        nav.goToTab(to)
+        compose.onTransitionComplete(entry)
+        return probe
+    }
+
+    @Test
+    fun `leaving Sessions releases its screen state`() {
+        // Sessions is never restored, so a saved copy of its back stack would only keep its
+        // ViewModels (one per day page) alive until the process dies — one more per visit.
+        val (nav, compose) = vmNav()
+        nav.goToTab(Tab.SESSIONS)
+        assertTrue(leave(nav, compose, Tab.HOME).cleared)
+    }
+
+    @Test
+    fun `leaving Weeks keeps its state for the way back`() {
+        val (nav, compose) = vmNav()
+        nav.goToTab(Tab.WEEKS)
+        assertFalse(leave(nav, compose, Tab.HOME).cleared)
+    }
 }
+
+class ProbeViewModel : ViewModel() {
+    var cleared = false
+
+    override fun onCleared() {
+        cleared = true
+    }
+}
+
