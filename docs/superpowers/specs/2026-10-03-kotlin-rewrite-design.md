@@ -313,7 +313,9 @@ never celebrate; one show at a time.
 ## Cutover (Phase 6)
 
 1. Export in the RN app (mandatory backup) + pull it to the laptop via adb.
-2. Release build: `applicationId com.workoutwarden`, signed with
+2. Release build with `-Pcutover` (without it, release also carries the `.kt`
+   suffix — guard against accidentally installing over the RN app):
+   `applicationId com.workoutwarden`, signed with
    `kotlin/app/debug.keystore` (copy of `android/app/debug.keystore` from Phase 0, same key as all RN releases — otherwise the
    update fails with a signature conflict), `versionCode` > 40, `versionName`
    `3.0.0`.

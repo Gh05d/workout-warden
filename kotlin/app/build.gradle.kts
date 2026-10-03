@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Only the Phase 6 cutover build (`-Pcutover`) may produce the real
+// com.workoutwarden package; everything before that carries the .kt suffix.
+val cutover = providers.gradleProperty("cutover").isPresent
+
 android {
     namespace = "com.workoutwarden"
     compileSdk = 37
@@ -13,6 +17,7 @@ android {
         targetSdk = 36
         versionCode = 41
         versionName = "3.0.0-dev.1"
+        buildConfigField("boolean", "CUTOVER", cutover.toString())
     }
 
     signingConfigs {
@@ -33,6 +38,9 @@ android {
             signingConfig = signingConfigs.getByName("warden")
         }
         release {
+            // Same .kt package as debug until the cutover: an accidental install
+            // can never replace the RN app (going back would mean uninstalling).
+            if (!cutover) applicationIdSuffix = ".kt"
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("warden")
         }

@@ -6,10 +6,14 @@ import org.junit.Test
 
 class BuildSmokeTest {
     @Test
-    fun `debug build lives next to the RN app`() {
-        // Unit tests run against the debug variant: the .kt suffix keeps the
-        // RN app (com.workoutwarden) and its warden.db untouched.
-        assertEquals("com.workoutwarden.kt", BuildConfig.APPLICATION_ID)
+    fun `no build sits on the RN package before the cutover`() {
+        // Runs for both variants (testDebugUnitTest + testReleaseUnitTest).
+        // A release APK on com.workoutwarden would install over the RN app, and
+        // going back (versionCode 41 → 40) means uninstalling = losing warden.db.
+        // Only the Phase 6 build (-Pcutover) may target the real package.
+        if (!BuildConfig.CUTOVER) {
+            assertEquals("com.workoutwarden.kt", BuildConfig.APPLICATION_ID)
+        }
     }
 
     @Test

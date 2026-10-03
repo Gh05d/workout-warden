@@ -43,8 +43,8 @@ Always bump the version *before* sideloading so `versionName` is the verificatio
 
 Native Compose rewrite in `kotlin/` (spec `docs/superpowers/specs/2026-10-03-kotlin-rewrite-design.md`, one plan per phase in `docs/superpowers/plans/2026-10-03-kotlin-phase*`). The RN app stays the production app until the Phase 6 cutover.
 
-- Build/test from the repo root: `kotlin/gradlew -p kotlin :app:testDebugUnitTest :app:assembleDebug`. AGP 9 compiles Kotlin itself — never add the `org.jetbrains.kotlin.android` plugin or `kotlinOptions {}`. `compileSdk 37` (required by current AndroidX), `targetSdk 36`.
-- Debug build = `com.workoutwarden.kt` ("Warden KT"), lives next to the RN app. **Never install the Kotlin release APK before Phase 6** — it is `com.workoutwarden` and replaces the RN app including its data.
+- Build/test from the repo root: `kotlin/gradlew -p kotlin :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug`. AGP 9 compiles Kotlin itself — never add the `org.jetbrains.kotlin.android` plugin or `kotlinOptions {}`. `compileSdk 37` (required by current AndroidX), `targetSdk 36`.
+- Debug **and** release build = `com.workoutwarden.kt`, live next to the RN app. Only `-Pcutover` (Phase 6) builds the real `com.workoutwarden` — that APK replaces the RN app, and going back (versionCode downgrade) means uninstalling = losing `warden.db`. `BuildSmokeTest` guards this for both variants (`android.onlyEnableUnitTestForTheTestedBuildType=false` in `kotlin/gradle.properties`, so `testReleaseUnitTest` exists).
 - Signing: `kotlin/app/debug.keystore` = copy of `android/app/debug.keystore` (cert SHA-256 `fac61745…91033b9c`); the cutover only works with this key.
 - Icon/splash bitmaps are generated: `python3 kotlin/scripts/make-icons.py` from `kotlin/art/splash-master.png` (test: `python3 -m unittest discover -s kotlin/scripts -p 'test_*.py'`). Don't edit the PNGs in `res/` by hand.
 - `AppContainer.initialize()` is the only startup gate — no network calls on that path (offline rule above applies unchanged).
