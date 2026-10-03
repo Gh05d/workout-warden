@@ -46,10 +46,14 @@ class TimerController(
 
     private var tick: Job? = null
 
+    /** False only in a process that never started a timer — see [onExpiryAlarm]. */
+    private var startedHere = false
+
     private fun remainingAt(endAt: Long): Int = max(0, ceil((endAt - now()) / 1000.0).toInt())
 
     fun start(durationSec: Int, owner: String, label: String? = null) {
         if (durationSec <= 0) return
+        startedHere = true
         _state.value = TimerSnapshot(TimerStatus.RUNNING, durationSec, durationSec, owner, label, now() + durationSec * 1000L)
         startTick()
     }
@@ -102,8 +106,25 @@ class TimerController(
         }
     }
 
-    /** The exact alarm fired (Doze path) — expires only if the time really is up. */
-    fun onExpiryAlarm() = refresh()
+    /** The exact alarm fired (Doze path) — expires only if the time really is up. An alarm
+     * into a process that never started a timer means the process died while it ran: the
+     * [alarm]'s copy brings it back (EXPIRED if its end passed, else RUNNING towards it), so
+     * it rings instead of silently missing. A timer this process reset or stopped never
+     * comes back. */
+    fun onExpiryAlarm(alarm: ExpiryAlarm? = null) {
+        if (alarm != null && !startedHere && _state.value.status == TimerStatus.IDLE) restore(alarm) else refresh()
+    }
+
+    private fun restore(alarm: ExpiryAlarm) {
+        startedHere = true
+        val remaining = remainingAt(alarm.endAtMillis)
+        if (remaining <= 0) {
+            _state.value = TimerSnapshot(TimerStatus.EXPIRED, alarm.target, 0, alarm.ownerKey, alarm.label)
+        } else {
+            _state.value = TimerSnapshot(TimerStatus.RUNNING, alarm.target, remaining, alarm.ownerKey, alarm.label, alarm.endAtMillis)
+            startTick()
+        }
+    }
 
     private fun startTick() {
         tick?.cancel()

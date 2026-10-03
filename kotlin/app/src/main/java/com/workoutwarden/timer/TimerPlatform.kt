@@ -20,7 +20,7 @@ interface TimerPlatform {
 
     fun stopService()
 
-    fun scheduleExpiry(atMillis: Long)
+    fun scheduleExpiry(alarm: ExpiryAlarm)
 
     fun cancelExpiry()
 
@@ -37,13 +37,15 @@ class AndroidTimerPlatform(
 
     override fun startService() = ContextCompat.startForegroundService(context, Intent(context, TimerService::class.java))
 
-    override fun stopService() {
-        context.stopService(Intent(context, TimerService::class.java))
-    }
+    /** Deliberately nothing: TimerService stops itself once it sees IDLE, always after its
+     * startForeground(). An explicit stopService() racing a just-dispatched
+     * startForegroundService() crashes the app ("did not then call startForeground"). */
+    override fun stopService() = Unit
 
     /** Doze belt-and-braces: fires at the end even if the process' tick stalled. */
-    override fun scheduleExpiry(atMillis: Long) {
-        val pending = expiryIntent(context)
+    override fun scheduleExpiry(alarm: ExpiryAlarm) {
+        val atMillis = alarm.endAtMillis
+        val pending = expiryIntent(context, alarm)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pending)
         } else {
@@ -58,12 +60,33 @@ class AndroidTimerPlatform(
     override fun stopAlarm() = alarm.stop()
 }
 
-internal fun expiryIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+private const val EXTRA_END_AT = "com.workoutwarden.timer.END_AT"
+private const val EXTRA_TARGET = "com.workoutwarden.timer.TARGET"
+private const val EXTRA_OWNER = "com.workoutwarden.timer.OWNER"
+private const val EXTRA_LABEL = "com.workoutwarden.timer.LABEL"
+
+/** One PendingIntent for the expiry alarm (extras don't count for matching, so cancel
+ * finds it without them); [alarm] rides along as extras for a fresh process. */
+internal fun expiryIntent(context: Context, alarm: ExpiryAlarm? = null): PendingIntent = PendingIntent.getBroadcast(
     context,
     0,
-    Intent(context, TimerExpiryReceiver::class.java),
+    Intent(context, TimerExpiryReceiver::class.java).apply {
+        if (alarm != null) {
+            putExtra(EXTRA_END_AT, alarm.endAtMillis)
+            putExtra(EXTRA_TARGET, alarm.target)
+            putExtra(EXTRA_OWNER, alarm.ownerKey)
+            putExtra(EXTRA_LABEL, alarm.label)
+        }
+    },
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
 )
+
+/** The timer an expiry alarm carries, or null for an intent without one. */
+fun expiryAlarmOf(intent: Intent): ExpiryAlarm? {
+    val owner = intent.getStringExtra(EXTRA_OWNER) ?: return null
+    if (!intent.hasExtra(EXTRA_END_AT)) return null
+    return ExpiryAlarm(intent.getLongExtra(EXTRA_END_AT, 0L), intent.getIntExtra(EXTRA_TARGET, 0), owner, intent.getStringExtra(EXTRA_LABEL))
+}
 
 /** [wait, buzz, wait, buzz, …] — the first element is a wait, so it must be 0. */
 val ALARM_PATTERN = longArrayOf(0, 600, 250, 600, 250, 1200)

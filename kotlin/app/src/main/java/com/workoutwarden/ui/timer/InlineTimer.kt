@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -128,7 +129,7 @@ fun InlineTimer(target: Int, onTargetChange: (Int) -> Unit, ownerKey: String, la
                 Box(Modifier.fillMaxWidth(timerProgress(timeLeft, total)).fillMaxHeight().background(WardenColors.primary))
             }
         }
-        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 ui.showEdit -> GhostButton("EDIT", R.drawable.ic_edit) {
                     val (m, s) = timerDigits(target)

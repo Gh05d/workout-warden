@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.workoutwarden.WardenApplication
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,16 @@ class TimerServiceTest {
         timer.stop()
         idleMain()
         assertTrue(shadow.isStoppedBySelf)
+    }
+
+    @Test
+    fun `swiping the TIME'S UP notification away stops the alarm, swiping a running one does nothing`() {
+        // Android 14+ lets users dismiss ongoing FGS notifications; an expired one must not
+        // leave the phone vibrating with no control left.
+        val expired = TimerNotifications.build(app, timerNotificationContent(TimerSnapshot(TimerStatus.EXPIRED, 30, 0, "se-1", "Plank"))!!)
+        assertEquals(TimerAction.STOP.intentAction, shadowOf(expired.deleteIntent).savedIntent.action)
+        val running = TimerNotifications.build(app, timerNotificationContent(TimerSnapshot(TimerStatus.RUNNING, 30, 20, "se-1", "Plank", 1L))!!)
+        assertNull(running.deleteIntent)
     }
 
     @Test

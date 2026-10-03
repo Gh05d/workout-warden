@@ -22,11 +22,14 @@ class TimerModelsTest {
     private val paused = TimerSnapshot(PAUSED, 30, 12, "se-1", "Plank")
     private val expired = TimerSnapshot(EXPIRED, 30, 0, "se-1", "Plank")
 
+    /** The exact alarm carries the whole timer, so a fresh process can still ring it. */
+    private fun sched(endAt: Long) = ScheduleExpiry(ExpiryAlarm(endAt, 30, "se-1", "Plank"))
+
     // ----- commands: everything Android does is a diff of two snapshots -----
 
     @Test
     fun `start brings up the service and the exact alarm`() {
-        assertEquals(listOf(ScheduleExpiry(100_000), StartService), timerCommands(idle, running()))
+        assertEquals(listOf(sched(100_000), StartService), timerCommands(idle, running()))
     }
 
     @Test
@@ -37,8 +40,8 @@ class TimerModelsTest {
     @Test
     fun `pause cancels the exact alarm, resume and restart reschedule it`() {
         assertEquals(listOf(CancelExpiry), timerCommands(running(), paused))
-        assertEquals(listOf(ScheduleExpiry(200_000)), timerCommands(paused, running(endAt = 200_000)))
-        assertEquals(listOf(ScheduleExpiry(300_000)), timerCommands(running(), running(endAt = 300_000)))
+        assertEquals(listOf(sched(200_000)), timerCommands(paused, running(endAt = 200_000)))
+        assertEquals(listOf(sched(300_000)), timerCommands(running(), running(endAt = 300_000)))
     }
 
     @Test
@@ -46,7 +49,7 @@ class TimerModelsTest {
         assertEquals(listOf(StartAlarm, CancelExpiry), timerCommands(running(), expired))
         assertEquals(listOf(StopAlarm, StopService), timerCommands(expired, idle))
         // Review focus 3: a new timer started while the old one rings.
-        assertEquals(listOf(StopAlarm, ScheduleExpiry(100_000)), timerCommands(expired, running()))
+        assertEquals(listOf(StopAlarm, sched(100_000)), timerCommands(expired, running()))
     }
 
     @Test

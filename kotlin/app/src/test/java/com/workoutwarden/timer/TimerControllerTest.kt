@@ -80,6 +80,44 @@ class TimerControllerTest {
     }
 
     @Test
+    fun `an expiry alarm into a fresh process still rings`() = runTest {
+        // Review: the process died while RUNNING; the exact alarm brings its own copy.
+        val c = controller()
+        c.onExpiryAlarm(ExpiryAlarm(endAtMillis = 1_000_000L - 500, target = 30, ownerKey = "se-1", label = "Plank"))
+        val s = c.state.value
+        assertEquals(TimerStatus.EXPIRED, s.status)
+        assertEquals("se-1", s.ownerKey)
+        assertEquals("Plank", s.label)
+        assertEquals(30, s.target)
+        assertNull(s.endAtMillis)
+    }
+
+    @Test
+    fun `an early alarm into a fresh process keeps the timer running until its end`() = runTest {
+        val c = controller()
+        c.onExpiryAlarm(ExpiryAlarm(endAtMillis = 1_000_000L + 2_000, target = 30, ownerKey = "se-1", label = null))
+        assertEquals(TimerStatus.RUNNING, c.state.value.status)
+        assertEquals(2, c.state.value.remaining)
+        advance(2_000)
+        assertEquals(TimerStatus.EXPIRED, c.state.value.status)
+    }
+
+    @Test
+    fun `a stale alarm never brings back a timer this process reset or stopped`() = runTest {
+        val alarm = ExpiryAlarm(endAtMillis = 1_000_000L - 500, target = 30, ownerKey = "se-1", label = null)
+        val reset = controller()
+        reset.start(30, "se-1")
+        reset.reset()
+        reset.onExpiryAlarm(alarm)
+        assertEquals(TimerStatus.IDLE, reset.state.value.status)
+        val stopped = controller()
+        stopped.start(30, "se-1")
+        stopped.stop()
+        stopped.onExpiryAlarm(alarm)
+        assertEquals(TimerSnapshot(), stopped.state.value)
+    }
+
+    @Test
     fun `an early expiry alarm does nothing`() = runTest {
         val c = controller()
         c.start(60, "se-1")

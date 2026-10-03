@@ -26,13 +26,30 @@ class TimerPlatformTest {
     @Test
     fun `the expiry is an exact wake-up alarm at the timer's end`() {
         val platform = AndroidTimerPlatform(ctx)
-        platform.scheduleExpiry(1_234_567L)
+        val alarm = ExpiryAlarm(1_234_567L, 45, "se-7", "Side Plank")
+        platform.scheduleExpiry(alarm)
         val next = shadowOf(alarms).peekNextScheduledAlarm()!!
         assertEquals(1_234_567L, next.triggerAtMs)
         assertEquals(AlarmManager.RTC_WAKEUP, next.getType())
-        assertEquals(TimerExpiryReceiver::class.java.name, shadowOf(next.operation).savedIntent.component!!.className)
+        val fired = shadowOf(next.operation).savedIntent
+        assertEquals(TimerExpiryReceiver::class.java.name, fired.component!!.className)
+        // A fresh process reads the timer back from the alarm itself.
+        assertEquals(alarm, expiryAlarmOf(fired))
         platform.cancelExpiry()
         assertNull(shadowOf(alarms).peekNextScheduledAlarm())
+    }
+
+    @Test
+    fun `an alarm intent without a timer reads as none`() {
+        assertNull(expiryAlarmOf(android.content.Intent(ctx, TimerExpiryReceiver::class.java)))
+    }
+
+    @Test
+    fun `stopping is left to the service itself`() {
+        // stopService() racing a just-dispatched startForegroundService() crashes the app
+        // ("did not then call startForeground"); TimerService stops itself on IDLE instead.
+        AndroidTimerPlatform(ctx).stopService()
+        assertNull(shadowOf(ctx as android.app.Application).nextStoppedService)
     }
 
     @Test

@@ -50,6 +50,10 @@ object TimerNotifications {
             .apply {
                 content.progressMax?.let { setProgress(it, content.progressCurrent ?: 0, false) }
                 content.actions.forEach { addAction(0, it.title, actionIntent(context, it)) }
+                // Android 14+ lets users swipe ongoing notifications away: an expired one
+                // must take the alarm with it. Never on a running one — the next tick reposts
+                // it, and a swipe must not kill a running timer.
+                if (content.expired) setDeleteIntent(actionIntent(context, TimerAction.STOP))
             }
             .build()
 

@@ -5,13 +5,18 @@ import kotlin.math.max
 
 // ----- platform commands -----
 
+/** What the exact expiry alarm carries: the whole running timer, not just its end — an
+ * alarm that fires into a fresh process (the in-memory controller died with the old one)
+ * can still ring it (TimerController.onExpiryAlarm). */
+data class ExpiryAlarm(val endAtMillis: Long, val target: Int, val ownerKey: String, val label: String?)
+
 /** What Android must do when the timer state changes — derived, never pushed. */
 sealed interface TimerCommand {
     data object StartService : TimerCommand
 
     data object StopService : TimerCommand
 
-    data class ScheduleExpiry(val atMillis: Long) : TimerCommand
+    data class ScheduleExpiry(val alarm: ExpiryAlarm) : TimerCommand
 
     data object CancelExpiry : TimerCommand
 
@@ -28,7 +33,7 @@ fun timerCommands(old: TimerSnapshot, new: TimerSnapshot): List<TimerCommand> = 
     if (old.status == TimerStatus.EXPIRED && new.status != TimerStatus.EXPIRED) add(TimerCommand.StopAlarm)
     if (new.status == TimerStatus.EXPIRED && old.status != TimerStatus.EXPIRED) add(TimerCommand.StartAlarm)
     if (new.status == TimerStatus.RUNNING) {
-        if (old.status != TimerStatus.RUNNING || old.endAtMillis != new.endAtMillis) add(TimerCommand.ScheduleExpiry(new.endAtMillis!!))
+        if (old.status != TimerStatus.RUNNING || old.endAtMillis != new.endAtMillis) add(TimerCommand.ScheduleExpiry(ExpiryAlarm(new.endAtMillis!!, new.target, new.ownerKey.orEmpty(), new.label)))
     } else if (old.status == TimerStatus.RUNNING) {
         add(TimerCommand.CancelExpiry)
     }

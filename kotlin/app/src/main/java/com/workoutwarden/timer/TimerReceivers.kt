@@ -20,8 +20,9 @@ class TimerActionReceiver : BroadcastReceiver() {
         handleTimerAction((context.applicationContext as WardenApplication).container.timer, intent.action)
 }
 
-/** The exact alarm at the timer's end (Doze path). */
+/** The exact alarm at the timer's end (Doze path; after a process death it also carries
+ * the timer back — see TimerController.onExpiryAlarm). */
 class TimerExpiryReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) =
-        (context.applicationContext as WardenApplication).container.timer.onExpiryAlarm()
+        (context.applicationContext as WardenApplication).container.timer.onExpiryAlarm(expiryAlarmOf(intent))
 }

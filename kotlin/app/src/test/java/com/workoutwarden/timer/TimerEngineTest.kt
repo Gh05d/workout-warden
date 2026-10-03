@@ -21,7 +21,7 @@ class TimerEngineTest {
 
         override fun stopService() { calls += "stopService" }
 
-        override fun scheduleExpiry(atMillis: Long) { calls += "schedule@$atMillis" }
+        override fun scheduleExpiry(alarm: ExpiryAlarm) { calls += "schedule@${alarm.endAtMillis}" }
 
         override fun cancelExpiry() { calls += "cancel" }
 

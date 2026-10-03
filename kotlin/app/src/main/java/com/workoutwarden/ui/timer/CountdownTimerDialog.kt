@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -137,7 +138,9 @@ fun CountdownTimerDialog(target: Int, onTargetChange: (Int) -> Unit, ownerKey: S
                             EditField(editSec, "SEC", "Seconds") { editSec = it }
                         }
                     } else {
-                        val digitSize = (side.value * 0.22f).sp
+                        // Tied to the bezel, not to text: dp -> sp through the density, so the
+                        // system font scale can't push the digits into the marks.
+                        val digitSize = with(LocalDensity.current) { (side * 0.22f).toSp() }
                         val (mm, ss) = timerDigits(timeLeft)
                         val digitColor = if (expired) WardenColors.alarm else Color.White
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
