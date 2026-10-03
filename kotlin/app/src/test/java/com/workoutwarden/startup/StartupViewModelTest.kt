@@ -82,4 +82,21 @@ class StartupViewModelTest {
         assertEquals(1, calls)
         assertEquals(StartupState.Ready, vm.state.value)
     }
+
+    @Test
+    fun `double tap on retry after a failure starts only one init`() = runTest(dispatcher) {
+        var calls = 0
+        val vm = StartupViewModel {
+            calls++
+            if (calls == 1) error("disk full")
+        }
+        advanceUntilIdle()
+        // Both taps land before the retry coroutine runs: the second must
+        // already see Loading, or Phase 1 would run seedDB twice concurrently.
+        vm.retry()
+        vm.retry()
+        advanceUntilIdle()
+        assertEquals(2, calls)
+        assertEquals(StartupState.Ready, vm.state.value)
+    }
 }
