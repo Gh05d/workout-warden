@@ -103,7 +103,7 @@ private fun hydrateWeeks(db: SQLiteDatabase, sql: String, vararg args: Any): Lis
     db.forEachRow(sql, *args) { c ->
         val weekId = c.long("week_id")
         weeks.getOrPut(weekId) {
-            Week(weekId, c.long("plan_id"), c.str("plan_name"), c.str("created_at"), c.bool("week_finished"), emptyList())
+            Week(weekId, c.long("plan_id"), c.str("plan_name"), c.strOrNull("created_at"), c.bool("week_finished"), emptyList())
         }
         val sessions = sessionsByWeek.getOrPut(weekId) { mutableListOf() }
         c.longOrNull("session_id")?.let { sessionId ->

@@ -34,7 +34,7 @@ fun fetchActivitySessions(db: SQLiteDatabase, fromDate: String? = null): List<Ac
             note = c.strOrNull("note"),
             rating = c.intOrNull("rating"),
             kcal = c.intOrNull("kcal"),
-            createdAt = c.str("created_at"),
+            createdAt = c.strOrNull("created_at"),
         )
     }
 }
