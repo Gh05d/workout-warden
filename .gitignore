@@ -86,3 +86,4 @@ android/app/src/main/res/raw/cel_*
 
 # Kotlin 2.x compiler caches (kotlin/ Gradle project)
 .kotlin/
+__pycache__/
