@@ -8,6 +8,8 @@ Native Android app (Kotlin, Jetpack Compose) for tracking strength + surf-condit
 
 **The app must work fully offline.** The only network call is the decorative dog image in `ui/home/VibeCard.kt` (5 s timeout, never on the startup path, never passed down from above). `AppContainer.initialize()` (= `initDB`) is the only thing that may hold the splash.
 
+Trainingspläne für andere Leute oder andere Geräte gehören nicht in die Seeds dieser App: Die iPhone-Variante ist ein eigenes Repo, `~/Code/warden-pwa` (statische PWA, eigener Plan im Code).
+
 ## Commands
 
 ```bash
