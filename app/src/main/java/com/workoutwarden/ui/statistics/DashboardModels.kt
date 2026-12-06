@@ -1,5 +1,7 @@
 package com.workoutwarden.ui.statistics
 
+import com.workoutwarden.domain.formatPace
+import com.workoutwarden.domain.plainNumber
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -135,3 +137,70 @@ fun stackChart(data: StatsData, buckets: List<Bucket>, unit: ChartUnit): StackCh
 
 /** Every [barLabelStep]-th bar gets a label, counted from the newest bar. */
 fun barLabelStep(count: Int, maxLabels: Int = 12): Int = ((count + maxLabels - 1) / maxLabels).coerceAtLeast(1)
+
+// ---------- Rows ----------
+
+data class ActivityRow(val slug: String, val name: String, val detail: String)
+
+/** Activities with an entry in the period, by activity id. With any distance the row
+ * reads "6× · 31 KM · Ø 5:02 /KM", otherwise "14× · 22.0 H · ★ 4.1"; parts without
+ * data are left out. */
+fun activityRows(data: StatsData, period: Period): List<ActivityRow> =
+    data.activities.filter { it.day in period }.groupBy { it.activityId }.toSortedMap().values.map { list ->
+        val parts = mutableListOf("${list.size}×")
+        val km = list.sumOf { it.km ?: 0.0 }
+        if (km > 0) {
+            parts += "${kmText(km)} KM"
+            val paced = list.filter { it.minutes != null && it.km != null }
+            formatPace(paced.sumOf { it.minutes!! }, paced.sumOf { it.km!! })?.let { parts += "Ø ${it.uppercase(Locale.ROOT)}" }
+        } else {
+            val minutes = list.sumOf { it.minutes ?: 0 }
+            if (minutes > 0) parts += "${hoursText(minutes)} H"
+            val ratings = list.mapNotNull { it.rating }
+            if (ratings.isNotEmpty()) parts += "★ ${String.format(Locale.ROOT, "%.1f", ratings.average())}"
+        }
+        ActivityRow(list.first().slug, list.last().name.uppercase(Locale.ROOT), parts.joinToString(" · "))
+    }
+
+data class ExerciseRow(val slug: String, val name: String, val value: String, val delta: String?, val up: Boolean)
+
+/** Exercises with a counted set in the period, most recently trained first. Weight when
+ * any was logged in the period, else reps; the delta is last training day minus first. */
+fun exerciseRows(data: StatsData, period: Period): List<ExerciseRow> {
+    class Entry(val lastDay: LocalDate, val row: ExerciseRow)
+    return data.sets.filter { it.day in period }.groupBy { it.exerciseSlug }.mapNotNull { (slug, sets) ->
+        val weights = sets.mapNotNull { s -> s.weight?.takeIf { it > 0 }?.let { s.day to it } }
+        val points = weights.ifEmpty { sets.mapNotNull { s -> s.reps?.takeIf { it > 0 }?.let { s.day to it.toDouble() } } }
+        if (points.isEmpty()) return@mapNotNull null
+        val unit = if (weights.isNotEmpty()) "KG" else "REPS"
+        val perDay = points.groupBy({ it.first }, { it.second }).mapValues { it.value.max() }.toSortedMap()
+        val change = perDay.values.last() - perDay.values.first()
+        val delta = when {
+            change > 0 -> "▲ +${plainNumber(change)}"
+            change < 0 -> "▼ −${plainNumber(-change)}"
+            else -> null
+        }
+        Entry(perDay.lastKey(), ExerciseRow(slug, sets.last().exerciseName.uppercase(Locale.ROOT), "${plainNumber(perDay.values.max())} $unit", delta, change >= 0))
+    }.sortedWith(compareByDescending<Entry> { it.lastDay }.thenBy { it.row.name }).map { it.row }
+}
+
+// ---------- The dashboard ----------
+
+data class Dashboard(
+    val tiles: List<Tile>,
+    val chartTitle: String,
+    val chart: StackChart,
+    val activities: List<ActivityRow>,
+    val exercises: List<ExerciseRow>,
+)
+
+fun dashboard(data: StatsData, range: StatsRange, unit: ChartUnit, today: LocalDate): Dashboard {
+    val period = currentPeriod(range, today, data.earliest)
+    return Dashboard(
+        tiles = tiles(totals(data, period), previousPeriod(range, today)?.let { totals(data, it) }),
+        chartTitle = if (range == StatsRange.W4 || range == StatsRange.W12) "PER WEEK" else "PER MONTH",
+        chart = stackChart(data, buckets(range, period), unit),
+        activities = activityRows(data, period),
+        exercises = exerciseRows(data, period),
+    )
+}

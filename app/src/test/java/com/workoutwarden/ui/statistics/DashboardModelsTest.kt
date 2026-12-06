@@ -89,4 +89,88 @@ class DashboardModelsTest {
     fun `label step thins many bars`() {
         assertEquals(listOf(1, 2, 3, 1), listOf(12, 13, 36, 0).map { barLabelStep(it) })
     }
+
+    // ----- rows and the dashboard -----
+
+    @Test
+    fun `activity rows show count, hours and rating, runs show distance and pace`() {
+        val rows = activityRows(
+            data(
+                activities = listOf(
+                    act("2026-11-10", minutes = 120, rating = 4), act("2026-11-12", minutes = 90, rating = 5), act("2026-11-13"),
+                    act("2026-11-14", "run", minutes = 30, km = 6.0), act("2026-11-29", "run", minutes = 40, km = 8.0), act("2026-11-30", "run", km = 2.5),
+                    act("2026-11-20", "altinha"), act("2026-10-01", "climb", minutes = 60),
+                ),
+            ),
+            period,
+        )
+        assertEquals(
+            listOf(
+                ActivityRow("surf", "SURFING", "3× · 3.5 H · ★ 4.5"),
+                ActivityRow("altinha", "ALTINHA", "1×"),
+                ActivityRow("run", "RUNNING", "3× · 16.5 KM · Ø 5:00 /KM"),
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun `exercise rows show the period best and the change from first to last day`() {
+        val rows = exerciseRows(
+            data(
+                sets = listOf(
+                    set("2026-10-01", 120.0, 1),
+                    set("2026-11-10", 80.0, 5), set("2026-11-20", 85.0, 3), set("2026-11-30", 82.5, 5),
+                    set("2026-11-12", null, 10, "pullup", "Pull-up"), set("2026-12-01", null, 12, "pullup", "Pull-up"),
+                    set("2026-11-11", 100.0, 5, "squat", "Squat"),
+                    set("2026-11-15", 0.0, 0, "plank", "Plank"),
+                ),
+            ),
+            period,
+        )
+        assertEquals(
+            listOf(
+                ExerciseRow("pullup", "PULL-UP", "12 REPS", "▲ +2", true),
+                ExerciseRow("bench", "BENCH PRESS", "85 KG", "▲ +2.5", true),
+                ExerciseRow("squat", "SQUAT", "100 KG", null, true),
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun `an exercise that got worse shows a down delta`() {
+        val row = exerciseRows(data(sets = listOf(set("2026-11-10", 80.0, 5), set("2026-11-30", 77.5, 5))), period).single()
+        assertEquals(ExerciseRow("bench", "BENCH PRESS", "80 KG", "▼ −2.5", false), row)
+    }
+
+    @Test
+    fun `a dashboard over an empty period has zero tiles and empty lists`() {
+        val d = dashboard(data(sessions = listOf(sess("2026-01-05"))), StatsRange.W4, ChartUnit.HOURS, day("2026-12-02"))
+        assertEquals(listOf("0", "~0.0", "~0", "0 KG"), d.tiles.map { it.value })
+        assertEquals(listOf<String?>(null, null, null, null), d.tiles.map { it.delta })
+        assertEquals("PER WEEK", d.chartTitle)
+        assertEquals(4, d.chart.bars.size)
+        assertEquals(emptyList<ActivityRow>(), d.activities)
+        assertEquals(emptyList<ExerciseRow>(), d.exercises)
+        assertEquals("PER MONTH", dashboard(data(), StatsRange.ALL, ChartUnit.HOURS, day("2026-12-02")).chartTitle)
+    }
+
+    @Test
+    fun `a dashboard compares with the period before`() {
+        val d = dashboard(
+            data(sessions = listOf(sess("2026-10-13"), sess("2026-11-10"), sess("2026-11-12"), sess("2026-11-06"))),
+            StatsRange.W4, ChartUnit.HOURS, day("2026-12-02"),
+        )
+        // previous period 2026-10-12..2026-11-04: one session; 11-06 falls between the two.
+        assertEquals("2", d.tiles[0].value)
+        assertEquals("▲ +1", d.tiles[0].delta)
+        assertEquals("▲ +100 %", d.tiles[1].delta)
+    }
+
+    @Test
+    fun `all starts at the month of the first entry`() {
+        val d = dashboard(data(activities = listOf(act("2026-09-17", minutes = 60))), StatsRange.ALL, ChartUnit.HOURS, day("2026-12-02"))
+        assertEquals(listOf("SEP", "OCT", "NOV", "DEC"), d.chart.bars.map { it.label })
+    }
 }
