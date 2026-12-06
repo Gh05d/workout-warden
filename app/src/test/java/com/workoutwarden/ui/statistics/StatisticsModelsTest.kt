@@ -71,4 +71,7 @@ class StatisticsModelsTest {
         assertEquals(0.1f, minGapFraction(pts)!!, 1e-6f)
         assertEquals(null, minGapFraction(pts.take(1)))
     }
+
+    @Test
+    fun `pace labels read as minutes and seconds`() = assertEquals("4:46 /km", yLabel(286.0, Metric.PACE))
 }

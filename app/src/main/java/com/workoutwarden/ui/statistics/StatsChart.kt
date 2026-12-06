@@ -29,7 +29,7 @@ fun StatsChart(series: ChartSeries, modifier: Modifier = Modifier) {
     val points = series.points
     val first = points.first().date
     val last = points.last().date
-    val ticks = yTicks(points.maxOf { it.value }, wholeSteps = series.metric == Metric.REPS)
+    val ticks = yTicks(points.maxOf { it.value }, wholeSteps = series.metric.wholeSteps)
     val gap = minGapFraction(points)
     val top = ticks.last()
     Canvas(modifier.fillMaxWidth().background(WardenColors.paper).border(1.dp, WardenColors.rule).padding(12.dp)) {

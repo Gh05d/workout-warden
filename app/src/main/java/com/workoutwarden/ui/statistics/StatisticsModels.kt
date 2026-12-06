@@ -1,6 +1,7 @@
 package com.workoutwarden.ui.statistics
 
 import com.workoutwarden.data.StatsPoint
+import com.workoutwarden.domain.formatClock
 import com.workoutwarden.domain.plainNumber
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -10,8 +11,18 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
-enum class Metric(val suffix: String) { WEIGHT("kg"), REPS("reps") }
+/** What a chart's y axis shows. [wholeSteps]: the axis never steps below 1 (a tick
+ * "0.25 reps" is nonsense). PACE values are seconds per km. */
+enum class Metric(val suffix: String, val wholeSteps: Boolean) {
+    WEIGHT("kg", false),
+    REPS("reps", true),
+    MINUTES("min", true),
+    KM("km", false),
+    PACE("/km", false),
+    RATING("★", true),
+}
 
 data class ChartPoint(val date: LocalDate, val value: Double)
 
@@ -46,7 +57,8 @@ fun yTicks(max: Double, wholeSteps: Boolean = false): List<Double> {
     return (0..count).map { it * step }
 }
 
-fun yLabel(value: Double, metric: Metric): String = "${plainNumber(value)} ${metric.suffix}"
+fun yLabel(value: Double, metric: Metric): String =
+    if (metric == Metric.PACE) "${formatClock(value.roundToInt())} ${metric.suffix}" else "${plainNumber(value)} ${metric.suffix}"
 
 /** Position on the time axis (points spaced by elapsed days, not by index). */
 fun xFraction(date: LocalDate, first: LocalDate, last: LocalDate): Float {
