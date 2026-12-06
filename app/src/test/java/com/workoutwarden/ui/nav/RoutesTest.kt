@@ -36,4 +36,14 @@ class RoutesTest {
         assertEquals(Tab.WEEKS, Routes.tabFor(Routes.SESSION_DETAIL_PATTERN))
         assertEquals(null, Routes.tabFor(null))
     }
+
+    @Test
+    fun `statistics detail routes stay on the statistics tab`() {
+        assertEquals("statistics/exercise/bench-press", Routes.statsExercise("bench-press"))
+        assertEquals("statistics/activity/run", Routes.statsActivity("run"))
+        for (r in listOf(Routes.STATS_EXERCISE_PATTERN, Routes.STATS_ACTIVITY_PATTERN, Routes.STATS_RECORDS)) assertEquals(Tab.STATISTICS, Routes.tabFor(r))
+        assertEquals("Exercise", Routes.titleFor(Routes.STATS_EXERCISE_PATTERN))
+        assertEquals("Activity", Routes.titleFor(Routes.STATS_ACTIVITY_PATTERN))
+        assertEquals("Records", Routes.titleFor(Routes.STATS_RECORDS))
+    }
 }

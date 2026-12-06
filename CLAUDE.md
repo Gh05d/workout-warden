@@ -54,7 +54,7 @@ python3 scripts/bump-version.py patch|minor|major     # versionName X.Y.Z + vers
 - Day colours: one colour per source (dominant plan first, activities sorted by id inside the function), **never averaged** — multi-source days are hard-edged diagonal bands (`diagonalBandsBrush`); one source = plain fill. Heatmap bands `fg` from 2 entries; the week strip bands `bg` for the cell and `fg` for the rail, `bands[0].fg` for border/label/mark.
 - Week strip: ✓ per *scheduled* weekday whose session is finished with `trained_at` in the current ISO week; the progress bar counts scheduled days only; activities only widen the unscheduled branch. Streak and 30-day count run over plan ∪ activity days.
 - Heatmap: 16 × 7, `cellSize` subtracts every horizontal chrome element.
-- Statistics: only non-null points into the chart; `max_weight` if present, else `max_reps`.
+- Statistics: everything derives from one snapshot (`fetchStatsSnapshot` → `statsData`) bucketed by **local** day; records are all-time, NEW only when an earlier value was beaten within 14 days; exercise charts show weight when any was logged, else reps. One Activity-scoped `StatisticsViewModel` (`statisticsViewModel()`) serves the dashboard and its detail routes.
 - Collapsing content is removed, and the timer alarm stops via `DisposableEffect` on removal. Vibration patterns start with `0`.
 - `performed_at` stays a `YYYY-MM-DD` string parsed with `LocalDate.parse`, never via a UTC timestamp. The activity date field is a ±1-day stepper capped at today.
 

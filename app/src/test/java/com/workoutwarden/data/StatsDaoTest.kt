@@ -128,37 +128,25 @@ class StatsDaoTest {
     @Test
     fun `fetchTodayKcal is 0 when nothing is logged`() = assertEquals(0, fetchTodayKcal(TestDb.fixture(), LocalDate.now().toString()))
 
-    @Test
-    fun `fetchKcalTotals sums each source over all time`() {
-        val db = TestDb.fixture()
-        db.execSQL("INSERT INTO activity_sessions (activity_id, performed_at, duration_minutes, kcal) VALUES (1, '2026-08-01', 90, 400), (2, '2026-08-02', NULL, NULL)")
-        db.execSQL("INSERT INTO weeks (id, plan_id) VALUES (1, 1)")
-        db.execSQL("INSERT INTO sessions (id, week_id, day_index, session_name, finished, kcal) VALUES (10, 1, 1, 'Lower', 1, 300), (11, 1, 2, 'Upper', 0, NULL)")
-        assertEquals(KcalTotals(training = 300, activities = 400, total = 700), fetchKcalTotals(db))
-    }
-
-    // ----- exercise stats -----
+    // ----- fetchStatsSnapshot -----
 
     @Test
-    fun `exercise stats group per day, double per-side reps, keep null weight`() {
+    fun `snapshot holds finished sessions, their logged sets, activities, plans and the session minutes`() {
         val db = TestDb.fixture()
-        db.execSQL("INSERT INTO exercises (id, slug, name) VALUES (1, 'lunge', 'Lunge'), (2, 'squat', 'Squat')")
         db.execSQL("INSERT INTO weeks (id, plan_id) VALUES (1, 1)")
         db.execSQL(
-            "INSERT INTO sessions (id, week_id, day_index, session_name, trained_at) VALUES (10, 1, 1, 'A', '2026-07-20 10:00:00'), (11, 1, 2, 'B', '2026-07-22 10:00:00'), (12, 1, 3, 'C', NULL)",
+            """INSERT INTO sessions (id, week_id, day_index, session_name, finished, trained_at, kcal) VALUES
+                 (10, 1, 1, 'A', 1, '2026-07-20 10:00:00', 300), (11, 1, 2, 'B', 0, NULL, NULL)""",
         )
-        db.execSQL(
-            """INSERT INTO session_exercises (id, session_id, exercise_id, order_index, prescribed_sets, per_side) VALUES
-                 (100, 10, 1, 1, 2, 1), (101, 11, 1, 1, 1, 1), (102, 12, 1, 1, 1, 1), (103, 10, 2, 2, 1, 0)""",
-        )
-        db.execSQL(
-            """INSERT INTO sets (session_exercise_id, set_index, weight, reps) VALUES
-                 (100, 1, NULL, 8), (100, 2, NULL, 10), (101, 1, 12.5, 6), (102, 1, 99, 99), (103, 1, 60, 5)""",
-        )
-        assertEquals(
-            listOf(StatsPoint("2026-07-20", null, 20), StatsPoint("2026-07-22", 12.5, 12)),
-            fetchExerciseStats(db, "lunge"),
-        )
-        assertEquals(listOf(ExerciseRef("lunge", "Lunge"), ExerciseRef("squat", "Squat")), fetchAllExerciseSlugs(db))
+        db.execSQL("INSERT INTO exercises (id, slug, name) VALUES (1, 'squat', 'Squat')")
+        db.execSQL("INSERT INTO session_exercises (id, session_id, exercise_id, order_index, prescribed_sets, per_side) VALUES (100, 10, 1, 1, 2, 1), (101, 11, 1, 1, 1, 0)")
+        db.execSQL("INSERT INTO sets (session_exercise_id, set_index, weight, reps) VALUES (100, 1, 80, 5), (100, 2, NULL, NULL), (101, 1, NULL, 9)")
+        db.execSQL("INSERT INTO activity_sessions (id, activity_id, performed_at, duration_minutes) VALUES (1, 1, '2026-07-21', 90)")
+        val snap = fetchStatsSnapshot(db)
+        assertEquals(listOf(StatsSessionRow(10, 1, "2026-07-20 10:00:00", 300)), snap.sessions)
+        assertEquals(listOf(StatsSetRow(10, "squat", "Squat", perSide = true, weight = 80.0, reps = 5)), snap.sets)
+        assertEquals(listOf(1L), snap.activitySessions.map { it.id })
+        assertEquals(fetchPlans(db), snap.plans)
+        assertEquals(60, snap.sessionMinutes)
     }
 }

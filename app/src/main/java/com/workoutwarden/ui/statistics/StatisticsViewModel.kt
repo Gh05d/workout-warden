@@ -3,39 +3,60 @@ package com.workoutwarden.ui.statistics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.workoutwarden.AppContainer
-import com.workoutwarden.data.ExerciseRef
-import com.workoutwarden.data.KcalTotals
-import com.workoutwarden.data.fetchAllExerciseSlugs
-import com.workoutwarden.data.fetchExerciseStats
-import com.workoutwarden.data.fetchKcalTotals
+import com.workoutwarden.data.fetchStatsSnapshot
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
 
 data class StatisticsUiState(
     val loading: Boolean = true,
     val error: String? = null,
-    val exercises: List<ExerciseRef> = emptyList(),
-    val kcal: KcalTotals? = null,
-    val selected: ExerciseRef? = null,
-    /** null while the selected exercise's chart is loading. */
-    val series: ChartSeries? = null,
-    /** A failed chart query — shown in the chart area, the rest of the screen stays usable. */
-    val chartError: String? = null,
+    val today: LocalDate,
+    /** The whole history bucketed by local day; the detail routes derive from it too. */
+    val data: StatsData? = null,
+    val range: StatsRange = StatsRange.W12,
+    val unit: ChartUnit = ChartUnit.HOURS,
+    /** Index into dashboard.chart.bars of the tapped bar. */
+    val selectedBar: Int? = null,
+    val dashboard: Dashboard? = null,
+    /** All-time, independent of [range]. */
+    val records: List<Record> = emptyList(),
 )
 
-class StatisticsViewModel(private val container: AppContainer) : ViewModel() {
-    private val _state = MutableStateFlow(StatisticsUiState())
+/** One instance for the Statistics tab and its detail routes (Activity-scoped, see
+ * statisticsViewModel()): the range survives tab switches and a detail screen reads
+ * the snapshot the dashboard already loaded. */
+class StatisticsViewModel(
+    private val container: AppContainer,
+    private val clock: () -> Clock = { Clock.systemDefaultZone() },
+) : ViewModel() {
+    private val _state = MutableStateFlow(StatisticsUiState(today = LocalDate.now(clock())))
     val state: StateFlow<StatisticsUiState> = _state.asStateFlow()
 
-    private fun guarded(block: suspend () -> Unit) {
+    /** Every entry of the tab: a session or activity saved elsewhere must show up.
+     * Range and unit stay; the bar selection goes (its week may have changed). */
+    fun load() {
         viewModelScope.launch {
             try {
-                block()
+                val now = clock()
+                val today = LocalDate.now(now)
+                val data = statsData(container.withDb { fetchStatsSnapshot(it) }, now.zone)
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        error = null,
+                        today = today,
+                        data = data,
+                        selectedBar = null,
+                        dashboard = dashboard(data, it.range, it.unit, today),
+                        records = records(data, today),
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -44,32 +65,14 @@ class StatisticsViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    /** Every entry: kcal totals change whenever a session/activity is saved (RN refreshed
-     * them on focus for exactly that reason); the selected chart is re-read too. */
-    fun load() = guarded {
-        val selected = _state.value.selected
-        val (exercises, kcal, stats) = container.withDb { db ->
-            Triple(fetchAllExerciseSlugs(db), fetchKcalTotals(db), selected?.let { fetchExerciseStats(db, it.slug) })
-        }
-        _state.update { it.copy(loading = false, error = null, exercises = exercises, kcal = kcal, series = stats?.let(::chartSeries) ?: it.series) }
+    fun setRange(range: StatsRange) = _state.update {
+        it.copy(range = range, selectedBar = null, dashboard = it.data?.let { d -> dashboard(d, range, it.unit, it.today) })
     }
 
-    private var selectJob: Job? = null
-
-    /** The newest pick wins: an earlier query still running is cancelled, and a result is
-     * only applied while its exercise is still the selected one. */
-    fun select(ref: ExerciseRef) {
-        selectJob?.cancel()
-        _state.update { it.copy(selected = ref, series = null, chartError = null) }
-        selectJob = viewModelScope.launch {
-            try {
-                val stats = container.withDb { fetchExerciseStats(it, ref.slug) }
-                _state.update { if (it.selected == ref) it.copy(series = chartSeries(stats)) else it }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _state.update { if (it.selected == ref) it.copy(chartError = e.message ?: e.javaClass.simpleName) else it }
-            }
-        }
+    /** The bars keep their buckets, so the selection stays. */
+    fun setUnit(unit: ChartUnit) = _state.update {
+        it.copy(unit = unit, dashboard = it.data?.let { d -> dashboard(d, it.range, unit, it.today) })
     }
+
+    fun toggleBar(index: Int) = _state.update { it.copy(selectedBar = if (it.selectedBar == index) null else index) }
 }

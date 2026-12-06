@@ -27,16 +27,29 @@ object Routes {
 
     fun sessionDetail(weekId: Long, dayIndex: Int): String = "session/$weekId/$dayIndex"
 
+    /** Detail routes of the Statistics dashboard; they live on its stack and keep its tab lit. */
+    const val STATS_EXERCISE_PATTERN = "statistics/exercise/{slug}"
+    const val STATS_ACTIVITY_PATTERN = "statistics/activity/{slug}"
+    const val STATS_RECORDS = "statistics/records"
+
+    fun statsExercise(slug: String): String = "statistics/exercise/$slug"
+
+    fun statsActivity(slug: String): String = "statistics/activity/$slug"
+
     /** The tab to highlight: the session detail is opened from Weeks and lives on its stack. */
     fun tabFor(route: String?): Tab? = when (route) {
         null -> null
         SESSION_DETAIL_PATTERN -> Tab.WEEKS
+        STATS_EXERCISE_PATTERN, STATS_ACTIVITY_PATTERN, STATS_RECORDS -> Tab.STATISTICS
         else -> Tab.entries.firstOrNull { it.route == route }
     }
 
     fun titleFor(route: String?): String = when {
         route == null -> "Workout Warden"
         route == SESSION_DETAIL_PATTERN -> "Session"
+        route == STATS_EXERCISE_PATTERN -> "Exercise"
+        route == STATS_ACTIVITY_PATTERN -> "Activity"
+        route == STATS_RECORDS -> "Records"
         else -> Tab.entries.firstOrNull { it.route == route }?.title ?: "Workout Warden"
     }
 }

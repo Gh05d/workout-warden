@@ -1,22 +1,11 @@
 package com.workoutwarden.ui.statistics
 
-import com.workoutwarden.data.StatsPoint
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
 
 class StatisticsModelsTest {
     private fun d(s: String) = LocalDate.parse(s)
-
-    @Test
-    fun `weight is charted when present, reps otherwise, never nulls`() {
-        val weighted = chartSeries(listOf(StatsPoint("2026-07-20", 80.0, 5), StatsPoint("2026-07-22", null, 6), StatsPoint("2026-07-24", 82.5, 5)))
-        assertEquals(Metric.WEIGHT, weighted.metric)
-        assertEquals(listOf(ChartPoint(d("2026-07-20"), 80.0), ChartPoint(d("2026-07-24"), 82.5)), weighted.points)
-        val bodyweight = chartSeries(listOf(StatsPoint("2026-07-20", null, 12), StatsPoint("2026-07-21", null, null)))
-        assertEquals(ChartSeries(Metric.REPS, listOf(ChartPoint(d("2026-07-20"), 12.0))), bodyweight)
-        assertEquals(ChartSeries(Metric.REPS, emptyList()), chartSeries(listOf(StatsPoint("garbage", 80.0, 5))))
-    }
 
     @Test
     fun `y ticks are round steps from zero covering the max`() {
@@ -71,4 +60,7 @@ class StatisticsModelsTest {
         assertEquals(0.1f, minGapFraction(pts)!!, 1e-6f)
         assertEquals(null, minGapFraction(pts.take(1)))
     }
+
+    @Test
+    fun `pace labels read as minutes and seconds`() = assertEquals("4:46 /km", yLabel(286.0, Metric.PACE))
 }

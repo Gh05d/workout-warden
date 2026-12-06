@@ -131,19 +131,34 @@ data class WeekRecap(
 
 data class HomeSummary(val activePlan: Plan, val currentWeek: Week?, val nextSession: Session?)
 
-data class StatsPoint(val date: String, val maxWeight: Double?, val maxReps: Int?)
-
 data class HeatmapDatum(val count: Int, val planId: Long)
 
 data class ActivityDayEntry(val activityId: Long, val count: Int)
-
-data class KcalTotals(val training: Int, val activities: Int, val total: Int)
 
 data class PrevSetValue(val reps: Int?, val weight: Double?)
 
 data class ExerciseHistory(val prevSetsByIndex: Map<Int, PrevSetValue>, val maxWeight: Double?)
 
-data class ExerciseRef(val slug: String, val name: String)
-
 /** [weekFinished] is true only when this call moved the week to finished. */
 data class FinishResult(val weekFinished: Boolean)
+
+/** A finished session as the statistics read it; [trainedAt] is the raw UTC string. */
+data class StatsSessionRow(val id: Long, val planId: Long, val trainedAt: String, val kcal: Int?)
+
+data class StatsSetRow(
+    val sessionId: Long,
+    val exerciseSlug: String,
+    val exerciseName: String,
+    val perSide: Boolean,
+    val weight: Double?,
+    val reps: Int?,
+)
+
+/** Everything the Statistics tab derives its numbers from, read in one go. */
+data class StatsSnapshot(
+    val sessions: List<StatsSessionRow>,
+    val sets: List<StatsSetRow>,
+    val activitySessions: List<ActivitySession>,
+    val plans: List<Plan>,
+    val sessionMinutes: Int,
+)

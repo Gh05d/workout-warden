@@ -12,8 +12,8 @@ android {
         // The app only runs on the user's Pixel (Android 17); no backports for old Androids.
         minSdk = 36
         targetSdk = 36
-        versionCode = 51
-        versionName = "3.0.1"
+        versionCode = 52
+        versionName = "3.1.0"
     }
 
     signingConfigs {
