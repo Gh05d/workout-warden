@@ -171,6 +171,24 @@ class DashboardModelsTest {
     @Test
     fun `all starts at the month of the first entry`() {
         val d = dashboard(data(activities = listOf(act("2026-09-17", minutes = 60))), StatsRange.ALL, ChartUnit.HOURS, day("2026-12-02"))
-        assertEquals(listOf("SEP", "OCT", "NOV", "DEC"), d.chart.bars.map { it.label })
+        assertEquals(listOf("09/26", "10/26", "11/26", "12/26"), d.chart.bars.map { it.label })
+    }
+
+    // ----- final review -----
+
+    @Test
+    fun `an empty current period shows no deltas even when the period before had data`() {
+        assertEquals(listOf<String?>(null, null, null, null), tiles(Totals(0, 0, 0, 0.0), Totals(5, 300, 900, 400.0)).map { it.delta })
+        val d = dashboard(data(sessions = listOf(sess("2026-10-13"))), StatsRange.W4, ChartUnit.HOURS, day("2026-12-02"))
+        assertEquals(listOf<String?>(null, null, null, null), d.tiles.map { it.delta })
+    }
+
+    @Test
+    fun `month bars of the whole history carry their year`() {
+        val d = dashboard(data(activities = listOf(act("2025-11-17", minutes = 60))), StatsRange.ALL, ChartUnit.HOURS, day("2026-02-02"))
+        assertEquals(listOf("11/25", "12/25", "01/26", "02/26"), d.chart.bars.map { it.label })
+        assertEquals("11/25 · SURFING 1× / 1.0H", d.chart.bars[0].summary)
+        val year = dashboard(data(), StatsRange.YEAR, ChartUnit.HOURS, day("2026-02-02"))
+        assertEquals("FEB", year.chart.bars.last().label)
     }
 }

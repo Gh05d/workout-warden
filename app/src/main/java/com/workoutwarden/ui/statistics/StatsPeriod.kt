@@ -43,7 +43,13 @@ fun buckets(range: StatsRange, period: Period): List<Bucket> = buildList {
     } else {
         var first = period.start.withDayOfMonth(1)
         while (!first.isAfter(period.end)) {
-            add(Bucket(first, first.plusMonths(1).minusDays(1), first.month.getDisplayName(TextStyle.SHORT, Locale.ROOT).uppercase(Locale.ROOT)))
+            // ALL can span years: "JAN" three times over tells nobody which January.
+            val label = if (range == StatsRange.ALL) {
+                String.format(Locale.ROOT, "%02d/%02d", first.monthValue, first.year % 100)
+            } else {
+                first.month.getDisplayName(TextStyle.SHORT, Locale.ROOT).uppercase(Locale.ROOT)
+            }
+            add(Bucket(first, first.plusMonths(1).minusDays(1), label))
             first = first.plusMonths(1)
         }
     }

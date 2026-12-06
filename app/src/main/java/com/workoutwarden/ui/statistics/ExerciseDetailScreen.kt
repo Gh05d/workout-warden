@@ -23,14 +23,15 @@ import com.workoutwarden.ui.theme.TabularNums
 import com.workoutwarden.ui.theme.WardenColors
 import java.time.LocalDate
 
-/** Shared shell of the statistics detail routes: they read the dashboard's snapshot
- * from the shared ViewModel and only load themselves when there is none yet (process
- * restored straight into a detail route). */
+/** Shared shell of the statistics detail routes: they read the snapshot of the shared
+ * ViewModel and refresh it on entry. */
 @Composable
 internal fun StatsDetailFrame(modifier: Modifier = Modifier, content: @Composable ColumnScope.(StatsData, LocalDate) -> Unit) {
     val vm = statisticsViewModel()
     val s by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (vm.state.value.data == null) vm.load() }
+    // Every entry, like the dashboard: a tab switch restores this route as it was, and a
+    // session finished in between must show up. load() keeps the old data visible.
+    LaunchedEffect(Unit) { vm.load() }
     val data = s.data
     when {
         s.error != null -> Box(Modifier.fillMaxSize().background(WardenColors.cream).padding(16.dp)) { ErrorBanner("Couldn't load statistics", s.error!!) }

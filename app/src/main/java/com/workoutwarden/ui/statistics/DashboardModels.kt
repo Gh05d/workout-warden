@@ -53,8 +53,11 @@ private fun percentDelta(current: Double, previous: Double?): Int? =
 private fun movedText(kg: Double): String =
     if (kg >= 1000) String.format(Locale.ROOT, "%.1f T", kg / 1000) else "${kg.roundToInt()} KG"
 
-/** TRAINING DAYS (absolute change), HOURS, KCAL, MOVED (percent change) — in this order. */
-fun tiles(current: Totals, previous: Totals?): List<Tile> {
+/** TRAINING DAYS (absolute change), HOURS, KCAL, MOVED (percent change) — in this order.
+ * A period without any training shows plain zeros: four "▼ −100 %" after a break say
+ * nothing the zeros don't. */
+fun tiles(current: Totals, previousPeriod: Totals?): List<Tile> {
+    val previous = previousPeriod.takeIf { current.days > 0 }
     fun tile(label: String, value: String, delta: String?, amount: Int?) = Tile(label, value, delta, up = (amount ?: 0) >= 0)
     fun percentTile(label: String, value: String, cur: Double, prev: Double?): Tile {
         val p = percentDelta(cur, prev)
