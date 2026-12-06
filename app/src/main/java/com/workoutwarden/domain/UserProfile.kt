@@ -20,3 +20,6 @@ data class UserProfile(
     /** Flat duration assumed for one finished plan workout. Default 60. */
     val sessionMinutes: Int,
 )
+
+/** Length of a strength session when the profile does not say (sessions store none). */
+const val DEFAULT_SESSION_MINUTES = 60

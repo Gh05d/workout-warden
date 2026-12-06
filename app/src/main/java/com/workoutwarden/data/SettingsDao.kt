@@ -1,6 +1,7 @@
 package com.workoutwarden.data
 
 import android.database.sqlite.SQLiteDatabase
+import com.workoutwarden.domain.DEFAULT_SESSION_MINUTES
 import com.workoutwarden.domain.STRENGTH_MET
 import com.workoutwarden.domain.Sex
 import com.workoutwarden.domain.UserProfile
@@ -44,7 +45,7 @@ fun fetchProfile(db: SQLiteDatabase): UserProfile? {
     val heightCm = positive(ProfileKeys.HEIGHT_CM) ?: return null
     val birthYear = positive(ProfileKeys.BIRTH_YEAR)?.toInt() ?: return null
     val sex = Sex.fromKey(map[ProfileKeys.SEX]) ?: return null
-    val sessionMinutes = positive(ProfileKeys.SESSION_MINUTES)?.toInt() ?: 60
+    val sessionMinutes = positive(ProfileKeys.SESSION_MINUTES)?.toInt() ?: DEFAULT_SESSION_MINUTES
     return UserProfile(weightKg, heightCm, birthYear, sex, sessionMinutes)
 }
 

@@ -1,6 +1,7 @@
 package com.workoutwarden.data
 
 import android.database.sqlite.SQLiteDatabase
+import com.workoutwarden.domain.DEFAULT_SESSION_MINUTES
 
 fun fetchExerciseStats(db: SQLiteDatabase, exerciseSlug: String): List<StatsPoint> =
     db.query(
@@ -122,4 +123,36 @@ fun fetchHomeSummary(db: SQLiteDatabase): HomeSummary? {
     val id = weekId ?: return HomeSummary(activePlan, currentWeek = null, nextSession = null)
     val currentWeek = Week(id, activePlanId, activePlan.name, createdAt, weekFinished, sessions)
     return HomeSummary(activePlan, currentWeek, sessions.firstOrNull { !it.finished })
+}
+
+/** Raw rows for the Statistics tab: finished sessions with a trained_at, the logged sets
+ * of exactly those sessions, every activity session, the plans and the session length
+ * the kcal estimate uses. Day bucketing happens in Kotlin (local days), not here. */
+fun fetchStatsSnapshot(db: SQLiteDatabase): StatsSnapshot {
+    val sessions = db.query(
+        """SELECT s.id, w.plan_id, s.trained_at, s.kcal
+             FROM sessions s
+             JOIN weeks w ON w.id = s.week_id
+            WHERE s.finished = 1 AND s.trained_at IS NOT NULL
+            ORDER BY s.id ASC""",
+    ) { StatsSessionRow(it.long("id"), it.long("plan_id"), it.str("trained_at"), it.intOrNull("kcal")) }
+    val sets = db.query(
+        """SELECT se.session_id, e.slug, e.name, se.per_side, st.weight, st.reps
+             FROM sets st
+             JOIN session_exercises se ON se.id = st.session_exercise_id
+             JOIN sessions s           ON s.id = se.session_id
+             JOIN exercises e          ON e.id = se.exercise_id
+            WHERE s.finished = 1 AND s.trained_at IS NOT NULL
+              AND (st.weight IS NOT NULL OR st.reps IS NOT NULL)
+            ORDER BY s.id ASC, se.order_index ASC, st.set_index ASC""",
+    ) {
+        StatsSetRow(it.long("session_id"), it.str("slug"), it.str("name"), it.bool("per_side"), it.doubleOrNull("weight"), it.intOrNull("reps"))
+    }
+    return StatsSnapshot(
+        sessions = sessions,
+        sets = sets,
+        activitySessions = fetchActivitySessions(db),
+        plans = fetchPlans(db),
+        sessionMinutes = fetchProfile(db)?.sessionMinutes ?: DEFAULT_SESSION_MINUTES,
+    )
 }
