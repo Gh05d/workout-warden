@@ -53,6 +53,9 @@ import com.workoutwarden.ui.celebration.CelebrationHost
 import com.workoutwarden.ui.home.HomeScreen
 import com.workoutwarden.ui.session.SessionDetailScreen
 import com.workoutwarden.ui.session.SessionsScreen
+import com.workoutwarden.ui.statistics.ActivityDetailScreen
+import com.workoutwarden.ui.statistics.ExerciseDetailScreen
+import com.workoutwarden.ui.statistics.RecordsScreen
 import com.workoutwarden.ui.statistics.StatisticsScreen
 import com.workoutwarden.ui.theme.WardenColors
 import com.workoutwarden.ui.weeks.WeeksScreen
@@ -107,7 +110,25 @@ fun WardenApp(container: AppContainer) {
                 ) { e ->
                     SessionsScreen(weekId = e.arguments?.getLong("weekId") ?: -1L, dayIndex = e.arguments?.getInt("dayIndex") ?: -1)
                 }
-                composable(Tab.STATISTICS.route) { StatisticsScreen(openExercise = {}, openActivity = {}, openRecords = {}) }
+                composable(Tab.STATISTICS.route) {
+                    StatisticsScreen(
+                        openExercise = { nav.navigate(Routes.statsExercise(it)) },
+                        openActivity = { nav.navigate(Routes.statsActivity(it)) },
+                        openRecords = { nav.navigate(Routes.STATS_RECORDS) },
+                    )
+                }
+                composable(Routes.STATS_EXERCISE_PATTERN, arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e ->
+                    ExerciseDetailScreen(e.arguments?.getString("slug").orEmpty())
+                }
+                composable(Routes.STATS_ACTIVITY_PATTERN, arguments = listOf(navArgument("slug") { type = NavType.StringType })) { e ->
+                    ActivityDetailScreen(e.arguments?.getString("slug").orEmpty())
+                }
+                composable(Routes.STATS_RECORDS) {
+                    RecordsScreen(
+                        openExercise = { nav.navigate(Routes.statsExercise(it)) },
+                        openActivity = { nav.navigate(Routes.statsActivity(it)) },
+                    )
+                }
                 composable(
                     Routes.SESSION_DETAIL_PATTERN,
                     arguments = listOf(navArgument("weekId") { type = NavType.LongType }, navArgument("dayIndex") { type = NavType.IntType }),

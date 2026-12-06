@@ -36,6 +36,9 @@ class NavigationTest {
             ) {}
             composable(Tab.STATISTICS.route) {}
             composable(Routes.SESSION_DETAIL_PATTERN) {}
+            composable(Routes.STATS_EXERCISE_PATTERN) {}
+            composable(Routes.STATS_ACTIVITY_PATTERN) {}
+            composable(Routes.STATS_RECORDS) {}
         }
     }
 
@@ -129,6 +132,29 @@ class NavigationTest {
         nav.goToTab(Tab.WEEKS)
         assertFalse(leave(nav, compose, Tab.HOME).cleared)
     }
+
+    @Test
+    fun `a statistics detail sits on the dashboard and back returns to it`() {
+        val nav = nav()
+        nav.goToTab(Tab.STATISTICS)
+        nav.navigate(Routes.STATS_RECORDS)
+        nav.navigate(Routes.statsExercise("bench-press"))
+        assertEquals(Routes.STATS_EXERCISE_PATTERN, nav.route)
+        assertEquals("bench-press", nav.currentBackStackEntry!!.arguments!!.getString("slug"))
+        nav.popBackStack()
+        assertEquals(Routes.STATS_RECORDS, nav.route)
+        nav.popBackStack()
+        assertEquals(Tab.STATISTICS.route, nav.route)
+    }
+
+    @Test
+    fun `leaving a statistics detail for another tab reaches that tab`() {
+        val nav = nav()
+        nav.goToTab(Tab.STATISTICS)
+        nav.navigate(Routes.statsActivity("run"))
+        nav.goToTab(Tab.HOME)
+        assertEquals(Tab.HOME.route, nav.route)
+    }
 }
 
 class ProbeViewModel : ViewModel() {
@@ -138,4 +164,3 @@ class ProbeViewModel : ViewModel() {
         cleared = true
     }
 }
-
