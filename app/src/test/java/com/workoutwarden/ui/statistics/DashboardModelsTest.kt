@@ -45,4 +45,48 @@ class DashboardModelsTest {
         assertEquals(listOf("0", "999", "1 000", "18 400", "1 234 567"), listOf(0, 999, 1000, 18400, 1234567).map(::groupedInt))
         assertEquals("31.5", hoursText(1890))
     }
+
+    // ----- stacked chart -----
+
+    private val two = listOf(Bucket(day("2026-11-23"), day("2026-11-29"), "W48"), Bucket(day("2026-11-30"), day("2026-12-06"), "W49"))
+    private val mixed = data(
+        sessions = listOf(sess("2026-11-24"), sess("2026-11-26"), sess("2026-12-01", planId = 2)),
+        activities = listOf(act("2026-11-25", minutes = 120, kcal = 800), act("2026-11-28"), act("2026-12-01", slug = "run", minutes = 30, km = 5.0, kcal = 300)),
+    )
+
+    @Test
+    fun `bars stack plans first, then activities, in hours`() {
+        val c = stackChart(mixed, two, ChartUnit.HOURS)
+        assertEquals(listOf(StackSegment(Source.PlanSource(1), 60.0), StackSegment(Source.ActivitySource(1, "surf"), 120.0)), c.bars[0].segments)
+        assertEquals(listOf(StackSegment(Source.PlanSource(2), 30.0), StackSegment(Source.ActivitySource(181, "run"), 30.0)), c.bars[1].segments)
+        assertEquals(180.0, c.max, 0.0)
+        assertEquals(listOf("SURF PLAN", "GYM", "SURFING", "RUNNING"), c.legend.map { it.label })
+    }
+
+    @Test
+    fun `kcal unit and the summary line`() {
+        val c = stackChart(mixed, two, ChartUnit.KCAL)
+        assertEquals(1100.0, c.bars[0].total, 0.0)
+        assertEquals("W48 · SURF PLAN 2× · SURFING 2× / 2.0H · ~1 100 KCAL", c.bars[0].summary)
+        assertEquals("W49 · NOTHING LOGGED", stackChart(data(), two, ChartUnit.HOURS).bars[1].summary)
+    }
+
+    @Test
+    fun `an untimed activity has no hours segment but stays in the summary`() {
+        val c = stackChart(data(activities = listOf(act("2026-11-25"))), two, ChartUnit.HOURS)
+        assertEquals(emptyList<StackSegment>(), c.bars[0].segments)
+        assertEquals("W48 · SURFING 1×", c.bars[0].summary)
+        assertEquals(0.0, c.max, 0.0)
+    }
+
+    @Test
+    fun `an unknown plan still gets a legend label`() {
+        val c = stackChart(data(sessions = listOf(sess("2026-11-24", planId = 9))), two, ChartUnit.HOURS)
+        assertEquals(listOf("PLAN 9"), c.legend.map { it.label })
+    }
+
+    @Test
+    fun `label step thins many bars`() {
+        assertEquals(listOf(1, 2, 3, 1), listOf(12, 13, 36, 0).map { barLabelStep(it) })
+    }
 }

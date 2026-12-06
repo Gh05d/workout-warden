@@ -66,3 +66,72 @@ fun tiles(current: Totals, previous: Totals?): List<Tile> {
         percentTile("MOVED", movedText(current.movedKg), current.movedKg, previous?.movedKg),
     )
 }
+
+// ---------- Stacked chart ----------
+
+enum class ChartUnit(val label: String) { HOURS("HRS"), KCAL("KCAL") }
+
+/** What a bar segment stands for; the composable maps it to planColor / activityColor. */
+sealed interface Source {
+    data class PlanSource(val planId: Long) : Source
+
+    data class ActivitySource(val activityId: Long, val slug: String) : Source
+}
+
+/** [value] in minutes (HOURS) or kcal (KCAL). */
+data class StackSegment(val source: Source, val value: Double)
+
+data class StackBar(val label: String, val segments: List<StackSegment>, val total: Double, val summary: String)
+
+data class LegendEntry(val source: Source, val label: String)
+
+data class StackChart(val bars: List<StackBar>, val legend: List<LegendEntry>, val max: Double)
+
+/** One bar per bucket, empty ones included. Segments: plans by id, then activities by
+ * id; a source without a value in the unit (untimed activity in HOURS) has no segment
+ * but still appears in the bar's summary, which counts sessions whatever the unit. */
+fun stackChart(data: StatsData, buckets: List<Bucket>, unit: ChartUnit): StackChart {
+    val upper = Locale.ROOT
+    fun planLabel(id: Long) = data.planNames[id]?.uppercase(upper) ?: "PLAN $id"
+    val seen = LinkedHashMap<Source, String>()
+    val bars = buckets.map { b ->
+        val span = Period(b.start, b.end)
+        val sessions = data.sessions.filter { it.day in span }.groupBy { it.planId }.toSortedMap()
+        val activities = data.activities.filter { it.day in span }.groupBy { it.activityId }.toSortedMap()
+        val segments = mutableListOf<StackSegment>()
+        val parts = mutableListOf(b.label)
+        var kcal = 0
+        for ((planId, list) in sessions) {
+            val source = Source.PlanSource(planId)
+            val value = if (unit == ChartUnit.HOURS) list.size * data.sessionMinutes.toDouble() else list.sumOf { it.kcal }.toDouble()
+            if (value > 0) {
+                segments += StackSegment(source, value)
+                seen.getOrPut(source) { planLabel(planId) }
+            }
+            parts += "${planLabel(planId)} ${list.size}×"
+            kcal += list.sumOf { it.kcal }
+        }
+        for ((activityId, list) in activities) {
+            val source = Source.ActivitySource(activityId, list.first().slug)
+            val name = list.first().name.uppercase(upper)
+            val minutes = list.sumOf { it.minutes ?: 0 }
+            val value = if (unit == ChartUnit.HOURS) minutes.toDouble() else list.sumOf { it.kcal }.toDouble()
+            if (value > 0) {
+                segments += StackSegment(source, value)
+                seen.getOrPut(source) { name }
+            }
+            parts += "$name ${list.size}×" + if (minutes > 0) " / ${hoursText(minutes)}H" else ""
+            kcal += list.sumOf { it.kcal }
+        }
+        if (parts.size == 1) parts += "NOTHING LOGGED"
+        if (kcal > 0) parts += "~${groupedInt(kcal)} KCAL"
+        StackBar(b.label, segments, segments.sumOf { it.value }, parts.joinToString(" · "))
+    }
+    val legend = seen.entries
+        .sortedWith(compareBy({ it.key is Source.ActivitySource }, { (it.key as? Source.PlanSource)?.planId ?: (it.key as Source.ActivitySource).activityId }))
+        .map { LegendEntry(it.key, it.value) }
+    return StackChart(bars, legend, bars.maxOfOrNull { it.total } ?: 0.0)
+}
+
+/** Every [barLabelStep]-th bar gets a label, counted from the newest bar. */
+fun barLabelStep(count: Int, maxLabels: Int = 12): Int = ((count + maxLabels - 1) / maxLabels).coerceAtLeast(1)
