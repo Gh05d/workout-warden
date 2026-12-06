@@ -107,7 +107,7 @@ fun WardenApp(container: AppContainer) {
                 ) { e ->
                     SessionsScreen(weekId = e.arguments?.getLong("weekId") ?: -1L, dayIndex = e.arguments?.getInt("dayIndex") ?: -1)
                 }
-                composable(Tab.STATISTICS.route) { StatisticsScreen() }
+                composable(Tab.STATISTICS.route) { StatisticsScreen(openExercise = {}, openActivity = {}, openRecords = {}) }
                 composable(
                     Routes.SESSION_DETAIL_PATTERN,
                     arguments = listOf(navArgument("weekId") { type = NavType.LongType }, navArgument("dayIndex") { type = NavType.IntType }),

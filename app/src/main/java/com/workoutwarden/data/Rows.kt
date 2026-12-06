@@ -131,19 +131,13 @@ data class WeekRecap(
 
 data class HomeSummary(val activePlan: Plan, val currentWeek: Week?, val nextSession: Session?)
 
-data class StatsPoint(val date: String, val maxWeight: Double?, val maxReps: Int?)
-
 data class HeatmapDatum(val count: Int, val planId: Long)
 
 data class ActivityDayEntry(val activityId: Long, val count: Int)
 
-data class KcalTotals(val training: Int, val activities: Int, val total: Int)
-
 data class PrevSetValue(val reps: Int?, val weight: Double?)
 
 data class ExerciseHistory(val prevSetsByIndex: Map<Int, PrevSetValue>, val maxWeight: Double?)
-
-data class ExerciseRef(val slug: String, val name: String)
 
 /** [weekFinished] is true only when this call moved the week to finished. */
 data class FinishResult(val weekFinished: Boolean)

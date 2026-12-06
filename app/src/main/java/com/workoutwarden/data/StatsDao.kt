@@ -3,24 +3,6 @@ package com.workoutwarden.data
 import android.database.sqlite.SQLiteDatabase
 import com.workoutwarden.domain.DEFAULT_SESSION_MINUTES
 
-fun fetchExerciseStats(db: SQLiteDatabase, exerciseSlug: String): List<StatsPoint> =
-    db.query(
-        """SELECT
-             DATE(s_day.trained_at) AS date,
-             MAX(s.weight) AS max_weight,
-             MAX(CASE WHEN s_ex.per_side = 1 THEN s.reps * 2 ELSE s.reps END) AS max_reps
-           FROM sets s
-           JOIN session_exercises s_ex ON s.session_exercise_id = s_ex.id
-           JOIN sessions s_day         ON s_ex.session_id = s_day.id
-           JOIN exercises e            ON s_ex.exercise_id = e.id
-          WHERE e.slug = ?
-            AND DATE(s_day.trained_at) IS NOT NULL  -- also drops unparseable legacy values
-            AND (s.weight IS NOT NULL OR s.reps IS NOT NULL)
-          GROUP BY DATE(s_day.trained_at)
-          ORDER BY date ASC""",
-        exerciseSlug,
-    ) { StatsPoint(it.str("date"), it.doubleOrNull("max_weight"), it.intOrNull("max_reps")) }
-
 /** Per LOCAL day: total trained-session count and the dominant plan (most sessions
  * that day; tie → lowest plan_id). SQLite's 'localtime' puts the bucket boundary on
  * the device's midnight, not UTC's. Result iterates in ascending date order. */
@@ -54,9 +36,6 @@ fun fetchHeatmapData(db: SQLiteDatabase, fromLocalDate: String): Map<String, Hea
     return acc.mapValuesTo(LinkedHashMap()) { (_, v) -> HeatmapDatum(v.count, v.planId) }
 }
 
-fun fetchAllExerciseSlugs(db: SQLiteDatabase): List<ExerciseRef> =
-    db.query("SELECT slug, name FROM exercises ORDER BY name ASC") { ExerciseRef(it.str("slug"), it.str("name")) }
-
 /** Today's approximate burn: activity snapshots (performed_at is already a local
  * date) + finished plan sessions (trained_at is UTC → 'localtime'). */
 fun fetchTodayKcal(db: SQLiteDatabase, todayIsoDate: String): Int =
@@ -68,17 +47,6 @@ fun fetchTodayKcal(db: SQLiteDatabase, todayIsoDate: String): Int =
              AS total""",
         todayIsoDate, todayIsoDate,
     ) { it.int("total") }.single()
-
-fun fetchKcalTotals(db: SQLiteDatabase): KcalTotals =
-    db.query(
-        """SELECT
-             (SELECT COALESCE(SUM(kcal), 0) FROM sessions WHERE finished = 1) AS training,
-             (SELECT COALESCE(SUM(kcal), 0) FROM activity_sessions) AS activities""",
-    ) {
-        val training = it.int("training")
-        val activities = it.int("activities")
-        KcalTotals(training, activities, training + activities)
-    }.single()
 
 fun fetchHomeSummary(db: SQLiteDatabase): HomeSummary? {
     val activePlanId = fetchActivePlanId(db) ?: return null

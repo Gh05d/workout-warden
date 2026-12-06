@@ -40,6 +40,8 @@ class LegacyRowsTest {
     fun `unparseable trained_at rows are skipped by date aggregates`() {
         val db = legacyDb()
         assertEquals(listOf("2026-07-20"), fetchHeatmapData(db, "2000-01-01").keys.toList())
-        assertEquals(listOf("2026-07-20"), fetchExerciseStats(db, "squat").map { it.date })
+        // The statistics snapshot is raw: it still carries the row, statsData() drops it
+        // when bucketing by local day (StatsDataTest).
+        assertEquals(listOf("garbage", "2026-07-20 12:00:00"), fetchStatsSnapshot(db).sessions.map { it.trainedAt })
     }
 }

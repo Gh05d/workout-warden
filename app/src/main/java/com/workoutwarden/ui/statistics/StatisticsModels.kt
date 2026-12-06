@@ -1,10 +1,8 @@
 package com.workoutwarden.ui.statistics
 
-import com.workoutwarden.data.StatsPoint
 import com.workoutwarden.domain.formatClock
 import com.workoutwarden.domain.plainNumber
 import java.time.LocalDate
-import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.ceil
@@ -27,23 +25,6 @@ enum class Metric(val suffix: String, val wholeSteps: Boolean) {
 data class ChartPoint(val date: LocalDate, val value: Double)
 
 data class ChartSeries(val metric: Metric, val points: List<ChartPoint>)
-
-/** Statistics.tsx: max weight per day when any exists, else max reps (bodyweight
- * exercises) — only non-null points, unparseable dates skipped. */
-fun chartSeries(stats: List<StatsPoint>): ChartSeries {
-    val weight = mutableListOf<ChartPoint>()
-    val reps = mutableListOf<ChartPoint>()
-    for (p in stats) {
-        val date = try {
-            LocalDate.parse(p.date)
-        } catch (_: DateTimeParseException) {
-            continue
-        }
-        p.maxWeight?.let { weight += ChartPoint(date, it) }
-        p.maxReps?.let { reps += ChartPoint(date, it.toDouble()) }
-    }
-    return if (weight.isNotEmpty()) ChartSeries(Metric.WEIGHT, weight) else ChartSeries(Metric.REPS, reps)
-}
 
 /** 0 up to the first "nice" step multiple (1/2/2.5/5 × 10ⁿ) covering [max], ~4 steps. */
 fun yTicks(max: Double, wholeSteps: Boolean = false): List<Double> {
