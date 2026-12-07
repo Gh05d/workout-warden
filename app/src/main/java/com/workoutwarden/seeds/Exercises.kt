@@ -288,4 +288,34 @@ val EXERCISES: List<ExerciseSeed> = listOf(
         name = "Cross-Body Shoulder Stretch",
         description = "Bring one arm straight across the chest and use the other to gently draw it closer, feeling the stretch in the back of the shoulder. Hold 30 s per side. Lengthens the internal rotators and posterior capsule that paddling chronically tightens.",
     ),
+    ExerciseSeed(
+        slug = "dip",
+        name = "Dip",
+        video = "https://www.youtube.com/watch?v=2z8JmcrW-As",
+        description = "Support yourself on parallel bars with straight arms, shoulders pressed down. Lower under control until the shoulders are just below the elbows, then press back to lockout. A slight forward lean loads the chest, an upright torso the triceps.",
+    ),
+    ExerciseSeed(
+        slug = "romanian-deadlift",
+        name = "Romanian Deadlift",
+        video = "https://www.youtube.com/watch?v=7j-2w4-P14I",
+        description = "Stand tall with the barbell at the hips, knees softly bent. Push the hips straight back and slide the bar down the thighs to mid-shin with a flat back, until the hamstrings are fully stretched, then drive the hips forward to stand. A hinge, not a squat.",
+    ),
+    ExerciseSeed(
+        slug = "barbell-row",
+        name = "Barbell Row",
+        video = "https://www.youtube.com/watch?v=bm0_q9bR_HA",
+        description = "Hinge forward with a flat back until the torso is near parallel to the floor, barbell hanging at arm's length. Pull the bar to the lower ribs, squeeze the shoulder blades together, lower under control. Horizontal pulling for lats and upper back; the held hinge trains the lower back isometrically.",
+    ),
+    ExerciseSeed(
+        slug = "trap-3-raise",
+        name = "Trap-3 Raise",
+        video = "https://www.youtube.com/watch?v=AlixeUG_bIU",
+        description = "Lean forward with one hand on a bench, the other arm hanging with a light dumbbell, thumb up. Raise the arm in a Y — about 30° out from the head — until it is in line with the torso, pause, lower slowly. Trains the lower trapezius that keeps the shoulder blade stable overhead.",
+    ),
+    ExerciseSeed(
+        slug = "dead-hang",
+        name = "Dead Hang",
+        video = "https://www.youtube.com/watch?v=0HBhuaD_S7M",
+        description = "Hang from a pull-up bar with straight arms and a full grip, feet off the floor. Let the shoulders rise toward the ears and the spine lengthen; breathe calmly. Decompresses the spine, opens the shoulders and builds grip.",
+    ),
 )

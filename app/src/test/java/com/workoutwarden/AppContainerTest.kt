@@ -27,7 +27,7 @@ class AppContainerTest {
     fun `initialize seeds the database with the real initDB`() = runBlocking {
         val container = AppContainer(helper())
         container.initialize()
-        assertEquals(listOf("surf", "surf-2", "strength"), fetchPlans(container.db).map { it.slug })
+        assertEquals(listOf("surf", "surf-2", "strength", "foundation"), fetchPlans(container.db).map { it.slug })
     }
 
     @Test

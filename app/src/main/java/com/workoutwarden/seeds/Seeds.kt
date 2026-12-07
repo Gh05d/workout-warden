@@ -1,10 +1,11 @@
 package com.workoutwarden.seeds
 
+import com.workoutwarden.seeds.plans.FOUNDATION
 import com.workoutwarden.seeds.plans.STRENGTH
 import com.workoutwarden.seeds.plans.SURF
 import com.workoutwarden.seeds.plans.SURF2
 
-val PLANS: List<PlanSeed> = listOf(SURF, SURF2, STRENGTH)
+val PLANS: List<PlanSeed> = listOf(SURF, SURF2, STRENGTH, FOUNDATION)
 
 // Bump this whenever a plan's *prescriptions* change — exercise selection, sets,
 // reps, order, circuits or hints — or a plan's `days` (day→template mapping,

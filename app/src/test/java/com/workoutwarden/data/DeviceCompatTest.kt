@@ -71,7 +71,9 @@ class DeviceCompatTest {
         val revision = before.scalarString("SELECT value FROM settings WHERE key = 'seed_revision'")?.toInt() ?: 0
         assumeTrue("device revision $revision is behind — a refresh is expected", revision >= 3)
         val cols = before.columns("session_template_exercises")
-        assertEquals(dump(before, "session_template_exercises", cols), dump(after, "session_template_exercises", cols))
+        // A plan the device has not seeded yet appends rows; the existing ones must not move.
+        val beforeRows = dump(before, "session_template_exercises", cols)
+        assertEquals(beforeRows, dump(after, "session_template_exercises", cols).take(beforeRows.size))
     }
 
     @Test

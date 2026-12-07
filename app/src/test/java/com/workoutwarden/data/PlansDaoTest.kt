@@ -41,7 +41,7 @@ class PlansDaoTest {
 
     @Test
     fun `fetchPlans lists the seeded plans by id`() =
-        assertEquals(listOf("surf", "surf-2", "strength"), fetchPlans(seeded()).map { it.slug })
+        assertEquals(listOf("surf", "surf-2", "strength", "foundation"), fetchPlans(seeded()).map { it.slug })
 
     @Test
     fun `fetchPlanDays returns the days with template names in day order`() {

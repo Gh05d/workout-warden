@@ -66,7 +66,7 @@ class BackupTest {
         }
         assertTrue(e.message!!, e.message!!.contains("Workout Warden"))
         assertEquals(1, fetchAllWeeks(c.db).size)
-        assertEquals(3, fetchPlans(c.db).size)
+        assertEquals(4, fetchPlans(c.db).size)
     }
 
     @Test
@@ -77,7 +77,7 @@ class BackupTest {
         }
         val c = container("live.db")
         assertThrows(ImportRejected::class.java) { runBlocking { c.importDatabase(v1.inputStream()) } }
-        assertEquals(3, fetchPlans(c.db).size)
+        assertEquals(4, fetchPlans(c.db).size)
     }
 
     @Test
@@ -86,7 +86,7 @@ class BackupTest {
         android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(bare, null).use { applySchema(it) }
         val c = container("heal.db")
         runBlocking { c.importDatabase(bare.inputStream()) }
-        assertEquals(3, fetchPlans(c.db).size)
+        assertEquals(4, fetchPlans(c.db).size)
         assertNotNull(fetchActivePlanId(c.db))
     }
 

@@ -19,8 +19,8 @@ class SeedsTest {
     }
 
     @Test
-    fun `plans are surf, surf-2, strength in that order`() =
-        assertEquals(listOf("surf", "surf-2", "strength"), PLANS.map { it.slug })
+    fun `plans are surf, surf-2, strength, foundation in that order`() =
+        assertEquals(listOf("surf", "surf-2", "strength", "foundation"), PLANS.map { it.slug })
 
     @Test
     fun `activities are surf, altinha, run, climb with distinct legend names`() {

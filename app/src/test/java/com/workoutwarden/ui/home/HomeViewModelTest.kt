@@ -65,7 +65,7 @@ class HomeViewModelTest {
         assertFalse(s.loading)
         assertNull(s.error)
         assertEquals("surf", s.summary!!.activePlan.slug)
-        assertEquals(3, s.plans.size)
+        assertEquals(4, s.plans.size)
         assertEquals(5, s.planDays.size)
         assertTrue(s.soundOn)
         assertEquals(0, s.todayKcal)
