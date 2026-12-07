@@ -55,6 +55,27 @@ class PlansDaoTest {
     }
 
     @Test
+    fun `a session carries its template's equipment, none when the template names none`() {
+        val db = seeded()
+        val foundation = PLANS.single { it.slug == "foundation" }
+        val bySlug = foundation.sessionTemplates.associateBy { it.slug }
+        val week = fetchWeekById(db, createWeek(db, fetchPlans(db).single { it.slug == "foundation" }.id))!!
+        assertEquals(foundation.days.map { bySlug.getValue(it.sessionTemplateSlug).equipment }, week.sessions.map { it.equipment })
+        assertTrue(week.sessions.all { it.equipment.isNotEmpty() })
+        val surf2 = fetchWeekById(db, createWeek(db, fetchPlans(db).single { it.slug == "surf-2" }.id))!!
+        assertTrue(surf2.sessions.all { it.equipment.isEmpty() })
+    }
+
+    @Test
+    fun `equipment reaches a database whose session_templates pre-date the column`() {
+        val db = SQLiteDatabase.create(null)
+        db.execSQL("CREATE TABLE session_templates (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL)")
+        initDB(db)
+        val week = fetchWeekById(db, createWeek(db, fetchPlans(db).single { it.slug == "foundation" }.id))!!
+        assertEquals(listOf("Band", "Dip bars", "Bench", "Barbell + plates"), week.sessions.single { it.dayIndex == 2 }.equipment)
+    }
+
+    @Test
     fun `createWeek copies the template prescriptions and pre-creates empty sets`() {
         val db = seeded()
         val planId = fetchPlans(db).single { it.slug == "surf-2" }.id

@@ -16,7 +16,8 @@ val SCHEMA: List<String> = listOf(
     """CREATE TABLE IF NOT EXISTS session_templates (
          id   INTEGER PRIMARY KEY AUTOINCREMENT,
          slug TEXT NOT NULL UNIQUE,
-         name TEXT NOT NULL
+         name TEXT NOT NULL,
+         equipment TEXT
        )""",
     """CREATE TABLE IF NOT EXISTS plan_days (
          id                  INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,10 +1,13 @@
 package com.workoutwarden.ui.session
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,6 +69,7 @@ fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, s
                 if (showWeekTitle) {
                     s.week?.let { Text(sessionWeekTitle(it, s.zone), color = WardenColors.ink, fontSize = 13.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold) }
                 }
+                if (session.equipment.isNotEmpty()) EquipmentStrip(session.equipment)
                 ProgressPill(sessionProgress(session.exercises.map { s.finished[it.id] ?: it.finished }))
                 for (group in groupByCircuit(session.exercises)) {
                     CircuitGroup(group.circuitRounds) {
@@ -102,6 +106,27 @@ fun SessionContent(weekId: Long, dayIndex: Int, modifier: Modifier = Modifier, s
     }
     info?.let { ExerciseInfoSheet(it, onClose = { info = null }) }
     LoadingOverlay(s.busy)
+}
+
+/** What to put out before starting: label + one square hairline tag per item. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EquipmentStrip(items: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("EQUIPMENT", color = WardenColors.muted, fontSize = 10.sp, letterSpacing = 1.4.sp, fontWeight = FontWeight.Bold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (item in items) {
+                Text(
+                    item.uppercase(),
+                    color = WardenColors.ink,
+                    fontSize = 11.sp,
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.background(WardenColors.paper).border(1.dp, WardenColors.rule).padding(horizontal = 8.dp, vertical = 5.dp),
+                )
+            }
+        }
+    }
 }
 
 @Composable

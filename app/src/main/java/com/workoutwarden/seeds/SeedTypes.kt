@@ -25,6 +25,9 @@ data class SessionTemplateSeed(
     val slug: String,
     val name: String,
     val exercises: List<ExercisePrescription>,
+    /** What to put out before the session, in the order of use. Shown on top of the day
+     * page. Not part of the prescription: written on every start, no SEED_REVISION bump. */
+    val equipment: List<String> = emptyList(),
 )
 
 data class PlanDaySeed(

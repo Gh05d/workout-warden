@@ -23,6 +23,7 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-knees-mon",
             name = "Knees + Ankles",
+            equipment = listOf("Low step", "8 kg dumbbell", "Bench", "Barbell + plates"),
             exercises = listOf(
                 ExercisePrescription("backward-walking",            orderIndex = 1, prescribedSets = 1, prescribedSeconds = 300, hint = "Walk backwards for 5 Mins"),
                 ExercisePrescription("atg-split-squat",             orderIndex = 2, prescribedSets = 3, prescribedReps = 8, perSide = true, hint = "Hold the 8 kg dumbbell at the chest once bodyweight is clean. Front foot on a plate if the heel lifts. Neutral pelvis — do NOT arch the lower back."),
@@ -37,6 +38,7 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-push-tue",
             name = "Push + Shoulder",
+            equipment = listOf("Band", "Dip bars", "Bench", "Barbell + plates"),
             exercises = listOf(
                 ExercisePrescription("band-pull-apart",             orderIndex = 1, prescribedSets = 2, prescribedReps = 20),
                 ExercisePrescription("dip",                         orderIndex = 2, prescribedSets = 4, prescribedReps = 8, hint = "Shoulders down and back, slight forward lean. Only as deep as the shoulders stay pain-free; 3 s on the way down."),
@@ -50,6 +52,7 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-mobility-wed",
             name = "Mobility + Core",
+            equipment = listOf("8 kg dumbbell", "Bench", "Band", "Dip bars"),
             exercises = listOf(
                 ExercisePrescription("jefferson-curl",              orderIndex = 1, prescribedSets = 3, prescribedReps = 8, hint = "8 kg dumbbell, standing on the bench — roll down slowly, vertebra by vertebra"),
                 ExercisePrescription("resting-squat",               orderIndex = 2, prescribedSets = 1, prescribedSeconds = 60, circuitIndex = 1, circuitRounds = 2),
@@ -66,6 +69,7 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-hinge-thu",
             name = "Hinge + Hips",
+            equipment = listOf("Barbell + plates", "8 kg dumbbell", "Bench"),
             exercises = listOf(
                 ExercisePrescription("romanian-deadlift",           orderIndex = 1, prescribedSets = 3, prescribedReps = 12, hint = "Barbell with all plates. Hips straight back, back flat, bar close to the legs; 3 s down."),
                 ExercisePrescription("single-leg-rdl",              orderIndex = 2, prescribedSets = 3, prescribedReps = 8, perSide = true, hint = "8 kg dumbbell in the hand opposite the standing leg. Hips level — no rounding or twisting."),
@@ -79,6 +83,7 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-pull-fri",
             name = "Pull + Hang",
+            equipment = listOf("Band", "Barbell + plates", "Bench", "8 kg dumbbell", "Mini dumbbell", "Pull-up bar"),
             exercises = listOf(
                 ExercisePrescription("band-pull-apart",             orderIndex = 1, prescribedSets = 2, prescribedReps = 20),
                 ExercisePrescription("barbell-row",                 orderIndex = 2, prescribedSets = 4, prescribedReps = 12, hint = "Barbell with all plates. Torso near parallel, back flat; pull to the lower ribs and pause 1 s at the top."),

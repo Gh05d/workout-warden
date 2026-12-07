@@ -79,10 +79,13 @@ fun deleteWeek(db: SQLiteDatabase, weekId: Long) {
 private const val WEEK_ROWS = """SELECT w.id AS week_id, w.plan_id, p.name AS plan_name,
        w.created_at, w.finished AS week_finished,
        s.id AS session_id, s.day_index, s.weekday_label, s.session_name,
-       s.trained_at, s.finished AS session_finished, s.notes, s.kcal AS session_kcal
+       s.trained_at, s.finished AS session_finished, s.notes, s.kcal AS session_kcal,
+       tpl.equipment AS session_equipment
   FROM weeks w
   JOIN plans p ON p.id = w.plan_id
-  LEFT JOIN sessions s ON s.week_id = w.id"""
+  LEFT JOIN sessions s ON s.week_id = w.id
+  LEFT JOIN plan_days pd ON pd.plan_id = w.plan_id AND pd.day_index = s.day_index
+  LEFT JOIN session_templates tpl ON tpl.id = pd.session_template_id"""
 
 // Deviation from RN: fetchWeeksByPlan also breaks created_at ties by id (RN only did
 // so in fetchAllWeeks) — two weeks created in the same second keep a stable order.
@@ -122,6 +125,7 @@ private fun hydrateWeeks(db: SQLiteDatabase, sql: String, vararg args: Any): Lis
                 notes = c.strOrNull("notes"),
                 kcal = c.intOrNull("session_kcal"),
                 exercises = emptyList(),
+                equipment = c.strOrNull("session_equipment")?.split('\n').orEmpty(),
             )
         }
     }

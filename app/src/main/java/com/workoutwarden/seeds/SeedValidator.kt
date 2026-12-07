@@ -28,6 +28,9 @@ fun validateSeed(bundle: SeedBundle) {
 
 private fun validateTemplate(planSlug: String, tpl: SessionTemplateSeed, catalogue: Set<String>) {
     val where = "plan '$planSlug' template '${tpl.slug}'"
+    for (item in tpl.equipment) {
+        check(item.isNotBlank() && '\n' !in item) { "$where: equipment entries must be single non-blank lines" }
+    }
     tpl.exercises.sortedBy { it.orderIndex }.forEachIndexed { i, ex ->
         check(ex.orderIndex == i + 1) {
             "$where: order_index must be dense 1..N (got ${ex.orderIndex} at position ${i + 1})"

@@ -60,6 +60,9 @@ data class Session(
     val notes: String?,
     val kcal: Int?,
     val exercises: List<ExerciseInstance>,
+    /** From the session's template (via the week's plan and the day index), not a copy:
+     * empty when the template names none or the plan no longer has that day. */
+    val equipment: List<String> = emptyList(),
 )
 
 data class Week(

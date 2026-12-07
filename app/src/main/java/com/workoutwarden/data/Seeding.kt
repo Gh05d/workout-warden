@@ -30,6 +30,7 @@ private val COLUMN_MIGRATIONS = listOf(
     "ALTER TABLE activity_sessions ADD COLUMN kcal INTEGER",
     "ALTER TABLE sessions ADD COLUMN kcal INTEGER",
     "ALTER TABLE activity_sessions ADD COLUMN distance_km REAL",
+    "ALTER TABLE session_templates ADD COLUMN equipment TEXT",
 )
 
 /** Ported from databaseService.ts:seedDB. Call through [initDB] (transaction + schema). */
@@ -94,6 +95,9 @@ fun seedDB(db: SQLiteDatabase, bundle: SeedBundle = SeedBundle.DEFAULT, seedRevi
                 }
                 existingTplId
             }
+            // Equipment is display-only (read live by the day page, never copied into a
+            // week), so like exercise names it follows the seed on every start.
+            db.exec("UPDATE session_templates SET equipment = ? WHERE id = ?", tpl.equipment.joinToString("\n").ifEmpty { null }, tplId)
             templateIdBySlug[tpl.slug] = tplId
         }
 
