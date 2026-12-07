@@ -10,6 +10,8 @@ Native Android app (Kotlin, Jetpack Compose) for tracking strength + surf-condit
 
 Trainingspläne für andere Leute oder andere Geräte gehören nicht in die Seeds dieser App: Die iPhone-Variante ist ein eigenes Repo, `~/Code/warden-pwa` (statische PWA, eigener Plan im Code).
 
+Die Webversion für Freunde, `~/Code/warden-web` (https://gh05d.github.io/warden-web/), übernimmt dagegen genau diese Seeds: `SeedExportTest` schreibt bei jedem Unit-Test-Lauf `app/build/seed-export/seeds.json`, dort holt `bun run seeds` sie ab. Nach einer Planänderung also Export laufen lassen, in warden-web `bun run seeds`, committen, pushen. Eine Übung nie aus `EXERCISES` löschen: die Webversion schlägt Video und Beschreibung alter Wochen über den Slug nach.
+
 ## Commands
 
 ```bash
