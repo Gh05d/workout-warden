@@ -19,6 +19,7 @@ enum class CueKey {
     TARO,
     MOCHI,
     NAMI,
+    NAMI_SNOW,
     CAPI,
     HAYATE,
     YAMA,
@@ -53,6 +54,15 @@ val CUES: Map<CueKey, List<Cue>> = mapOf(
         FADE,
     ),
     CueKey.NAMI to listOf(
+        Cue(0, sound = "cel_koto_glissando1"),
+        Cue(P2, sound = "cel_mens_yahoo1", vibrate = listOf(0, 30, 40, 40, 30, 60)),
+        Cue(1984, sound = "cel_doon1", vibrate = listOf(0, 120)),
+        Cue(2048, sound = "cel_eye_shine1"),
+        Cue(2100, sound = "cel_line_girl1_wow1"),
+        FADE,
+    ),
+    // Same ride, same clips.
+    CueKey.NAMI_SNOW to listOf(
         Cue(0, sound = "cel_koto_glissando1"),
         Cue(P2, sound = "cel_mens_yahoo1", vibrate = listOf(0, 30, 40, 40, 30, 60)),
         Cue(1984, sound = "cel_doon1", vibrate = listOf(0, 120)),

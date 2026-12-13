@@ -53,6 +53,14 @@ class ScenesTest {
     }
 
     @Test
+    fun `snowboard goes to the snow Nami on her own background`() {
+        val scene = ScenePicker(random).pick(ActivityEvent("snowboard", "Snowboarding", 120))
+        assertEquals(CharacterId.NAMI_SNOW, scene.characterId)
+        assertNull(scene.bg)
+        assertEquals("SNOWBOARDING LOGGED · 120 MIN", scene.caption)
+    }
+
+    @Test
     fun `run goes to Hayate and climb to Yama on their own backgrounds`() {
         // Review focus 1.
         val picker = ScenePicker(random)
@@ -96,10 +104,8 @@ class ScenesTest {
     }
 
     @Test
-    fun `every seeded activity has its own character, except the ones still on the fallback`() {
-        // Snowboarding has no character yet: Taro/Mochi on its colour (ScenePicker.pick).
-        val onFallback = setOf("snowboard")
-        for (a in ACTIVITIES) assertTrue(a.slug, a.slug in ACTIVITY_CHARACTER || a.slug in onFallback)
+    fun `every seeded activity has its own character`() {
+        for (a in ACTIVITIES) assertTrue(a.slug, a.slug in ACTIVITY_CHARACTER)
     }
 
     @Test

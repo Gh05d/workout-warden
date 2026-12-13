@@ -10,7 +10,7 @@ import kotlin.random.Random
 // the SFX word pools (drawn without immediate repetition — in memory, resets on
 // restart), captions, week-recap formatting and the "one show at a time" gate.
 
-enum class CharacterId { TARO, MOCHI, NAMI, CAPI, HAYATE, YAMA }
+enum class CharacterId { TARO, MOCHI, NAMI, NAMI_SNOW, CAPI, HAYATE, YAMA }
 
 sealed interface CelebrationEvent
 
@@ -42,12 +42,14 @@ val ACTIVITY_CHARACTER: Map<String, CharacterId> = mapOf(
     "altinha" to CharacterId.CAPI,
     "run" to CharacterId.HAYATE,
     "climb" to CharacterId.YAMA,
+    "snowboard" to CharacterId.NAMI_SNOW,
 )
 
 val WORDS: Map<CharacterId, List<String>> = mapOf(
     CharacterId.TARO to listOf("ヤッタ!!", "サイコー!!", "カンペキ!!"),
     CharacterId.MOCHI to listOf("ムキムキ!!", "パワー!!", "ドーン!!"),
     CharacterId.NAMI to listOf("スゴイ!!", "サイコー!!", "ヤッタ!!"),
+    CharacterId.NAMI_SNOW to listOf("スゴイ!!", "サイコー!!", "ヤッタ!!"),
     CharacterId.CAPI to listOf("ヤバイ!!", "スゴイ!!", "ナイス!!"),
     CharacterId.HAYATE to listOf("ビューン!!", "ハヤイ!!", "ダッシュ!!"),
     CharacterId.YAMA to listOf("テッペン!!", "ヨッシャ!!", "ガンバ!!"),

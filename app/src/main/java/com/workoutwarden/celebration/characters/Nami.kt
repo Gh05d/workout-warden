@@ -42,6 +42,7 @@ import kotlin.math.sin
 // rule: X linear, Y rise/fall, one continuous rotation curve.
 // NAMI_CLOSE: close-up with splash crown, used only by the week finale and only rendered at
 // DayShow.HOLD — phase-2 pose only.
+// NAMI_SNOW: the same show recoloured for snowboarding (white slope, beanie) — see NamiLook.
 
 private val FUR = Color(0xFF8D5B3E)
 private val LIGHT = Color(0xFFE8CBA0)
@@ -52,6 +53,31 @@ private val STRIPE = Color(0xFFE53935)
 private val NOSE = Color(0xFF3E2723)
 private val EAR_INNER = Color(0xFFC48B6A)
 private val BG = SceneBg(Color(0xFFB3E5FC), Color(0xFF81D4FA))
+
+/** What tells the surf and the snow Nami apart: colours and the beanie. Shapes and
+ * timings are shared, so the snow variant inherits the motion rules unchanged. */
+private class NamiLook(
+    val bg: SceneBg,
+    val slope: Color,
+    val accent: Color,
+    val groundLine: Color,
+    val board: Color,
+    val stripe: Color,
+    val beanie: Color?,
+)
+
+private val SURF_LOOK = NamiLook(BG, SEA, SEA_LIGHT, WHITE, BOARD, STRIPE, beanie = null)
+
+/** Snowboard: white slope on the activity's indigo, icy accents, red beanie. */
+private val SNOW_LOOK = NamiLook(
+    bg = SceneBg(Color(0xFFC5CAE9), Color(0xFF9FA8DA)),
+    slope = Color(0xFFF5F7FF),
+    accent = Color(0xFF9FA8DA),
+    groundLine = Color(0xFF9FA8DA),
+    board = Color(0xFF303F9F),
+    stripe = Color(0xFFFFEB3B),
+    beanie = Color(0xFFE53935),
+)
 
 private const val WAVE =
     "M0 240 L0 70 C 20 30, 80 20, 115 50 C 118 54, 116 60, 110 60 C 92 56, 76 66, 78 86 C 80 104, 98 110, 108 104 " +
@@ -83,11 +109,11 @@ private val carve: LayerAnim = { _, c ->
 }
 
 /** Full-body rider in its own 240² space (board centre ≈ 146,204). */
-private fun rider(): List<Layer> = listOf(
+private fun rider(look: NamiLook): List<Layer> = listOf(
     Layer(
         shapes = listOf(
-            ink(ellipse(146, 204, 74, 12, -10), BOARD),
-            line("M86 212 L206 191", STRIPE, 4, Cap.BUTT),
+            ink(ellipse(146, 204, 74, 12, -10), look.board),
+            line("M86 212 L206 191", look.stripe, 4, Cap.BUTT),
             ink("M126 186 Q100 194 90 206 Q112 206 132 196 Z", FUR),
             ink(ellipse(138, 200, 10, 6), FUR),
             ink(ellipse(164, 196, 10, 6), FUR),
@@ -114,6 +140,7 @@ private fun rider(): List<Layer> = listOf(
             ink(circle(184, 92, 10), FUR),
             ink(ellipse(150, 118, 42, 36), FUR),
             fill(ellipse(150, 130, 30, 21), LIGHT),
+        ) + beanie(look, "M110 98 Q112 66 150 64 Q188 66 190 98 Z", circle(150, 62, 8)) + listOf(
             fill(rect(126, 90, 20, 9, 3), INK),
             fill(rect(154, 90, 20, 9, 3), INK),
             line("M146 94 L154 94", INK, 3, Cap.BUTT),
@@ -131,7 +158,7 @@ private fun rider(): List<Layer> = listOf(
 )
 
 /** Star-eyed close-up face (240² space) — inset panel and NAMI_CLOSE. */
-private fun faceStar(): List<Layer> = listOf(
+private fun faceStar(look: NamiLook = SURF_LOOK): List<Layer> = listOf(
     Layer(
         shapes = listOf(
             ink(circle(58, 70, 16), FUR),
@@ -140,11 +167,12 @@ private fun faceStar(): List<Layer> = listOf(
             fill(circle(182, 70, 7), EAR_INNER),
             ink(ellipse(120, 112, 74, 60), FUR),
             fill(ellipse(120, 134, 54, 34), LIGHT),
+        ) + beanie(look, "M50 72 Q54 26 120 22 Q186 26 190 72 Z", circle(120, 18, 12)) + listOf(
             fill(rect(76, 62, 36, 15, 6), INK),
             fill(rect(128, 62, 36, 15, 6), INK),
             line("M112 68 L128 68", INK, 4, Cap.BUTT),
-            line("M82 66 l8 0", SEA_LIGHT, 3),
-            line("M134 66 l8 0", SEA_LIGHT, 3),
+            line("M82 66 l8 0", look.accent, 3),
+            line("M134 66 l8 0", look.accent, 3),
             hatch(58, 160, 148),
             fill(ellipse(120, 130, 11, 7.5), NOSE),
             fill(ellipse(116, 127, 3.5, 2), WHITE, 0.8),
@@ -161,6 +189,12 @@ private fun faceStar(): List<Layer> = listOf(
     ),
 )
 
+/** Beanie dome + pompom, drawn over the ears and under the goggles; nothing for surf. */
+private fun beanie(look: NamiLook, dome: String, pompom: String): List<Shape> {
+    val c = look.beanie ?: return emptyList()
+    return listOf(ink(dome, c), ink(pompom, WHITE))
+}
+
 private fun panelFocusLines(): List<Shape> = List(36) { i ->
     val a = i / 36.0 * PI * 2
     val w = 0.03
@@ -169,7 +203,7 @@ private fun panelFocusLines(): List<Shape> = List(36) { i ->
 }
 
 /** Inset panel: 100×92, `translate(132 10) rotate(5 50 46)`, slams in after landing. */
-private val INSET = Layer(
+private fun inset(look: NamiLook) = Layer(
     anim = { t, _ ->
         if (t < INSET_T0) {
             LayerState(opacity = 0.0)
@@ -187,7 +221,7 @@ private val INSET = Layer(
                 Layer(
                     clip = rect(0, 0, 100, 92),
                     shapes = listOf(fill(rect(0, 0, 100, 92), WHITE)) + panelFocusLines(),
-                    children = listOf(place(-3, -14, 0.44, faceStar())),
+                    children = listOf(place(-3, -14, 0.44, faceStar(look))),
                 ),
                 Layer(shapes = listOf(Shape(rect(0, 0, 100, 92), stroke = INK, sw = 5.0, join = Join.MITER))),
             ),
@@ -197,18 +231,18 @@ private val INSET = Layer(
 
 private val BURST = listOf(Triple(-14, -10, 5), Triple(-4, -18, 6), Triple(8, -14, 4), Triple(14, -4, 5), Triple(-10, 4, 4))
 
-val NAMI = CharacterDef(
-    bg = BG,
+private fun namiDef(look: NamiLook) = CharacterDef(
+    bg = look.bg,
     back = listOf(
         Layer(
             shapes = listOf(
-                ink(WAVE, SEA),
-                line("M14 80 C 30 50, 70 42, 100 54", SEA_LIGHT, 5),
-                line("M20 130 C 30 110, 50 104, 66 110", SEA_LIGHT, 5),
+                ink(WAVE, look.slope),
+                line("M14 80 C 30 50, 70 42, 100 54", look.accent, 5),
+                line("M20 130 C 30 110, 50 104, 66 110", look.accent, 5),
                 foam(112, 56, 6),
                 foam(102, 46, 5),
                 foam(90, 41, 4),
-                line("M118 214 Q150 206 180 214 T240 212", WHITE, 5),
+                line("M118 214 Q150 206 180 214 T240 212", look.groundLine, 5),
             ),
         ),
         Layer(
@@ -244,7 +278,7 @@ val NAMI = CharacterDef(
                             children = listOf(
                                 Layer(
                                     anim = squash,
-                                    children = listOf(Layer(anim = carve, children = listOf(place(37.5, 49.5, 0.62, rider())))),
+                                    children = listOf(Layer(anim = carve, children = listOf(place(37.5, 49.5, 0.62, rider(look))))),
                                 ),
                             ),
                         ),
@@ -253,9 +287,14 @@ val NAMI = CharacterDef(
             ),
         ),
     ),
-    front = listOf(INSET),
+    front = listOf(inset(look)),
     sfx = SfxSpec(66.0, 40.0, WHITE, 1472.0, 36.0),
 )
+
+val NAMI = namiDef(SURF_LOOK)
+
+/** Nami on snow (activity: snowboard): same ride, kicker instead of wave, beanie on. */
+val NAMI_SNOW = namiDef(SNOW_LOOK)
 
 private fun crownPoints(): List<Pair<Double, Double>> = List(30) { i ->
     val a = i / 30.0 * PI * 2
