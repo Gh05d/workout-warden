@@ -23,13 +23,14 @@ class SeedsTest {
         assertEquals(listOf("surf", "surf-2", "strength", "foundation"), PLANS.map { it.slug })
 
     @Test
-    fun `activities are surf, altinha, run, climb with distinct legend names`() {
+    fun `activities are surf, altinha, run, climb, snowboard with distinct legend names`() {
         assertEquals(
             listOf(
                 ActivitySeed("surf", "Surfing"),
                 ActivitySeed("altinha", "Altinha"),
                 ActivitySeed("run", "Running"),
                 ActivitySeed("climb", "Climbing"),
+                ActivitySeed("snowboard", "Snowboarding"),
             ),
             ACTIVITIES,
         )

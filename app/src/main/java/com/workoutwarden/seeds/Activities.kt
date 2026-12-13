@@ -9,4 +9,5 @@ val ACTIVITIES: List<ActivitySeed> = listOf(
     ActivitySeed("altinha", "Altinha"),
     ActivitySeed("run", "Running"),
     ActivitySeed("climb", "Climbing"),
+    ActivitySeed("snowboard", "Snowboarding"),
 )

@@ -14,6 +14,7 @@ val ACTIVITY_MET: Map<String, Double> = mapOf(
     "altinha" to 5.0,
     "run" to 8.0,
     "climb" to 7.5,
+    "snowboard" to 5.3,
 )
 
 const val DEFAULT_ACTIVITY_MET = 4.0

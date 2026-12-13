@@ -51,7 +51,7 @@ class CaloriesTest {
 
     @Test
     fun `MET table has the four activities and a fallback`() {
-        assertEquals(mapOf("surf" to 4.0, "altinha" to 5.0, "run" to 8.0, "climb" to 7.5), ACTIVITY_MET)
+        assertEquals(mapOf("surf" to 4.0, "altinha" to 5.0, "run" to 8.0, "climb" to 7.5, "snowboard" to 5.3), ACTIVITY_MET)
         assertEquals(DEFAULT_ACTIVITY_MET, activityMet("spikeball"), 0.0)
         assertEquals(4.0, activityMet("surf"), 0.0)
         assertTrue(STRENGTH_MET > 0)

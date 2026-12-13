@@ -52,7 +52,7 @@ class ActivitiesViewModelTest {
     @Test
     fun `loads the seeded activities and an empty log`() {
         val vm = vm(container())
-        assertEquals(listOf("surf", "altinha", "run", "climb"), vm.state.value.activities.map { it.slug })
+        assertEquals(listOf("surf", "altinha", "run", "climb", "snowboard"), vm.state.value.activities.map { it.slug })
         assertTrue(vm.state.value.sessions.isEmpty())
     }
 

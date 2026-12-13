@@ -21,6 +21,7 @@ class PaletteTest {
             "altinha" to ("#FFF59D" to "#F9A825"),
             "run" to ("#DCEDC8" to "#689F38"),
             "climb" to ("#B2DFDB" to "#00897B"),
+            "snowboard" to ("#C5CAE9" to "#303F9F"),
         )
         for ((slug, pair) in expected) {
             val p = activityColor(slug)

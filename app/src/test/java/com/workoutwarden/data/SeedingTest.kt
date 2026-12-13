@@ -159,7 +159,7 @@ class SeedingTest {
     @Test
     fun `seeds the activity catalogue incl run and climb, idempotently`() {
         val db = fresh()
-        val expected = listOf(Activity(1, "surf", "Surfing"), Activity(2, "altinha", "Altinha"), Activity(3, "run", "Running"), Activity(4, "climb", "Climbing"))
+        val expected = listOf(Activity(1, "surf", "Surfing"), Activity(2, "altinha", "Altinha"), Activity(3, "run", "Running"), Activity(4, "climb", "Climbing"), Activity(5, "snowboard", "Snowboarding"))
         initDB(db)
         assertEquals(expected, fetchActivities(db))
         initDB(db)
@@ -178,7 +178,7 @@ class SeedingTest {
         // with AUTOINCREMENT every ON CONFLICT upsert of an existing slug still burns a
         // sqlite_sequence value (the RN app did the same on every start) — ids have gaps.
         assertEquals(listOf(Activity(1, "altinha", "Altinha"), Activity(2, "surf", "Surfing")), acts.take(2))
-        assertEquals(listOf("run" to "Running", "climb" to "Climbing"), acts.drop(2).map { it.slug to it.name })
+        assertEquals(listOf("run" to "Running", "climb" to "Climbing", "snowboard" to "Snowboarding"), acts.drop(2).map { it.slug to it.name })
         assertTrue(acts[2].id > 2 && acts[3].id > acts[2].id)
     }
 

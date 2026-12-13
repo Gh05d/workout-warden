@@ -33,6 +33,7 @@ val ACTIVITY_PALETTE: Map<String, Palette> = linkedMapOf(
     "altinha" to Palette(rgb(0xFFF59D), rgb(0xF9A825)), // sun gold on yellow
     "run" to Palette(rgb(0xDCEDC8), rgb(0x689F38)), // light green
     "climb" to Palette(rgb(0xB2DFDB), rgb(0x00897B)), // teal
+    "snowboard" to Palette(rgb(0xC5CAE9), rgb(0x303F9F)), // deep indigo
 )
 
 /** For a slug without an identity yet (a new activity before it gets one).
