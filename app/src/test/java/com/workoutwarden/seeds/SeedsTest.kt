@@ -45,5 +45,5 @@ class SeedsTest {
     }
 
     @Test
-    fun `seed revision stays at 3`() = assertEquals(3, SEED_REVISION)
+    fun `seed revision stays at 4`() = assertEquals(4, SEED_REVISION)
 }

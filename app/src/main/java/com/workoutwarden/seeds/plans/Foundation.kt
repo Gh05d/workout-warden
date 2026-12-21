@@ -69,9 +69,9 @@ val FOUNDATION = PlanSeed(
         SessionTemplateSeed(
             slug = "foundation-hinge-thu",
             name = "Hinge + Hips",
-            equipment = listOf("Barbell + plates", "8 kg dumbbell", "Bench"),
+            equipment = listOf("Foot anchor", "Knee pad", "8 kg dumbbell", "Bench"),
             exercises = listOf(
-                ExercisePrescription("romanian-deadlift",           orderIndex = 1, prescribedSets = 3, prescribedReps = 12, hint = "Barbell with all plates. Hips straight back, back flat, bar close to the legs; 3 s down."),
+                ExercisePrescription("nordic",                      orderIndex = 1, prescribedSets = 3, prescribedReps = 5, hint = "First two weeks only 2 sets of 3–4. Feet locked in, knees padded, hips straight. 3–5 s down, catch yourself with the hands and push back up. Stop if the knee hurts."),
                 ExercisePrescription("single-leg-rdl",              orderIndex = 2, prescribedSets = 3, prescribedReps = 8, perSide = true, hint = "8 kg dumbbell in the hand opposite the standing leg. Hips level — no rounding or twisting."),
                 ExercisePrescription("glute-bridge-single-leg",     orderIndex = 3, prescribedSets = 3, prescribedReps = 10, perSide = true, hint = "Shoulders on the bench (hip thrust). Drive through the planted heel, keep the pelvis level."),
                 ExercisePrescription("mcgill-curlup",               orderIndex = 4, prescribedSets = 1, prescribedReps = 8, circuitIndex = 1, circuitRounds = 2, hint = "One knee bent, hands under the lower back to keep its natural curve. Lift only head and shoulders a few cm — do NOT round or flatten the spine."),

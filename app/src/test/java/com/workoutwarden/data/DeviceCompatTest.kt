@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.workoutwarden.seeds.SEED_REVISION
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -69,7 +70,7 @@ class DeviceCompatTest {
     @Test
     fun `templates are not rewritten when the device revision is current`() {
         val revision = before.scalarString("SELECT value FROM settings WHERE key = 'seed_revision'")?.toInt() ?: 0
-        assumeTrue("device revision $revision is behind — a refresh is expected", revision >= 3)
+        assumeTrue("device revision $revision is behind — a refresh is expected", revision >= SEED_REVISION)
         val cols = before.columns("session_template_exercises")
         // A plan the device has not seeded yet appends rows; the existing ones must not move.
         val beforeRows = dump(before, "session_template_exercises", cols)

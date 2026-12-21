@@ -17,7 +17,8 @@ val PLANS: List<PlanSeed> = listOf(SURF, SURF2, STRENGTH, FOUNDATION)
 //
 // 1 = initial v2 schema · 2 = Surf 2.0 corrections (mobility spread, single-leg RDL
 //     instead of Nordic, execution hints) · 3 = Strength gains Mon–Fri weekday labels
-const val SEED_REVISION = 3
+// 4 = Foundation Thursday: Nordic instead of Romanian deadlift
+const val SEED_REVISION = 4
 
 data class SeedBundle(
     val exercises: List<ExerciseSeed>,
