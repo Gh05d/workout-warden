@@ -41,16 +41,19 @@ private fun songs(name: String, side: DrillSide, n: Int = 1) = DrillForm(name, s
 /** Amount left open: 10 tries, the clean ones get typed in. */
 private fun tries(name: String, side: DrillSide = DrillSide.BOTH) = DrillForm(name, side, DrillUnit.REPS)
 
-/** Weak foot (right) and single tricks come first, while legs and head are fresh; the
- * free rounds close the session. Indoors everything stays low: no ball over the head. */
+/** Built on the 2026-12 video review (59 filmed tries of lift - set - hop the world): the
+ * lift works, the ball is lost because the right foot sets it too low or too far out. So the
+ * set gets its own drill before the combo, weak foot and single tricks come while legs and
+ * head are fresh, free rounds last. Indoors everything stays low: no ball over the head. */
 val ALTINHA_ROUTINES = listOf(
     Routine(
         "OUTDOOR",
         listOf(
             songs("Warm-up", DrillSide.BOTH),
-            songs("Juggling & technique", DrillSide.RIGHT, 2),
-            tries("Chest stall"),
-            tries("Thigh stall"),
+            songs("Juggling & technique", DrillSide.RIGHT),
+            tries("Set to hip height, catch", DrillSide.RIGHT),
+            tries("Hop the world", DrillSide.LEFT),
+            tries("Hop the world + 3 touches", DrillSide.LEFT),
             tries("Over the head"),
             songs("All tricks", DrillSide.LEFT),
             songs("All tricks", DrillSide.RIGHT),
@@ -61,10 +64,10 @@ val ALTINHA_ROUTINES = listOf(
         listOf(
             songs("Warm-up", DrillSide.BOTH),
             songs("Juggling & technique", DrillSide.RIGHT),
-            songs("Juggling & technique", DrillSide.LEFT),
             songs("Alternating feet", DrillSide.BOTH),
+            tries("Set to hip height, catch", DrillSide.RIGHT),
+            tries("Hop the world", DrillSide.LEFT),
             tries("Foot stall", DrillSide.RIGHT),
-            tries("Foot stall", DrillSide.LEFT),
             tries("Thigh stall"),
             tries("Chest stall"),
         ),

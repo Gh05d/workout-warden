@@ -28,6 +28,14 @@ class DrillModelsTest {
     }
 
     @Test
+    fun `the set is drilled on its own before the combo`() {
+        for (r in ALTINHA_ROUTINES) {
+            val names = r.drills.map { it.name }
+            assertTrue(names.indexOf("Set to hip height, catch") in 0 until names.indexOf("Hop the world"))
+        }
+    }
+
+    @Test
     fun `nothing indoors goes over the head`() {
         assertTrue(ALTINHA_ROUTINES[0].drills.any { it.name == "Over the head" })
         assertFalse(ALTINHA_ROUTINES[1].drills.any { it.name == "Over the head" })
@@ -70,7 +78,13 @@ class DrillModelsTest {
     fun `suggestions list own drills first, then the routine's, each once`() {
         val own = Drill("Neck stall", DrillSide.BOTH, DrillUnit.REPS, 3)
         val names = drillSuggestions(listOf(session(2, own, chest.copy(name = "chest STALL")), session(1, own)))
-        assertEquals(listOf("Neck stall", "chest STALL", "Warm-up", "Juggling & technique", "Thigh stall", "Over the head", "All tricks", "Alternating feet", "Foot stall"), names)
+        assertEquals(
+            listOf(
+                "Neck stall", "chest STALL", "Warm-up", "Juggling & technique", "Set to hip height, catch", "Hop the world",
+                "Hop the world + 3 touches", "Over the head", "All tricks", "Alternating feet", "Foot stall", "Thigh stall",
+            ),
+            names,
+        )
     }
 
     @Test
