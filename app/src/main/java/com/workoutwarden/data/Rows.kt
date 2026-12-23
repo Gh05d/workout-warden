@@ -76,6 +76,14 @@ data class Week(
 
 data class Activity(val id: Long, val slug: String, val name: String)
 
+/** [key] is what the database stores. */
+enum class DrillSide(val key: String) { BOTH("both"), LEFT("left"), RIGHT("right") }
+
+enum class DrillUnit(val key: String) { SONGS("songs"), MINUTES("minutes"), REPS("reps") }
+
+/** One line of an entry's practice log; [amount] null = done, not counted. */
+data class Drill(val name: String, val side: DrillSide, val unit: DrillUnit, val amount: Int?)
+
 data class ActivitySession(
     val id: Long,
     val activityId: Long,
@@ -92,6 +100,7 @@ data class ActivitySession(
     /** Snapshot computed at save time; null = unknown, never 0. */
     val kcal: Int?,
     val createdAt: String?,
+    val drills: List<Drill> = emptyList(),
 )
 
 data class ActivitySessionDraft(
@@ -102,6 +111,7 @@ data class ActivitySessionDraft(
     val note: String?,
     val rating: Int? = null,
     val distanceKm: Double? = null,
+    val drills: List<Drill> = emptyList(),
 )
 
 data class ActivitySessionPatch(
@@ -112,6 +122,8 @@ data class ActivitySessionPatch(
     val spot: Opt<String?> = Opt.Unset,
     val note: Opt<String?> = Opt.Unset,
     val rating: Opt<Int?> = Opt.Unset,
+    /** Replaces the whole list. */
+    val drills: Opt<List<Drill>> = Opt.Unset,
 )
 
 data class SetPatch(

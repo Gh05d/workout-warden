@@ -59,6 +59,9 @@ fun ActivitySheet(
     activities: List<Activity>,
     recentSpots: List<String>,
     runSelected: Boolean,
+    altinhaSelected: Boolean,
+    lastDrills: List<DrillForm>,
+    drillSuggestions: List<String>,
     today: LocalDate,
     error: String?,
     saving: Boolean,
@@ -69,7 +72,7 @@ fun ActivitySheet(
     onClearError: () -> Unit,
 ) {
     val form = edit.form
-    val check = form.check(runSelected)
+    val check = form.check(runSelected, altinhaSelected)
     val atToday = form.performedAt >= today.toString()
     ModalBottomSheet(
         onDismissRequest = onClose,
@@ -154,6 +157,10 @@ fun ActivitySheet(
                 FieldLabel("Distance (km)")
                 NumberField(form.distance, "Distance in kilometers", decimal = true, placeholder = "—") { text -> onChange { it.copy(distance = text) } }
                 if (check.distanceInvalid) Text("Distance like 5,2 — above 0, one decimal.", color = WardenColors.warn, fontSize = 12.sp)
+            }
+
+            if (altinhaSelected) {
+                DrillSection(form.drills, lastDrills, drillSuggestions) { change -> onChange { it.copy(drills = change(it.drills)) } }
             }
 
             FieldLabel("Spot")

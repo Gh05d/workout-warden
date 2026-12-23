@@ -102,6 +102,9 @@ fun ActivitiesScreen() {
             activities = s.activities,
             recentSpots = s.recentSpots[edit.form.activityId].orEmpty(),
             runSelected = s.runSelected,
+            altinhaSelected = s.altinhaSelected,
+            lastDrills = lastDrills(s.sessions, edit.editingId),
+            drillSuggestions = drillSuggestions(s.sessions),
             today = s.today,
             error = s.sheetError,
             saving = s.saving,
@@ -127,6 +130,9 @@ private fun ActivityRow(session: ActivitySession, onClick: () -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (meta in activityRowMeta(session)) Text(meta, fontSize = 11.sp, color = WardenColors.muted, letterSpacing = 1.sp)
+            }
+            if (session.drills.isNotEmpty()) {
+                Text(drillSummary(session.drills), fontSize = 12.sp, color = WardenColors.ink, lineHeight = 17.sp, style = TabularNums)
             }
             for (line in splitNotes(session.note)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -4,6 +4,7 @@ import com.workoutwarden.data.Activity
 import com.workoutwarden.data.ActivitySession
 import com.workoutwarden.data.ActivitySessionDraft
 import com.workoutwarden.data.ActivitySessionPatch
+import com.workoutwarden.data.Drill
 import com.workoutwarden.data.Opt
 import com.workoutwarden.domain.Parsed
 import com.workoutwarden.domain.formatPace
@@ -46,6 +47,7 @@ data class ActivityForm(
     val spot: String = "",
     val notes: List<String> = listOf(""),
     val rating: Int? = null,
+    val drills: List<DrillForm> = emptyList(),
 ) {
     companion object {
         fun create(activities: List<Activity>, today: LocalDate) = ActivityForm(activities.firstOrNull()?.id ?: 0L, today.toString())
@@ -58,12 +60,13 @@ data class ActivityForm(
             spot = s.spot.orEmpty(),
             notes = splitNotes(s.note).ifEmpty { listOf("") },
             rating = s.rating,
+            drills = s.drills.map(Drill::toForm),
         )
     }
 }
 
-data class FormCheck(val durationInvalid: Boolean, val distanceInvalid: Boolean) {
-    val ok: Boolean get() = !durationInvalid && !distanceInvalid
+data class FormCheck(val durationInvalid: Boolean, val distanceInvalid: Boolean, val drillsInvalid: Boolean = false) {
+    val ok: Boolean get() = !durationInvalid && !distanceInvalid && !drillsInvalid
 }
 
 private fun ActivityForm.minutes(): Parsed<Int> = when (val p = parseWholeNumber(duration)) {
@@ -85,15 +88,17 @@ private fun ActivityForm.kilometres(): Parsed<Double> = when (val p = parseDecim
 }
 
 /** Typed garbage blocks Save (RN silently saved "abc" minutes as untimed). Distance only
- * counts for a run. */
-fun ActivityForm.check(runSelected: Boolean) = FormCheck(
+ * counts for a run, drills only for altinha. */
+fun ActivityForm.check(runSelected: Boolean, altinhaSelected: Boolean = false) = FormCheck(
     durationInvalid = minutes() is Parsed.Invalid,
     distanceInvalid = runSelected && kilometres() is Parsed.Invalid,
+    drillsInvalid = altinhaSelected && drills.any { it.invalid },
 )
 
-/** Null while the form can't be saved. Switching a run to another activity drops the distance. */
-fun ActivityForm.toDraft(runSelected: Boolean): ActivitySessionDraft? {
-    if (activityId == 0L || !check(runSelected).ok) return null
+/** Null while the form can't be saved. Switching a run to another activity drops the distance,
+ * switching away from altinha the drills. */
+fun ActivityForm.toDraft(runSelected: Boolean, altinhaSelected: Boolean = false): ActivitySessionDraft? {
+    if (activityId == 0L || !check(runSelected, altinhaSelected).ok) return null
     return ActivitySessionDraft(
         activityId = activityId,
         performedAt = performedAt,
@@ -102,6 +107,7 @@ fun ActivityForm.toDraft(runSelected: Boolean): ActivitySessionDraft? {
         note = joinNotes(notes),
         rating = rating,
         distanceKm = if (runSelected) (kilometres() as Parsed.Valid).value else null,
+        drills = if (altinhaSelected) drills.mapNotNull { it.toDrill() } else emptyList(),
     )
 }
 
@@ -114,6 +120,7 @@ fun ActivitySessionDraft.toPatch() = ActivitySessionPatch(
     spot = Opt.Set(spot),
     note = Opt.Set(note),
     rating = Opt.Set(rating),
+    drills = Opt.Set(drills),
 )
 
 /** "45 MIN" (or "—"), distance + pace for runs, spot, "~300 KCAL". */

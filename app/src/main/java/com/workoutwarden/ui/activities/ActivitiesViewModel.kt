@@ -40,6 +40,7 @@ data class ActivitiesUiState(
 ) {
     val slugOf: (Long) -> String? = activities.associate { it.id to it.slug }::get
     val runSelected: Boolean get() = edit?.let { slugOf(it.form.activityId) } == RUN_SLUG
+    val altinhaSelected: Boolean get() = edit?.let { slugOf(it.form.activityId) } == ALTINHA_SLUG
 }
 
 class ActivitiesViewModel(
@@ -125,7 +126,7 @@ class ActivitiesViewModel(
     fun save() {
         val s = _state.value
         val edit = s.edit ?: return
-        val draft = edit.form.toDraft(s.runSelected) ?: return
+        val draft = edit.form.toDraft(s.runSelected, s.altinhaSelected) ?: return
         val year = Year.now(clock()).value
         sheetAction {
             container.withDb { db ->

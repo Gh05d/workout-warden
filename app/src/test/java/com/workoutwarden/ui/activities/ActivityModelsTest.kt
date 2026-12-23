@@ -71,7 +71,7 @@ class ActivityModelsTest {
     fun `a patch sets every column`() {
         val d = ActivitySessionDraft(2, "2026-08-03", null, null, null, null, null)
         assertEquals(
-            ActivitySessionPatch(Opt.Set(2L), Opt.Set("2026-08-03"), Opt.Set(null), Opt.Set(null), Opt.Set(null), Opt.Set(null), Opt.Set(null)),
+            ActivitySessionPatch(Opt.Set(2L), Opt.Set("2026-08-03"), Opt.Set(null), Opt.Set(null), Opt.Set(null), Opt.Set(null), Opt.Set(null), Opt.Set(emptyList())),
             d.toPatch(),
         )
     }

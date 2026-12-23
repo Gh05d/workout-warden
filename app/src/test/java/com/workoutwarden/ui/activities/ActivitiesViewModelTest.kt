@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -88,6 +89,25 @@ class ActivitiesViewModelTest {
         vm.updateForm { it.copy(activityId = surf.id) }
         vm.save()
         assertNull(fetchActivitySessions(c.db).single().distanceKm)
+    }
+
+    @Test
+    fun `altinha keeps its drills, turning it into a surf drops them`() {
+        val c = container()
+        val vm = vm(c)
+        val altinha = vm.state.value.activities.single { it.slug == "altinha" }
+        val surf = vm.state.value.activities.single { it.slug == "surf" }
+        vm.openCreate()
+        assertFalse(vm.state.value.altinhaSelected)
+        vm.updateForm { it.copy(activityId = altinha.id, drills = ALTINHA_ROUTINES[0].drills) }
+        assertTrue(vm.state.value.altinhaSelected)
+        vm.save()
+        assertEquals(ALTINHA_ROUTINES[0].drills.map { it.name }, fetchActivitySessions(c.db).single().drills.map { it.name })
+        vm.openEdit(vm.state.value.sessions.single())
+        assertEquals(ALTINHA_ROUTINES[0].drills, vm.state.value.edit!!.form.drills)
+        vm.updateForm { it.copy(activityId = surf.id) }
+        vm.save()
+        assertTrue(fetchActivitySessions(c.db).single().drills.isEmpty())
     }
 
     @Test

@@ -13,6 +13,7 @@ fun fetchActivities(db: SQLiteDatabase): List<Activity> =
 fun fetchActivitySessions(db: SQLiteDatabase, fromDate: String? = null): List<ActivitySession> {
     val where = if (fromDate != null) "WHERE s.performed_at >= ?" else ""
     val args: Array<Any> = if (fromDate != null) arrayOf<Any>(fromDate) else emptyArray()
+    val drills = fetchDrills(db)
     return db.query(
         """SELECT s.id, s.activity_id, a.slug AS activity_slug, a.name AS activity_name,
                   s.performed_at, s.duration_minutes, s.distance_km, s.spot, s.note, s.rating, s.kcal, s.created_at
@@ -35,6 +36,27 @@ fun fetchActivitySessions(db: SQLiteDatabase, fromDate: String? = null): List<Ac
             rating = c.intOrNull("rating"),
             kcal = c.intOrNull("kcal"),
             createdAt = c.strOrNull("created_at"),
+            drills = drills[c.long("id")].orEmpty(),
+        )
+    }
+}
+
+/** All practice logs by entry id, each in its order. */
+private fun fetchDrills(db: SQLiteDatabase): Map<Long, List<Drill>> =
+    db.query("SELECT activity_session_id, name, side, unit, amount FROM activity_session_drills ORDER BY activity_session_id, order_index") { c ->
+        c.long("activity_session_id") to Drill(
+            name = c.str("name"),
+            side = DrillSide.entries.first { it.key == c.str("side") },
+            unit = DrillUnit.entries.first { it.key == c.str("unit") },
+            amount = c.intOrNull("amount"),
+        )
+    }.groupBy({ it.first }, { it.second })
+
+private fun insertDrills(db: SQLiteDatabase, sessionId: Long, drills: List<Drill>) {
+    drills.forEachIndexed { i, d ->
+        db.exec(
+            "INSERT INTO activity_session_drills (activity_session_id, order_index, name, side, unit, amount) VALUES (?, ?, ?, ?, ?, ?)",
+            sessionId, i + 1, d.name, d.side.key, d.unit.key, d.amount,
         )
     }
 }
@@ -48,13 +70,13 @@ private fun computeActivityKcal(db: SQLiteDatabase, activityId: Long, durationMi
     return estimateKcal(activityMet(slug), durationMinutes, profile, currentYear)
 }
 
-fun createActivitySession(db: SQLiteDatabase, draft: ActivitySessionDraft, currentYear: Int = Year.now().value): Long {
+fun createActivitySession(db: SQLiteDatabase, draft: ActivitySessionDraft, currentYear: Int = Year.now().value): Long = db.inTransaction {
     val kcal = computeActivityKcal(db, draft.activityId, draft.durationMinutes, currentYear)
-    return db.insert(
+    db.insert(
         """INSERT INTO activity_sessions (activity_id, performed_at, duration_minutes, distance_km, spot, note, rating, kcal)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         draft.activityId, draft.performedAt, draft.durationMinutes, draft.distanceKm, draft.spot, draft.note, draft.rating, kcal,
-    )
+    ).also { insertDrills(db, it, draft.drills) }
 }
 
 /** Partial update; afterwards the kcal snapshot is recomputed from the row's
@@ -75,9 +97,15 @@ fun updateActivitySession(db: SQLiteDatabase, id: Long, patch: ActivitySessionPa
     add("spot", patch.spot)
     add("note", patch.note)
     add("rating", patch.rating)
-    if (fields.isEmpty()) return
+    if (fields.isEmpty() && patch.drills is Opt.Unset) return
     db.inTransaction {
-        db.exec("UPDATE activity_sessions SET ${fields.joinToString(", ")} WHERE id = ?", *(params + id).toTypedArray())
+        if (patch.drills is Opt.Set) {
+            db.exec("DELETE FROM activity_session_drills WHERE activity_session_id = ?", id)
+            insertDrills(db, id, patch.drills.value)
+        }
+        if (fields.isNotEmpty()) {
+            db.exec("UPDATE activity_sessions SET ${fields.joinToString(", ")} WHERE id = ?", *(params + id).toTypedArray())
+        }
         db.query("SELECT activity_id, duration_minutes FROM activity_sessions WHERE id = ?", id) {
             it.long("activity_id") to it.intOrNull("duration_minutes")
         }.firstOrNull()?.let { (activityId, duration) ->

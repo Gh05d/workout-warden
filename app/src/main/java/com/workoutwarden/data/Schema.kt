@@ -111,6 +111,18 @@ val SCHEMA: List<String> = listOf(
          kcal             INTEGER,
          created_at       DATETIME DEFAULT (datetime('now'))
        )""",
+    // What was practised in an entry, in order. The name is plain text: suggestions come
+    // from history (like spots), there is no drill catalogue to maintain.
+    """CREATE TABLE IF NOT EXISTS activity_session_drills (
+         id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+         activity_session_id INTEGER NOT NULL REFERENCES activity_sessions(id) ON DELETE CASCADE,
+         order_index         INTEGER NOT NULL,
+         name                TEXT NOT NULL,
+         side                TEXT NOT NULL CHECK(side IN ('both', 'left', 'right')),
+         unit                TEXT NOT NULL CHECK(unit IN ('songs', 'minutes', 'reps')),
+         amount              INTEGER,
+         UNIQUE(activity_session_id, order_index)
+       )""",
     "CREATE INDEX IF NOT EXISTS idx_plan_days_plan   ON plan_days(plan_id, day_index)",
     "CREATE INDEX IF NOT EXISTS idx_ste_template     ON session_template_exercises(session_template_id, order_index)",
     "CREATE INDEX IF NOT EXISTS idx_sessions_week    ON sessions(week_id, day_index)",

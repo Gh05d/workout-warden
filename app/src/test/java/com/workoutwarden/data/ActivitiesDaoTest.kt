@@ -77,6 +77,25 @@ class ActivitiesDaoTest {
     }
 
     @Test
+    fun `drills round-trip in order, survive other edits and go with the entry`() {
+        val db = TestDb.fixture()
+        val drills = listOf(
+            Drill("All tricks", DrillSide.LEFT, DrillUnit.SONGS, 1),
+            Drill("Juggling", DrillSide.RIGHT, DrillUnit.MINUTES, 4),
+            Drill("Chest stall", DrillSide.BOTH, DrillUnit.REPS, null),
+        )
+        val id = createActivitySession(db, draft(activityId = 2).copy(drills = drills), year)
+        createActivitySession(db, draft(activityId = 2, performedAt = "2026-08-01"), year)
+        assertEquals(listOf(drills, emptyList()), fetchActivitySessions(db).map { it.drills })
+        updateActivitySession(db, id, ActivitySessionPatch(rating = Opt.Set(3)), year)
+        assertEquals(drills, fetchActivitySessions(db).first().drills)
+        updateActivitySession(db, id, ActivitySessionPatch(drills = Opt.Set(drills.reversed().take(2))), year)
+        assertEquals(drills.reversed().take(2), fetchActivitySessions(db).first().drills)
+        deleteActivitySession(db, id)
+        assertEquals(0L, db.scalarLong("SELECT COUNT(*) FROM activity_session_drills"))
+    }
+
+    @Test
     fun `round-trips a running distance`() {
         val db = TestDb.fixture()
         db.execSQL("INSERT INTO activities (id, slug, name) VALUES (3, 'run', 'Running')")

@@ -13,12 +13,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SchemaTest {
     @Test
-    fun `creates all twelve tables`() {
+    fun `creates all thirteen tables`() {
         val db = TestDb.empty()
         val tables = db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata' ORDER BY name") { it.str("name") }
         assertEquals(
             listOf(
-                "activities", "activity_sessions", "exercises", "plan_days", "plans", "session_exercises",
+                "activities", "activity_session_drills", "activity_sessions", "exercises", "plan_days", "plans", "session_exercises",
                 "session_template_exercises", "session_templates", "sessions", "sets", "settings", "weeks",
             ),
             tables,
